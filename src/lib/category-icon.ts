@@ -379,3 +379,54 @@ export function fieldIcon({ kind, categoryKey }: Target): LucideIcon {
 export function categoryIcon(target: Target): LucideIcon {
   return CATEGORY_ICONS[target.categoryKey ?? ''] ?? fieldIcon(target);
 }
+
+const RESTAURANT_3D_ICONS: Record<string, string> = {
+  'places-dining': '/icons/restaurant-all.png',
+  'places-dining-chinese': '/icons/restaurant-chinese.png',
+  'places-dining-japanese': '/icons/restaurant-japanese.png',
+  'places-dining-korean': '/icons/restaurant-korean.png',
+  'places-dining-western': '/icons/restaurant-western.png',
+  'places-cafes': '/icons/restaurant-cafe.png',
+};
+
+const FIELD_3D_ICONS: Record<string, string> = {
+  electronics: '/icons/product-electronics.png',
+  home: '/icons/product-home.png',
+  beauty: '/icons/product-beauty.png',
+  fashion: '/icons/product-fashion.png',
+  food: '/icons/product-food.png',
+  health: '/icons/product-health.png',
+  sports: '/icons/product-sports.png',
+  baby: '/icons/product-kids.png',
+  pets: '/icons/product-pet.png',
+  office: '/icons/product-office.png',
+  books: '/icons/product-media.png',
+  music: '/icons/product-music.png',
+  vehicles: '/icons/product-vehicle.png',
+};
+
+const TOPIC_3D_ICONS: Record<string, string> = {
+  watch: '/icons/life-movie.png',
+  outing: '/icons/life-travel.png',
+  shop: '/icons/life-local-shop.png',
+  read: '/icons/life-book.png',
+  play: '/icons/life-game.png',
+  music: '/icons/life-podcast.png',
+  app: '/icons/life-app-ai.png',
+  learn: '/icons/life-learning.png',
+  home: '/icons/life-moving.png',
+  money: '/icons/life-finance.png',
+  care: '/icons/life-medical.png',
+  expert: '/icons/life-legal.png',
+};
+
+/** 3D 매트 클레이 아이콘 경로 (/icons/*.png)를 반환합니다. */
+export function categoryIconImage({ kind, categoryKey }: Target): string {
+  if (kind === 'restaurant') {
+    return RESTAURANT_3D_ICONS[categoryKey ?? ''] ?? '/icons/restaurant-all.png';
+  }
+  if (kind === 'other') {
+    return TOPIC_3D_ICONS[topicOf(categoryKey)?.id ?? ''] ?? '/icons/life-app-ai.png';
+  }
+  return FIELD_3D_ICONS[categoryKey?.split('-')[1] ?? ''] ?? '/icons/tab-product.png';
+}
