@@ -126,7 +126,7 @@ export function InterviewRoom({
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <img
-              src="/icons/hero-mic.png"
+              src="/icons/hero-mic.webp"
               alt=""
               width={28}
               height={28}
@@ -168,7 +168,7 @@ export function InterviewRoom({
             >
               <div className="relative">
                 <img
-                  src={candidateAvatarSrc(cand)}
+                  src={candidateAvatarSrc(cand, payload.candidates)}
                   alt=""
                   width={48}
                   height={48}

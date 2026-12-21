@@ -52,7 +52,7 @@ export default async function CategoriesPage() {
         kind: p.kind,
         items: [],
         caution: topicOf(p.categoryKey)?.caution,
-        iconSrc: p.kind === 'restaurant' ? '/icons/tab-restaurant.png' : categoryIconImage(p),
+        iconSrc: p.kind === 'restaurant' ? '/icons/tab-restaurant.webp' : categoryIconImage(p),
       };
     group.items.push(item);
     groups.set(name, group);

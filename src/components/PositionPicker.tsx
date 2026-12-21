@@ -18,8 +18,8 @@ interface PositionPickerProps {
 }
 
 const KINDS = [
-  { value: 'restaurant', label: '오늘 먹을 식당', iconSrc: '/icons/tab-restaurant.png' },
-  { value: 'product', label: '오늘 살 물건', iconSrc: '/icons/tab-product.png' },
+  { value: 'restaurant', label: '오늘 먹을 식당', iconSrc: '/icons/tab-restaurant.webp' },
+  { value: 'product', label: '오늘 살 물건', iconSrc: '/icons/tab-product.webp' },
 ] as const;
 
 /** 실제 데이터는 지역이 수십 곳이라 처음에는 일부만 보여 줍니다. */
@@ -141,7 +141,7 @@ export function PositionPicker({ positions, featured, onSelectPosition, onOpenFe
             </p>
           </div>
           <img
-            src="/icons/hero-clipboard.png"
+            src="/icons/hero-clipboard.webp"
             alt=""
             width={72}
             height={72}

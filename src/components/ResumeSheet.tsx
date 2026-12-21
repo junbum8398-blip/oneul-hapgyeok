@@ -95,7 +95,7 @@ export function ResumeSheet({
           <div className="flex items-start gap-3 min-w-0">
             <div className="flex h-[76px] w-[66px] shrink-0 items-end justify-center overflow-hidden rounded-xl border-2 border-[#C4D5CC] bg-[#EEF3F0] pt-1">
               <img
-                src={candidateAvatarSrc(candidate)}
+                src={candidateAvatarSrc(candidate, payload.candidates)}
                 alt=""
                 width={64}
                 height={64}

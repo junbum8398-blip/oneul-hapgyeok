@@ -131,7 +131,7 @@ export function CandidateList({
                       ) : (
                         <>
                           <img
-                            src={candidateAvatarSrc(cand)}
+                            src={candidateAvatarSrc(cand, payload.candidates)}
                             alt=""
                             width={40}
                             height={40}

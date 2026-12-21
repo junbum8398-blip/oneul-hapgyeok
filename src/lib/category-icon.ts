@@ -381,52 +381,52 @@ export function categoryIcon(target: Target): LucideIcon {
 }
 
 const RESTAURANT_3D_ICONS: Record<string, string> = {
-  'places-dining': '/icons/restaurant-all.png',
-  'places-dining-chinese': '/icons/restaurant-chinese.png',
-  'places-dining-japanese': '/icons/restaurant-japanese.png',
-  'places-dining-korean': '/icons/restaurant-korean.png',
-  'places-dining-western': '/icons/restaurant-western.png',
-  'places-cafes': '/icons/restaurant-cafe.png',
+  'places-dining': '/icons/restaurant-all.webp',
+  'places-dining-chinese': '/icons/restaurant-chinese.webp',
+  'places-dining-japanese': '/icons/restaurant-japanese.webp',
+  'places-dining-korean': '/icons/restaurant-korean.webp',
+  'places-dining-western': '/icons/restaurant-western.webp',
+  'places-cafes': '/icons/restaurant-cafe.webp',
 };
 
 const FIELD_3D_ICONS: Record<string, string> = {
-  electronics: '/icons/product-electronics.png',
-  home: '/icons/product-home.png',
-  beauty: '/icons/product-beauty.png',
-  fashion: '/icons/product-fashion.png',
-  food: '/icons/product-food.png',
-  health: '/icons/product-health.png',
-  sports: '/icons/product-sports.png',
-  baby: '/icons/product-kids.png',
-  pets: '/icons/product-pet.png',
-  office: '/icons/product-office.png',
-  books: '/icons/product-media.png',
-  music: '/icons/product-music.png',
-  vehicles: '/icons/product-vehicle.png',
+  electronics: '/icons/product-electronics.webp',
+  home: '/icons/product-home.webp',
+  beauty: '/icons/product-beauty.webp',
+  fashion: '/icons/product-fashion.webp',
+  food: '/icons/product-food.webp',
+  health: '/icons/product-health.webp',
+  sports: '/icons/product-sports.webp',
+  baby: '/icons/product-kids.webp',
+  pets: '/icons/product-pet.webp',
+  office: '/icons/product-office.webp',
+  books: '/icons/product-media.webp',
+  music: '/icons/product-music.webp',
+  vehicles: '/icons/product-vehicle.webp',
 };
 
 const TOPIC_3D_ICONS: Record<string, string> = {
-  watch: '/icons/life-movie.png',
-  outing: '/icons/life-travel.png',
-  shop: '/icons/life-local-shop.png',
-  read: '/icons/life-book.png',
-  play: '/icons/life-game.png',
-  music: '/icons/life-podcast.png',
-  app: '/icons/life-app-ai.png',
-  learn: '/icons/life-learning.png',
-  home: '/icons/life-moving.png',
-  money: '/icons/life-finance.png',
-  care: '/icons/life-medical.png',
-  expert: '/icons/life-legal.png',
+  watch: '/icons/life-movie.webp',
+  outing: '/icons/life-travel.webp',
+  shop: '/icons/life-local-shop.webp',
+  read: '/icons/life-book.webp',
+  play: '/icons/life-game.webp',
+  music: '/icons/life-podcast.webp',
+  app: '/icons/life-app-ai.webp',
+  learn: '/icons/life-learning.webp',
+  home: '/icons/life-moving.webp',
+  money: '/icons/life-finance.webp',
+  care: '/icons/life-medical.webp',
+  expert: '/icons/life-legal.webp',
 };
 
-/** 3D 매트 클레이 아이콘 경로 (/icons/*.png)를 반환합니다. */
+/** 3D 매트 클레이 아이콘 경로 (/icons/*.webp)를 반환합니다. */
 export function categoryIconImage({ kind, categoryKey }: Target): string {
   if (kind === 'restaurant') {
-    return RESTAURANT_3D_ICONS[categoryKey ?? ''] ?? '/icons/restaurant-all.png';
+    return RESTAURANT_3D_ICONS[categoryKey ?? ''] ?? '/icons/restaurant-all.webp';
   }
   if (kind === 'other') {
-    return TOPIC_3D_ICONS[topicOf(categoryKey)?.id ?? ''] ?? '/icons/life-app-ai.png';
+    return TOPIC_3D_ICONS[topicOf(categoryKey)?.id ?? ''] ?? '/icons/life-app-ai.webp';
   }
-  return FIELD_3D_ICONS[categoryKey?.split('-')[1] ?? ''] ?? '/icons/tab-product.png';
+  return FIELD_3D_ICONS[categoryKey?.split('-')[1] ?? ''] ?? '/icons/tab-product.webp';
 }
