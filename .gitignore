@@ -1,0 +1,10 @@
+node_modules
+.next
+.vercel
+.claude
+.env*
+!.env.example
+coverage
+*.log
+*.tsbuildinfo
+next-env.d.ts

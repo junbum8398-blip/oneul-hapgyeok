@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+:root {
+  --bg-desk: #EFE9DF;
+  --bg-paper: #FAF7F1;
+  --bg-card: #FFFFFF;
+  --ink: #1B1C20;
+  --ink-muted: #5C5F66;
+  --border-paper: #E4DBC9;
+  --stamp-red: #D9432F;
+  --stamp-green: #1F6E54;
+  --stamp-gold: #B88424;
+}
+
+body {
+  font-family: var(--font-sans-kr), 'Malgun Gothic', sans-serif;
+  background-color: var(--bg-desk);
+  color: var(--ink);
+  word-break: keep-all;
+}
+
+.font-editorial {
+  font-family: var(--font-serif-kr), var(--font-sans-kr), serif;
+}
+
+/* 키보드 접근성 포커스 링 */
+:focus-visible {
+  outline: 3px solid #D9432F;
+  outline-offset: 2px;
+}
+
+/* 아날로그 서류철 용지 질감 */
+.paper-sheet {
+  background-color: var(--bg-paper);
+  background-image: radial-gradient(rgba(27, 28, 32, 0.03) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+/* 도장 찍힘 애니메이션 */
+@keyframes stampPop {
+  0% {
+    opacity: 0;
+    transform: scale(1.6) rotate(-14deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(0.95) rotate(-6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-7deg);
+  }
+}
+
+.animate-stamp {
+  animation: stampPop 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.25s ease-out forwards;
+}
