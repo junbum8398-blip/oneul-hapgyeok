@@ -4,6 +4,7 @@ import { connection } from 'next/server';
 import { Fold } from '@/components/Fold';
 import { PageShell, UnavailableNotice } from '@/components/PageShell';
 import { SourceNote } from '@/components/SourceNote';
+import { categoryIconImage } from '@/lib/category-icon';
 import { loadPositions } from '@/lib/page-data';
 import { pageMeta } from '@/lib/page-meta';
 import { topicOf } from '@/lib/topics';
@@ -25,6 +26,7 @@ interface Group {
   kind: DomainKind;
   items: Item[];
   caution?: string;
+  iconSrc: string;
 }
 
 const SECTIONS: Array<{ kind: DomainKind; title: string }> = [
@@ -45,7 +47,13 @@ export default async function CategoriesPage() {
     if (seen.has(item.href)) continue;
     seen.add(item.href);
     const name = p.kind === 'restaurant' ? '지역별 식당과 카페' : p.groupLabel;
-    const group = groups.get(name) ?? { kind: p.kind, items: [], caution: topicOf(p.categoryKey)?.caution };
+    const group =
+      groups.get(name) ?? {
+        kind: p.kind,
+        items: [],
+        caution: topicOf(p.categoryKey)?.caution,
+        iconSrc: p.kind === 'restaurant' ? '/icons/tab-restaurant.png' : categoryIconImage(p),
+      };
     group.items.push(item);
     groups.set(name, group);
   }
@@ -60,8 +68,8 @@ export default async function CategoriesPage() {
       {SECTIONS.map((section) => (
         <section key={section.kind} className="mb-7">
           <h2 className="mb-2 text-xs font-bold text-[#5C5F66]">{section.title}</h2>
-          {[...groups].filter(([, g]) => g.kind === section.kind).map(([name, { items, caution }]) => (
-            <Fold key={name} label={name}>
+          {[...groups].filter(([, g]) => g.kind === section.kind).map(([name, { items, caution, iconSrc }]) => (
+            <Fold key={name} label={name} iconSrc={iconSrc}>
               {caution && <p className="mb-3 text-[13px] leading-relaxed text-[#5C5F66]">{caution}</p>}
               <div className="flex flex-wrap gap-2">
                 {items.map((item) => (

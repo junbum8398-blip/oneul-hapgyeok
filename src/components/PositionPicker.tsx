@@ -1,23 +1,25 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronRight, HelpCircle, Search, ShoppingBag, UtensilsCrossed, X } from 'lucide-react';
+import { ChevronRight, HelpCircle, Search, X } from 'lucide-react';
 import { MoreButton } from '@/components/MoreButton';
-import { categoryIcon, fieldIcon } from '@/lib/category-icon';
+import { categoryIconImage } from '@/lib/category-icon';
 import type { MatchResult } from '@/lib/matcher';
 import { areaPath, positionPath, regionOf } from '@/lib/paths';
 import { isPlainClick } from '@/lib/plain-click';
 import { searchPositions } from '@/lib/position-search';
-import type { DomainKind, PositionOption } from '@/types/hr';
+import type { CandidateListPayload, DomainKind, PositionOption } from '@/types/hr';
 
 interface PositionPickerProps {
   positions: PositionOption[];
+  featured?: CandidateListPayload | null;
   onSelectPosition: (pos: PositionOption) => void;
+  onOpenFeatured?: () => void;
 }
 
 const KINDS = [
-  { value: 'restaurant', label: '오늘 먹을 식당', Icon: UtensilsCrossed },
-  { value: 'product', label: '오늘 살 물건', Icon: ShoppingBag },
+  { value: 'restaurant', label: '오늘 먹을 식당', iconSrc: '/icons/tab-restaurant.png' },
+  { value: 'product', label: '오늘 살 물건', iconSrc: '/icons/tab-product.png' },
 ] as const;
 
 /** 실제 데이터는 지역이 수십 곳이라 처음에는 일부만 보여 줍니다. */
@@ -42,7 +44,7 @@ interface PositionRowProps {
 }
 
 function PositionRow({ position, label, hidden = false, onSelect }: PositionRowProps) {
-  const Icon = categoryIcon(position);
+  const iconSrc = categoryIconImage(position);
   return (
     <a
       href={positionPath(position.slug)}
@@ -51,16 +53,16 @@ function PositionRow({ position, label, hidden = false, onSelect }: PositionRowP
         e.preventDefault();
         onSelect(position);
       }}
-      className={`min-h-[52px] items-center gap-3 px-4 py-2 hover:bg-[#FFF5F3] ${hidden ? 'hidden' : 'flex'}`}
+      className={`min-h-[54px] items-center gap-3 px-4 py-2 hover:bg-[#FFF5F3] ${hidden ? 'hidden' : 'flex'}`}
     >
-      <Icon className="h-5 w-5 shrink-0 text-[#5C5F66]" strokeWidth={1.75} aria-hidden="true" />
+      <img src={iconSrc} alt="" width={28} height={28} className="h-7 w-7 shrink-0 object-contain" aria-hidden="true" />
       <span className="min-w-0 flex-1 text-base font-extrabold text-[#1B1C20]">{label}</span>
       <ChevronRight className="h-5 w-5 shrink-0 text-[#8E9199]" aria-hidden="true" />
     </a>
   );
 }
 
-export function PositionPicker({ positions, onSelectPosition }: PositionPickerProps) {
+export function PositionPicker({ positions, featured, onSelectPosition, onOpenFeatured }: PositionPickerProps) {
   const [kind, setKind] = useState<DomainKind>('restaurant');
   const [selectedGroup, setSelectedGroup] = useState<string>('');
   const [showAllGroups, setShowAllGroups] = useState(false);
@@ -125,15 +127,53 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
 
   return (
     <section className="animate-fade-up">
-      <div className="mb-7">
-        <h1 className="font-editorial text-[27px] font-black leading-snug tracking-tight text-[#1B1C20]">
-          AI가 추천한 후보들을
-          <br />
-          면접 보고 한 곳만 뽑으세요
-        </h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-[#5C5F66]">
-          친구랑 밥집 하나, 가족이랑 카페 하나 고르는 데도 늘 한참 걸렸어요. 그게 답답해서 만들었습니다.
-        </p>
+      {/* 다크 면접 대기실 히어로 보드 */}
+      <div className="mb-6 rounded-3xl bg-[#171920] px-5 py-5 text-[#FAF7F1] shadow-md">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h1 className="font-editorial text-[24px] font-black leading-snug tracking-tight text-[#FAF7F1]">
+              AI가 추천한 후보들을
+              <br />
+              <span className="text-[#FF6B57]">면접 보고</span> 한 곳만 뽑으세요
+            </h1>
+            <p className="mt-2 text-[13px] leading-relaxed text-[#C8C2B6]">
+              친구랑 밥집 하나, 가족이랑 카페 하나 고르는 고민을 면접으로 끝내세요.
+            </p>
+          </div>
+          <img
+            src="/icons/hero-clipboard.png"
+            alt=""
+            width={72}
+            height={72}
+            className="h-[72px] w-[72px] shrink-0 object-contain drop-shadow-md"
+            aria-hidden="true"
+          />
+        </div>
+
+        {featured && featured.candidates.length > 0 && onOpenFeatured && (
+          <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-white/15 bg-white/[0.07] px-3.5 py-2.5">
+            <div className="min-w-0">
+              <div className="text-xs font-extrabold text-[#FAF7F1]">
+                {featured.position.groupLabel} 지원자 {featured.candidates.length}곳 대기 중
+              </div>
+              <div className="truncate text-[11px] text-[#C8C2B6]">
+                {featured.candidates.slice(0, 2).map((c) => c.name).join(' · ')}
+                {featured.candidates.length > 2 && ` 외 ${featured.candidates.length - 2}곳`}
+              </div>
+            </div>
+            <a
+              href={positionPath(featured.position.slug)}
+              onClick={(e) => {
+                if (!isPlainClick(e)) return;
+                e.preventDefault();
+                onOpenFeatured();
+              }}
+              className="inline-flex min-h-[38px] shrink-0 items-center rounded-xl bg-[#D9432F] px-3 text-xs font-extrabold text-white hover:bg-[#BE3523]"
+            >
+              바로 면접 →
+            </a>
+          </div>
+        )}
       </div>
 
       <form onSubmit={handleSearchSubmit} role="search" className="relative mb-5">
@@ -250,12 +290,12 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
       ) : (
         <>
       {/* 식당 / 물건 전환 */}
-      <div className="relative mb-7 grid grid-cols-2 rounded-2xl bg-[#EDE6D9] p-1" role="group" aria-label="무엇을 뽑을지 고르기">
+      <div className="relative mb-6 grid grid-cols-2 rounded-2xl bg-[#EDE6D9] p-1" role="group" aria-label="무엇을 뽑을지 고르기">
         <span
           aria-hidden="true"
           className={`slide-thumb absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-xl bg-white shadow-sm ${kind === 'product' ? 'translate-x-full' : ''}`}
         />
-        {KINDS.map(({ value, label, Icon }) => (
+        {KINDS.map(({ value, label, iconSrc }) => (
           <button
             key={value}
             type="button"
@@ -267,26 +307,25 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
               setShowAllPositions(false);
               setMatchState(null);
             }}
-            className={`relative flex min-h-[50px] items-center justify-center gap-2 text-base font-extrabold ${
+            className={`relative flex min-h-[52px] items-center justify-center gap-2 text-base font-extrabold ${
               kind === value ? 'text-[#B83220]' : 'text-[#5C5F66]'
             }`}
           >
-            <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+            <img src={iconSrc} alt="" width={26} height={26} className="h-[26px] w-[26px] object-contain" aria-hidden="true" />
             {label}
           </button>
         ))}
       </div>
 
       {/* 지역(식당) 또는 종류(물건) 칩 */}
-      <div className="mb-7">
+      <div className="mb-6">
         <div className="text-xs font-bold text-[#5C5F66] mb-3">
           {kind === 'restaurant' ? '어느 지역인가요?' : '어떤 종류인가요?'}
         </div>
         <div className={showAllGroups ? 'flex flex-wrap gap-2' : 'no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5'}>
           {shownGroups.map((grp) => {
             const first = filteredByKind.find((p) => p.groupLabel === grp);
-            // 지역에는 어울리는 그림이 없어 글자만 둡니다.
-            const Icon = first && first.kind !== 'restaurant' ? fieldIcon(first) : null;
+            const iconSrc = first && first.kind !== 'restaurant' ? categoryIconImage(first) : null;
             return (
             <a
               key={grp}
@@ -298,13 +337,13 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
                 setSelectedGroup(grp);
                 setShowAllPositions(false);
               }}
-              className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold ${
+              className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-bold ${
                 activeGroup === grp
                   ? 'bg-[#1B1C20] text-[#FAF7F1]'
                   : 'border border-[#D8CEBC] bg-white text-[#3F424A] hover:bg-[#F3EDE2]'
               }`}
             >
-              {Icon && <Icon className="h-4 w-4" aria-hidden="true" />}
+              {iconSrc && <img src={iconSrc} alt="" width={22} height={22} className="h-[22px] w-[22px] shrink-0 object-contain" aria-hidden="true" />}
               {grp}
             </a>
             );
@@ -320,29 +359,64 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
         </div>
       </div>
 
-      {/* 자리(상황/쓰임새) 카드 선택 */}
+      {/* 자리(상황/쓰임새) 선택: 식당은 3D 아이콘 타일 그리드, 물건은 3D 아이콘 리스트 */}
       <div className="mb-7">
         <div className="text-xs font-bold text-[#5C5F66] mb-3">
           {kind === 'restaurant' ? '어떤 자리인가요?' : '무엇을 뽑을까요?'}
         </div>
-        <div className="divide-y divide-[#EFE8DA] overflow-hidden rounded-2xl border border-[#E4DBC9] bg-white">
-          {visiblePositions.map((pos, i) => (
-            <PositionRow
-              key={pos.slug}
-              position={pos}
-              label={pos.situationLabel}
-              hidden={i >= POSITION_LIMIT && !showAllPositions}
-              onSelect={onSelectPosition}
-            />
-          ))}
-          {visiblePositions.length > POSITION_LIMIT && (
-            <MoreButton
-              open={showAllPositions}
-              onToggle={() => setShowAllPositions((v) => !v)}
-              more={`${visiblePositions.length - POSITION_LIMIT}개 더 보기`}
-            />
-          )}
-        </div>
+        {kind === 'restaurant' ? (
+          <div className="grid grid-cols-3 gap-2.5">
+            {visiblePositions.map((pos, i) => {
+              const iconSrc = categoryIconImage(pos);
+              const shortLabel = pos.situationLabel.replace(' (종류 상관없이)', ' 전체');
+              return (
+                <a
+                  key={pos.slug}
+                  href={positionPath(pos.slug)}
+                  onClick={(e) => {
+                    if (!isPlainClick(e)) return;
+                    e.preventDefault();
+                    onSelectPosition(pos);
+                  }}
+                  className={`flex min-h-[112px] flex-col items-center justify-center gap-2 rounded-2xl border bg-white px-2 py-3 text-center shadow-xs transition-all hover:border-[#D9432F] hover:bg-[#FFF9F8] ${
+                    i === 0 ? 'border-[#D9432F]/60 bg-[#FFFBF9]' : 'border-[#E4DBC9]'
+                  }`}
+                >
+                  <img
+                    src={iconSrc}
+                    alt=""
+                    width={52}
+                    height={52}
+                    className="h-[52px] w-[52px] object-contain"
+                    aria-hidden="true"
+                  />
+                  <span className="text-xs font-extrabold leading-tight text-[#1B1C20]">
+                    {shortLabel}
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="divide-y divide-[#EFE8DA] overflow-hidden rounded-2xl border border-[#E4DBC9] bg-white">
+            {visiblePositions.map((pos, i) => (
+              <PositionRow
+                key={pos.slug}
+                position={pos}
+                label={pos.situationLabel}
+                hidden={i >= POSITION_LIMIT && !showAllPositions}
+                onSelect={onSelectPosition}
+              />
+            ))}
+            {visiblePositions.length > POSITION_LIMIT && (
+              <MoreButton
+                open={showAllPositions}
+                onToggle={() => setShowAllPositions((v) => !v)}
+                more={`${visiblePositions.length - POSITION_LIMIT}개 더 보기`}
+              />
+            )}
+          </div>
+        )}
       </div>
         </>
       )}

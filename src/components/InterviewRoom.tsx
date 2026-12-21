@@ -120,28 +120,68 @@ export function InterviewRoom({
         지원자 명단으로
       </button>
 
-      <div className="mb-4">
-        <h1 className="font-editorial text-[27px] font-black leading-snug tracking-tight text-[#1B1C20]">
-          무엇부터 물어볼까요?
-        </h1>
-        <p className="mt-1 text-xs text-[#5C5F66]">
-          지원자 {candidates.length}명이 한꺼번에 답해요. 자료로 미루어 본 답은 따로 표시해요.
+      {/* 다크 3인 착석 합동 면접 스테이지 */}
+      <div className="mb-5 rounded-3xl bg-[#171920] px-4 py-4 text-[#FAF7F1] shadow-md">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <img
+              src="/icons/hero-mic.png"
+              alt=""
+              width={28}
+              height={28}
+              className="h-7 w-7 shrink-0 object-contain"
+              aria-hidden="true"
+            />
+            <h1 className="font-editorial text-xl font-black leading-snug tracking-tight text-[#FAF7F1]">
+              무엇부터 물어볼까요?
+            </h1>
+          </div>
+          <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-bold text-[#D8D2C5]">
+            {candidates.length}명 착석
+          </span>
+        </div>
+        <p className="mt-1 text-xs text-[#C8C2B6]">
+          질문 하나에 지원자 {candidates.length}명이 동시에 답해요. 자료로 미루어 본 답은 따로 표시해요.
         </p>
-      </div>
 
-      {/* 착석한 지원자. 답변이 나오면 답변마다 이름과 이력서가 있어 접습니다. */}
-      {turns.length === 0 && (
-        <ul className="mb-4 divide-y divide-[#EFE8DA] rounded-2xl border border-[#E4DBC9] bg-white pl-4 pr-2">
+        {/* 가로 1~3인 명찰 좌석 고정 */}
+        <div
+          className={`mt-3.5 grid gap-2 ${
+            candidates.length === 1
+              ? 'grid-cols-1'
+              : candidates.length === 2
+                ? 'grid-cols-2'
+                : 'grid-cols-3'
+          }`}
+        >
           {candidates.map((cand) => (
-            <li key={cand.id} className="flex min-h-[48px] items-center justify-between gap-2">
-              <span className="text-sm font-extrabold text-[#1B1C20]">{cand.name}</span>
-              <button type="button" onClick={() => onOpenResume(cand)} className="min-h-[44px] shrink-0 px-2.5 text-sm font-bold text-[#1F6E54]">
-                이력서
-              </button>
-            </li>
+            <button
+              key={cand.id}
+              type="button"
+              onClick={() => onOpenResume(cand)}
+              className={`flex min-h-[76px] flex-col items-center justify-center rounded-2xl border px-2 py-2.5 text-center transition-colors ${
+                cand.rank === 1
+                  ? 'border-[#FF6B57]/70 bg-[#D9432F]/20 hover:bg-[#D9432F]/30'
+                  : 'border-white/15 bg-white/[0.07] hover:bg-white/15'
+              }`}
+            >
+              <span
+                className={`rounded-full px-2 py-0.5 text-[10px] font-black ${
+                  cand.rank === 1 ? 'bg-[#D9432F] text-white' : 'bg-white/15 text-[#E5DFD3]'
+                }`}
+              >
+                {cand.rank}위
+              </span>
+              <span className="mt-1 w-full truncate text-xs font-extrabold text-[#FAF7F1]">
+                {cand.name}
+              </span>
+              <span className="mt-0.5 text-[10px] font-semibold text-[#A8A398]">
+                이력서 보기
+              </span>
+            </button>
           ))}
-        </ul>
-      )}
+        </div>
+      </div>
 
       {/* 추천 질문 버튼 */}
       <div className="mb-5">
@@ -215,7 +255,7 @@ export function InterviewRoom({
           {turns.map((turn) => (
             <div
               key={turn.id}
-              className="rounded-2xl border border-[#E4DBC9] bg-white p-4 shadow-sm animate-fade-up"
+              className="rounded-2xl border border-[#E4DBC9] border-l-4 border-l-[#D9432F] bg-white p-4 shadow-sm animate-fade-up"
             >
               <h2 className="text-base font-extrabold text-[#1B1C20]">{turn.question}</h2>
               <div className="divide-y divide-[#EFE8DA]">
