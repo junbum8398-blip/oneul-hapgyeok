@@ -202,8 +202,10 @@ npm start
 | 프레임워크 | Next.js (`15.5`), React (`19`), TypeScript (`5.9`) | 웹 애플리케이션 및 서버 API 라우트 | MIT / Apache-2.0 |
 | 스타일 | Tailwind CSS (`4.1`) | 모바일 우선(390px) 반응형 UI 스타일링 | MIT |
 | 아이콘 | Lucide React (`0.511`) | 도장·서류·링크·화살표 UI 아이콘 (브랜드·AI 로고 미사용) | ISC |
+| 그림 | 3D 클레이 아이콘 36종, 지원자 얼굴 10종 (`public/icons`, `public/avatars`) | 종류별 아이콘과 지원자 증명사진. Antigravity의 이미지 생성 기능으로 이 프로젝트를 위해 새로 만들었고, 실제 인물·브랜드·로고를 본뜨지 않음 | 본 프로젝트 자체 제작 |
 | 테스트 | Vitest (`5.1`) | 순위 계산·질문 연결·결재 검증·면접 단위 테스트 | MIT |
 | 글꼴 | Noto Sans KR, Noto Serif KR (Google Fonts) | 본문, 제목, 공유 그림 | SIL Open Font License 1.1 (OFL-1.1) |
-| AI 도구 | Antigravity (Google DeepMind) | 서비스 설계, API v2 연동 코드, UI 구현, 단위 테스트 및 브라우저 검증 | Google 서비스 약관 적용 (생성 코드 본 프로젝트 내 MIT 라이선스) |
+| AI 도구 | Antigravity (Google DeepMind) | 서비스 설계, API v2 연동 코드, UI 구현, 초록 테마와 3D 아이콘·지원자 얼굴 그림 생성, 단위 테스트 및 브라우저 검증 | Google 서비스 약관 적용 (생성 코드 본 프로젝트 내 MIT 라이선스) |
 | AI 도구 | Claude Code (Anthropic) | 코드 점검, 실제 데이터 연결·면접 답변·지역 연결 수정, 주소별 화면과 공유 그림, 앱 아이콘, 화면 정리, README와 회귀 테스트 작성 | Anthropic 서비스 약관 적용 |
+| AI 서비스 | Gemini API (`gemini-3.5-flash-lite`, Google) | 면접실에서 직접 적은 질문에만, GenRank.com 원문을 근거로 답을 만듦 | Gemini API 이용 약관 적용 |
 | 데이터 출처 | GenRank.com (`https://www.genrank.com`) | 주간 AI 추천 순위 및 답변 데이터 | GenRank.com API 이용 약관 준수 |
