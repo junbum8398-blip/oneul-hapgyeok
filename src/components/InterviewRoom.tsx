@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { MoreButton } from '@/components/MoreButton';
 import { SourceNote } from '@/components/SourceNote';
+import { candidateAvatarSrc } from '@/lib/candidate-avatar';
 import {
   MAX_CUSTOM_QUESTION_LENGTH,
   MAX_CUSTOM_QUESTIONS_PER_SESSION,
@@ -159,20 +160,30 @@ export function InterviewRoom({
               key={cand.id}
               type="button"
               onClick={() => onOpenResume(cand)}
-              className={`flex min-h-[76px] flex-col items-center justify-center rounded-2xl border px-2 py-2.5 text-center transition-colors ${
+              className={`flex min-h-[116px] flex-col items-center justify-center rounded-2xl border px-2 py-2.5 text-center transition-colors ${
                 cand.rank === 1
                   ? 'border-[#FF6B57]/70 bg-[#D9432F]/20 hover:bg-[#D9432F]/30'
                   : 'border-white/15 bg-white/[0.07] hover:bg-white/15'
               }`}
             >
-              <span
-                className={`rounded-full px-2 py-0.5 text-[10px] font-black ${
-                  cand.rank === 1 ? 'bg-[#D9432F] text-white' : 'bg-white/15 text-[#E5DFD3]'
-                }`}
-              >
-                {cand.rank}위
-              </span>
-              <span className="mt-1 w-full truncate text-xs font-extrabold text-[#EEF3F0]">
+              <div className="relative">
+                <img
+                  src={candidateAvatarSrc(cand)}
+                  alt=""
+                  width={48}
+                  height={48}
+                  className="h-12 w-12 object-contain"
+                  aria-hidden="true"
+                />
+                <span
+                  className={`absolute -right-2 -top-1 rounded-full px-1.5 py-0.5 text-[10px] font-black leading-none ${
+                    cand.rank === 1 ? 'bg-[#D9432F] text-white' : 'bg-[#123429] text-[#E5DFD3] border border-white/25'
+                  }`}
+                >
+                  {cand.rank}위
+                </span>
+              </div>
+              <span className="mt-1.5 w-full truncate text-xs font-extrabold text-[#EEF3F0]">
                 {cand.name}
               </span>
               <span className="mt-0.5 text-[10px] font-semibold text-[#9DBBAE]">

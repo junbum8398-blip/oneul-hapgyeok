@@ -5,6 +5,7 @@ import { ArrowLeft, Check, MessageSquare } from 'lucide-react';
 import { Fold } from '@/components/Fold';
 import { MoreButton } from '@/components/MoreButton';
 import { SourceNote } from '@/components/SourceNote';
+import { candidateAvatarSrc } from '@/lib/candidate-avatar';
 import { candidatePath } from '@/lib/paths';
 import { isPlainClick } from '@/lib/plain-click';
 import { PROVISIONAL_NOTICE } from '@/lib/source-text';
@@ -122,12 +123,26 @@ export function CandidateList({
                     aria-pressed={isSelected}
                     className="flex min-w-0 flex-1 items-center gap-3 py-3 text-left disabled:opacity-50"
                   >
-                    <span
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-black ${
-                        isSelected ? 'bg-[#D9432F] text-white' : 'bg-[#E2ECE7] text-[#1B1C20]'
-                      }`}
-                    >
-                      {isSelected ? <Check className="h-5 w-5" aria-hidden="true" /> : cand.rank}
+                    <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#C4D5CC] bg-[#EEF3F0]">
+                      {isSelected ? (
+                        <span className="flex h-full w-full items-center justify-center bg-[#D9432F] text-white">
+                          <Check className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                      ) : (
+                        <>
+                          <img
+                            src={candidateAvatarSrc(cand)}
+                            alt=""
+                            width={40}
+                            height={40}
+                            className="h-10 w-10 object-contain"
+                            aria-hidden="true"
+                          />
+                          <span className="absolute bottom-0 right-0 rounded-tl-md bg-[#123429] px-1 text-[10px] font-black leading-tight text-white">
+                            {cand.rank}
+                          </span>
+                        </>
+                      )}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-base font-extrabold leading-snug text-[#1B1C20]">{cand.name}</span>

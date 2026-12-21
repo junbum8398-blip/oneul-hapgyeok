@@ -13,6 +13,7 @@ import {
 import { Fold } from '@/components/Fold';
 import { BrandSourceLink, SourceNote } from '@/components/SourceNote';
 import { encodeApprovalPayload } from '@/lib/approval';
+import { candidateAvatarSrc } from '@/lib/candidate-avatar';
 import type { ApprovalRequestPayload, CandidateListPayload, CandidateProfile } from '@/types/hr';
 
 interface ResumeSheetProps {
@@ -91,19 +92,31 @@ export function ResumeSheet({
       {/* 서류 스타일 이력서 카드 */}
       <article className="rounded-2xl border-2 border-[#1B1C20] bg-white px-5 pt-5 pb-1">
         <div className="flex items-start justify-between gap-3 border-b-2 border-[#1B1C20] pb-4">
-          <div>
-            <span className="text-xs font-extrabold tracking-widest text-[#D9432F]">
-              지원자 이력서
-            </span>
-            <h1 className="font-editorial mt-1 text-2xl font-black text-[#1B1C20]">
-              {candidate.name}
-            </h1>
-            <p className="mt-0.5 text-xs font-semibold text-[#5C5F66]">
-              {payload.position.groupLabel} · {payload.position.situationLabel}
-            </p>
-            <BrandSourceLink mode={payload.mode} slug={candidate.slug} name={candidate.name} weekStart={payload.weekStart} />
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="flex h-[76px] w-[66px] shrink-0 items-end justify-center overflow-hidden rounded-xl border-2 border-[#C4D5CC] bg-[#EEF3F0] pt-1">
+              <img
+                src={candidateAvatarSrc(candidate)}
+                alt=""
+                width={64}
+                height={64}
+                className="h-16 w-16 object-contain"
+                aria-hidden="true"
+              />
+            </div>
+            <div className="min-w-0">
+              <span className="text-xs font-extrabold tracking-widest text-[#D9432F]">
+                지원자 이력서
+              </span>
+              <h1 className="font-editorial mt-0.5 text-2xl font-black text-[#1B1C20]">
+                {candidate.name}
+              </h1>
+              <p className="mt-0.5 text-xs font-semibold text-[#5C5F66]">
+                {payload.position.groupLabel} · {payload.position.situationLabel}
+              </p>
+              <BrandSourceLink mode={payload.mode} slug={candidate.slug} name={candidate.name} weekStart={payload.weekStart} />
+            </div>
           </div>
-          <div className="flex flex-col items-center rounded-xl border-2 border-[#D9432F] bg-[#FFF5F3] px-3 py-2 text-center">
+          <div className="flex shrink-0 flex-col items-center rounded-xl border-2 border-[#D9432F] bg-[#FFF5F3] px-3 py-2 text-center">
             <span className="text-[12px] font-bold text-[#B83220]">이번 주 순위</span>
             <span className="text-xl font-black text-[#D9432F]">{candidate.rank}위</span>
           </div>
