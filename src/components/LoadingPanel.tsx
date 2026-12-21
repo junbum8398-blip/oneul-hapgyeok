@@ -13,7 +13,7 @@ export function LoadingPanel({ message }: { message: string }) {
     return () => clearTimeout(timer);
   }, []);
   return (
-    <div role="status" className="flex flex-col items-center justify-center rounded-2xl border border-[#E4DBC9] bg-white px-6 py-14 text-center">
+    <div role="status" className="flex flex-col items-center justify-center rounded-2xl border border-[#D2DFD8] bg-white px-6 py-14 text-center">
       <Loader2 className="mb-3 h-8 w-8 animate-spin text-[#D9432F]" aria-hidden="true" />
       <p className="text-sm font-extrabold text-[#1B1C20]">{message}</p>
       {slow && (

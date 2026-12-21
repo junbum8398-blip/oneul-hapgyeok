@@ -9,7 +9,7 @@ export function Fold({
   children: React.ReactNode;
 }) {
   return (
-    <details className="group border-t border-[#EFE8DA]">
+    <details className="group border-t border-[#DFEAE4]">
       <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-2.5 text-sm font-bold text-[#1B1C20] [&::-webkit-details-marker]:hidden">
         <span className="flex items-center gap-2.5">
           {iconSrc && (

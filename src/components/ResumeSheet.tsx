@@ -119,7 +119,7 @@ export function ResumeSheet({
             {candidate.recommendedBy.map((item) => (
               <span
                 key={item.modelId}
-                className="rounded-lg border border-[#D8CEBC] bg-[#FAF7F1] px-2.5 py-1 text-xs font-bold text-[#1B1C20]"
+                className="rounded-lg border border-[#C4D5CC] bg-[#EEF3F0] px-2.5 py-1 text-xs font-bold text-[#1B1C20]"
               >
                 {item.modelName} ({item.position}순위)
               </span>
@@ -222,7 +222,7 @@ export function ResumeSheet({
               <button
                 type="button"
                 onClick={() => setConfirmingHire(false)}
-                className="flex min-h-[48px] items-center justify-center rounded-xl border border-[#D4C8B4] bg-white px-3 text-sm font-bold text-[#1B1C20] hover:bg-[#FAF7F1]"
+                className="flex min-h-[48px] items-center justify-center rounded-xl border border-[#C0D2C8] bg-white px-3 text-sm font-bold text-[#1B1C20] hover:bg-[#EEF3F0]"
               >
                 취소할래요
               </button>
@@ -257,7 +257,7 @@ export function ResumeSheet({
                 readOnly
                 aria-label="생성된 결재 요청 링크"
                 value={approvalUrl}
-                className="min-h-[42px] w-full rounded-xl border border-[#D4C8B4] bg-white px-3 text-xs text-[#1B1C20]"
+                className="min-h-[42px] w-full rounded-xl border border-[#C0D2C8] bg-white px-3 text-xs text-[#1B1C20]"
               />
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -270,7 +270,7 @@ export function ResumeSheet({
                 </button>
                 <a
                   href={approvalUrl}
-                  className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-[#1B1C20] bg-white px-3 text-xs font-bold text-[#1B1C20] hover:bg-[#FAF7F1]"
+                  className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-[#1B1C20] bg-white px-3 text-xs font-bold text-[#1B1C20] hover:bg-[#EEF3F0]"
                 >
                   결재 화면 미리보기 →
                 </a>

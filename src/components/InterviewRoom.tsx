@@ -121,7 +121,7 @@ export function InterviewRoom({
       </button>
 
       {/* 다크 3인 착석 합동 면접 스테이지 */}
-      <div className="mb-5 rounded-3xl bg-[#171920] px-4 py-4 text-[#FAF7F1] shadow-md">
+      <div className="mb-5 rounded-3xl bg-[#123429] px-4 py-4 text-[#EEF3F0] shadow-md">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <img
@@ -132,7 +132,7 @@ export function InterviewRoom({
               className="h-7 w-7 shrink-0 object-contain"
               aria-hidden="true"
             />
-            <h1 className="font-editorial text-xl font-black leading-snug tracking-tight text-[#FAF7F1]">
+            <h1 className="font-editorial text-xl font-black leading-snug tracking-tight text-[#EEF3F0]">
               무엇부터 물어볼까요?
             </h1>
           </div>
@@ -140,7 +140,7 @@ export function InterviewRoom({
             {candidates.length}명 착석
           </span>
         </div>
-        <p className="mt-1 text-xs text-[#C8C2B6]">
+        <p className="mt-1 text-xs text-[#B7CFC4]">
           질문 하나에 지원자 {candidates.length}명이 동시에 답해요. 자료로 미루어 본 답은 따로 표시해요.
         </p>
 
@@ -172,10 +172,10 @@ export function InterviewRoom({
               >
                 {cand.rank}위
               </span>
-              <span className="mt-1 w-full truncate text-xs font-extrabold text-[#FAF7F1]">
+              <span className="mt-1 w-full truncate text-xs font-extrabold text-[#EEF3F0]">
                 {cand.name}
               </span>
-              <span className="mt-0.5 text-[10px] font-semibold text-[#A8A398]">
+              <span className="mt-0.5 text-[10px] font-semibold text-[#9DBBAE]">
                 이력서 보기
               </span>
             </button>
@@ -192,7 +192,7 @@ export function InterviewRoom({
               type="button"
               disabled={isLoading}
               onClick={() => askQuestion(q, false)}
-              className="min-h-[42px] rounded-full border border-[#D8CEBC] bg-white px-3.5 py-1.5 text-sm font-bold text-[#1B1C20] hover:border-[#D9432F] hover:bg-[#FFF5F3] hover:text-[#B83220] disabled:opacity-50"
+              className="min-h-[42px] rounded-full border border-[#C4D5CC] bg-white px-3.5 py-1.5 text-sm font-bold text-[#1B1C20] hover:border-[#D9432F] hover:bg-[#FFF5F3] hover:text-[#B83220] disabled:opacity-50"
             >
               {q}
             </button>
@@ -221,7 +221,7 @@ export function InterviewRoom({
               maxLength={MAX_CUSTOM_QUESTION_LENGTH}
               disabled={isLoading || customUsed >= MAX_CUSTOM_QUESTIONS_PER_SESSION}
               placeholder={customUsed >= MAX_CUSTOM_QUESTIONS_PER_SESSION ? '직접 질문을 다 썼어요' : `직접 묻기 (${MAX_CUSTOM_QUESTIONS_PER_SESSION - customUsed}번 남음)`}
-              className="min-h-[48px] min-w-0 flex-1 rounded-xl border border-[#D4C8B4] bg-white px-3.5 text-sm text-[#1B1C20] placeholder:text-[#8E9199] disabled:opacity-50"
+              className="min-h-[48px] min-w-0 flex-1 rounded-xl border border-[#C0D2C8] bg-white px-3.5 text-sm text-[#1B1C20] placeholder:text-[#8E9199] disabled:opacity-50"
             />
             <button
               type="submit"
@@ -255,10 +255,10 @@ export function InterviewRoom({
           {turns.map((turn) => (
             <div
               key={turn.id}
-              className="rounded-2xl border border-[#E4DBC9] border-l-4 border-l-[#D9432F] bg-white p-4 shadow-sm animate-fade-up"
+              className="rounded-2xl border border-[#D2DFD8] border-l-4 border-l-[#D9432F] bg-white p-4 shadow-sm animate-fade-up"
             >
               <h2 className="text-base font-extrabold text-[#1B1C20]">{turn.question}</h2>
-              <div className="divide-y divide-[#EFE8DA]">
+              <div className="divide-y divide-[#DFEAE4]">
                 {turn.answers.map((ans) => {
                   const candObj = candidates.find((c) => c.id === ans.candidateId);
                   return (

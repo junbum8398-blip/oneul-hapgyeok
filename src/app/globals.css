@@ -6,12 +6,12 @@
 }
 
 :root {
-  --bg-desk: #EFE9DF;
-  --bg-paper: #FAF7F1;
+  --bg-desk: #DFEAE4;
+  --bg-paper: #EEF3F0;
   --bg-card: #FFFFFF;
-  --ink: #1B1C20;
-  --ink-muted: #5C5F66;
-  --border-paper: #E4DBC9;
+  --ink: #16241F;
+  --ink-muted: #52665E;
+  --border-paper: #D2DFD8;
   --stamp-red: #D9432F;
   --stamp-green: #1F6E54;
   --stamp-gold: #B88424;

@@ -79,7 +79,7 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
           <div className="text-xs font-extrabold text-[#5C5F66] mb-2.5">
             바로 가기
           </div>
-          <div className="divide-y divide-[#EFE8DA] overflow-hidden rounded-2xl border border-[#E4DBC9]">
+          <div className="divide-y divide-[#DFEAE4] overflow-hidden rounded-2xl border border-[#D2DFD8]">
             {links.map((link) => (
               <a
                 key={link.href}
@@ -97,7 +97,7 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
           </div>
         </div>
 
-        <p className="mt-5 border-t border-[#EFE8DA] pt-3 text-[12px] text-[#5C5F66]">
+        <p className="mt-5 border-t border-[#DFEAE4] pt-3 text-[12px] text-[#5C5F66]">
           <SourceNote mode={record.mode} weekStart={record.weekStart} questionSlug={record.positionSlug} categoryKey={record.categoryKey} short />
         </p>
       </article>
@@ -115,7 +115,7 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
         <button
           type="button"
           onClick={onGoHome}
-          className="flex min-h-[50px] items-center justify-center gap-1.5 rounded-2xl border border-[#D4C8B4] bg-white px-4 text-sm font-extrabold text-[#1B1C20] hover:bg-[#FAF7F1]"
+          className="flex min-h-[50px] items-center justify-center gap-1.5 rounded-2xl border border-[#C0D2C8] bg-white px-4 text-sm font-extrabold text-[#1B1C20] hover:bg-[#EEF3F0]"
         >
           <Home className="h-4 w-4" aria-hidden="true" />
           처음으로
