@@ -52,32 +52,7 @@ AI의 추천은 합격 통지서가 아니라 지원서라고 보았습니다. �
 
 ## 구조
 
-```mermaid
-flowchart TB
-  user["사용자 휴대폰"]
-  mate["같이 갈 사람"]
-  subgraph vercel["Vercel 서울 · Next.js 15"]
-    pages["화면<br/>/ · /area · /category · /jobs"]
-    api["API 라우트<br/>candidates · match · interview"]
-    logic["계산<br/>답변 나누기 → 순위 → 면접 답변"]
-    client["GenRank 클라이언트<br/>API 키는 서버에만"]
-    store[("저장소<br/>메모리 + Data Cache, 30일")]
-  end
-  genrank["GenRank.com API v2"]
-  llm["Gemini 또는 OpenAI<br/>선택: 직접 질문에만"]
-  links["지도 · 예약 · 가격 비교"]
-  user -->|"주소로 열기"| pages
-  user -->|"고르기와 질문"| api
-  pages --> logic
-  api --> logic
-  logic --> client
-  client <--> store
-  client -->|"저장된 값이 없을 때만"| genrank
-  logic -.-> llm
-  user -.->|"결재 링크"| mate
-  mate -.->|"승인 · 반려 링크"| user
-  user -->|"채용 완료"| links
-```
+<img src="docs/architecture.png" alt="구조: 사용자가 Vercel 서버의 화면과 API를 열면 면접 엔진이 답변을 나누고 순위를 계산한다. 자료는 저장소에서 먼저 찾고 없을 때만 GenRank API v2에서 가져온다. 직접 적은 질문에만 Gemini를 쓰고, 채용 뒤에는 지도·예약·가격 비교로 이동한다. 같이 갈 사람과는 결재 링크를 주고받는다.">
 
 - **화면과 API가 같은 함수를 씁니다.** `page-data.ts` 한 곳에서 자료를 준비하므로 첫 HTML과 앱 안에서 불러온 내용이 어긋나지 않습니다.
 - **데이터베이스와 로그인이 없습니다.** 결재 내용은 링크 안에, 채용 기록은 사용자 브라우저에만 있습니다.
@@ -85,14 +60,7 @@ flowchart TB
 
 ### 답변 원문이 지원자가 되기까지
 
-```mermaid
-flowchart LR
-  a["이번 주 + 지난 두 주<br/>AI별 답변 원문"] --> b["지원자별 문장 나누기<br/>excerpt.ts"]
-  b --> c["같은 규칙으로 줄 세우기<br/>ranking.ts"]
-  c --> d["명단 · 순위 변화"]
-  b --> e["면접 답변<br/>interview.ts"]
-  e --> f["원문에 없으면 밝히고<br/>가까운 내용으로 답함"]
-```
+<img src="docs/answers.png" alt="1 답변 모으기, 2 지원자별로 나누기, 3 줄 세우기, 4 면접 답변">
 
 ### 폴더
 
