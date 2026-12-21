@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, RefreshCw, Sparkles, TrendingDown, TrendingUp } from 'lucide-react';
+import { ArrowRight, RefreshCw, Stamp, TrendingDown, TrendingUp } from 'lucide-react';
 import type { HireRecord } from '@/types/hr';
 
 interface ReturningBannerProps {
@@ -28,7 +28,7 @@ export function ReturningBanner({
     >
       <div className="flex items-center justify-between gap-2 mb-2">
         <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1F6E54]">
-          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+          <Stamp className="h-3.5 w-3.5" aria-hidden="true" />
           이전 채용 기록
         </span>
         {record.isDemoSample && (

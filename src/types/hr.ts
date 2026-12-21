@@ -178,7 +178,7 @@ export interface PositionOption {
   recommendedQuestions: string[];
   /** GenRank.com 카테고리 키 (출처 링크용, 예시 자리는 없음) */
   categoryKey?: string;
-  /** false면 GenRank.com 사이트에는 아직 공개 전이고 API로만 읽을 수 있는 결과 */
+  /** false면 측정 기간이 짧아 GenRank.com이 임시 순위로 다루는 결과 */
   published?: boolean;
   /** 사람들이 이 지역을 부르는 이름들 (성동구 → 성수, 왕십리) */
   places?: string[];
@@ -296,6 +296,8 @@ export interface HireRecord {
   situationLabel: string;
   candidateId: string;
   candidateName: string;
+  /** GenRank.com 가게·제품 페이지 주소용 */
+  candidateSlug?: string | null;
   rankAtHire: number;
   reason: string;
   mode: 'live' | 'demo';

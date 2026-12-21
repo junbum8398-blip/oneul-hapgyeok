@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Check, ExternalLink, Home, Share2 } from 'lucide-react';
-import { SourceNote } from '@/components/SourceNote';
+import { BrandSourceLink, SourceNote } from '@/components/SourceNote';
 import { buildExternalActionLinks } from '@/lib/links';
 import { genRankUrl } from '@/lib/source-text';
 import type { HireRecord } from '@/types/hr';
@@ -24,7 +24,7 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
     const text = `[오늘의 합격]\n자리: ${record.groupLabel} ${record.situationLabel}\n최종 선정: ${record.candidateName} (${record.rankAtHire}위)\n이유: ${record.reason}\n${
       record.mode === 'demo'
         ? '체험용으로 지어낸 예시입니다.'
-        : `출처: GenRank.com (${record.weekStart} 주차 AI 답변으로 직접 계산한 순위) ${genRankUrl(record.categoryKey)}`
+        : `출처: GenRank.com (${record.weekStart} 주차 AI 답변으로 직접 계산한 순위) ${genRankUrl({ questionSlug: record.positionSlug, categoryKey: record.categoryKey })}`
     }`;
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
@@ -66,6 +66,7 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
         <p className="mt-1 text-sm font-bold text-[#5C5F66]">
           {record.groupLabel} · {record.situationLabel} (선정 당시 {record.rankAtHire}위)
         </p>
+        <BrandSourceLink mode={record.mode} slug={record.candidateSlug} name={record.candidateName} weekStart={record.weekStart} />
 
         <div className="mt-5 rounded-2xl border border-[#E4DBC9] bg-[#FAF7F1] p-4">
           <div className="text-xs font-extrabold text-[#1F6E54] mb-1">선정 이유</div>
@@ -97,7 +98,7 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
         </div>
 
         <p className="mt-5 border-t border-[#EFE8DA] pt-3 text-[11px] text-[#5C5F66]">
-          <SourceNote mode={record.mode} weekStart={record.weekStart} categoryKey={record.categoryKey} />
+          <SourceNote mode={record.mode} weekStart={record.weekStart} questionSlug={record.positionSlug} categoryKey={record.categoryKey} />
         </p>
       </article>
 

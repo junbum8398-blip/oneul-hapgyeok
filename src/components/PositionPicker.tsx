@@ -1,9 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowLeft, HelpCircle, Loader2, Search, ShoppingBag, UtensilsCrossed } from 'lucide-react';
+import { HelpCircle, Search, ShoppingBag, UtensilsCrossed } from 'lucide-react';
 import { CATEGORY_SLUG_PREFIX } from '@/lib/live-positions';
 import type { MatchResult } from '@/lib/matcher';
+import { areaPath, positionPath, regionOf } from '@/lib/paths';
+import { isPlainClick } from '@/lib/plain-click';
 import type { DomainKind, PositionOption } from '@/types/hr';
 
 interface PositionPickerProps {
@@ -14,6 +16,13 @@ interface PositionPickerProps {
 /** 실제 데이터는 지역이 수십 곳이라 처음에는 일부만 보여 줍니다. */
 const GROUP_LIMIT = 12;
 
+/** 지역은 따로 열리는 주소가 있고, 물건 분야는 그 안의 첫 종류로 잇습니다. */
+function groupPath(first: PositionOption | undefined): string {
+  if (!first) return '/';
+  const region = first.kind === 'restaurant' ? regionOf(first.slug) : null;
+  return region ? areaPath(region) : positionPath(first.slug);
+}
+
 export function PositionPicker({ positions, onSelectPosition }: PositionPickerProps) {
   const [kind, setKind] = useState<DomainKind>('restaurant');
   const [selectedGroup, setSelectedGroup] = useState<string>('');
@@ -21,8 +30,6 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
   const [customInput, setCustomInput] = useState('');
   const [matchState, setMatchState] = useState<MatchResult | null>(null);
   const [isMatching, setIsMatching] = useState(false);
-  /** 물건 종류를 고른 뒤, 그 안에서 무엇을 찾는지 한 번 더 고르는 화면 */
-  const [detail, setDetail] = useState<{ title: string; options: PositionOption[] | null; error?: string } | null>(null);
 
   const filteredByKind = positions.filter((p) => p.kind === kind);
   const groups = [...new Set(filteredByKind.map((p) => p.groupLabel))];
@@ -31,26 +38,6 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
   const visiblePositions = activeGroup
     ? filteredByKind.filter((p) => p.groupLabel === activeGroup)
     : filteredByKind;
-
-  async function choose(pos: PositionOption) {
-    if (!pos.slug.startsWith(CATEGORY_SLUG_PREFIX)) {
-      onSelectPosition(pos);
-      return;
-    }
-    setDetail({ title: pos.title, options: null });
-    window.scrollTo(0, 0);
-    try {
-      const key = pos.slug.slice(CATEGORY_SLUG_PREFIX.length);
-      const res = await fetch(`/api/questions?key=${encodeURIComponent(key)}`);
-      const data = await res.json();
-      const options = (data.positions ?? []) as PositionOption[];
-      if (options.length === 1) onSelectPosition(options[0]);
-      else if (options.length > 1) setDetail({ title: pos.title, options });
-      else setDetail({ title: pos.title, options: [], error: data.error ?? '이 종류는 아직 면접 볼 지원자가 없어요.' });
-    } catch {
-      setDetail({ title: pos.title, options: [], error: '질문 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.' });
-    }
-  }
 
   async function handleCustomSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -68,64 +55,19 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
           positions: [...visiblePositions, ...positions.filter((p) => !visiblePositions.includes(p))],
         }),
       });
+      if (!res.ok) throw new Error('match failed');
       const data = (await res.json()) as MatchResult;
       if (data.type === 'matched') {
         setMatchState(null);
-        choose(data.position);
+        onSelectPosition(data.position);
       } else {
         setMatchState(data);
       }
+    } catch {
+      setMatchState({ type: 'not_found', message: '자리를 찾는 중에 연결이 끊겼어요. 잠시 후 다시 눌러 주세요.', suggestions: [] });
     } finally {
       setIsMatching(false);
     }
-  }
-
-  if (detail) {
-    return (
-      <section className="animate-fade-up">
-        <button
-          type="button"
-          onClick={() => setDetail(null)}
-          className="mb-3 inline-flex min-h-[40px] items-center gap-1 text-sm font-bold text-[#5C5F66] hover:text-[#1B1C20]"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          다른 종류 고르기
-        </button>
-        <h1 className="font-editorial text-2xl font-black leading-snug text-[#1B1C20]">
-          {detail.title},
-          <br />
-          어떤 걸 찾으세요?
-        </h1>
-        {detail.options === null && (
-          <p role="status" className="mt-5 flex items-center gap-2 text-sm font-bold text-[#5C5F66]">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            고를 수 있는 자리를 찾고 있어요...
-          </p>
-        )}
-        {detail.error && (
-          <p role="alert" className="mt-5 text-sm font-bold text-[#B83220]">
-            {detail.error}
-          </p>
-        )}
-        <div className="mt-5 flex flex-col gap-2.5">
-          {detail.options?.map((pos) => (
-            <button
-              key={pos.slug}
-              type="button"
-              onClick={() => onSelectPosition(pos)}
-              className="group flex min-h-[60px] w-full items-center justify-between gap-3 rounded-2xl border-2 border-[#E4DBC9] bg-white px-4 py-3 text-left transition-all hover:border-[#D9432F] hover:shadow-sm"
-            >
-              <span className="text-base font-extrabold text-[#1B1C20] group-hover:text-[#D9432F]">
-                {pos.situationLabel}
-              </span>
-              <span className="shrink-0 rounded-full border border-[#E4DBC9] bg-[#FAF7F1] px-3 py-1.5 text-xs font-extrabold text-[#1B1C20] group-hover:border-[#D9432F] group-hover:bg-[#D9432F] group-hover:text-white">
-                명단 보기
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
-    );
   }
 
   return (
@@ -135,12 +77,12 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
           1단계 · 채용 공고 열기
         </span>
         <h1 className="font-editorial text-2xl font-black leading-snug text-[#1B1C20]">
-          오늘 어떤 자리를
+          AI가 추천한 식당·물건을
           <br />
-          뽑으시겠어요?
+          면접 보고 한 곳만 뽑으세요
         </h1>
-        <p className="mt-1.5 text-sm text-[#5C5F66]">
-          AI가 추천한 후보들을 지원자처럼 면접 보고 딱 한 곳을 뽑아 보세요.
+        <p className="mt-1.5 text-sm leading-relaxed text-[#5C5F66]">
+          저녁 약속은 다가오는데 단톡방에 &ldquo;아무거나&rdquo;만 올라올 때, 후보를 지원자로 불러 같은 질문을 던지고 딱 한 곳에 채용 도장을 찍습니다.
         </p>
       </div>
 
@@ -192,18 +134,23 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
         </div>
         <div className="flex flex-wrap gap-2">
           {shownGroups.map((grp) => (
-            <button
+            <a
               key={grp}
-              type="button"
-              onClick={() => setSelectedGroup(grp)}
-              className={`min-h-[42px] rounded-full px-4 py-1.5 text-sm font-bold transition-colors ${
+              href={groupPath(filteredByKind.find((p) => p.groupLabel === grp))}
+              aria-current={activeGroup === grp ? 'true' : undefined}
+              onClick={(e) => {
+                if (!isPlainClick(e)) return;
+                e.preventDefault();
+                setSelectedGroup(grp);
+              }}
+              className={`inline-flex min-h-[44px] items-center rounded-full px-4 py-1.5 text-sm font-bold transition-colors ${
                 activeGroup === grp
                   ? 'bg-[#1B1C20] text-[#FAF7F1]'
                   : 'border border-[#D8CEBC] bg-white text-[#3F424A] hover:bg-[#F3EDE2]'
               }`}
             >
               {grp}
-            </button>
+            </a>
           ))}
           {!showAllGroups && groups.length > GROUP_LIMIT && (
             <button
@@ -224,10 +171,14 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
         </div>
         <div className="flex flex-col gap-2.5">
           {visiblePositions.map((pos) => (
-            <button
+            <a
               key={pos.slug}
-              type="button"
-              onClick={() => choose(pos)}
+              href={positionPath(pos.slug)}
+              onClick={(e) => {
+                if (!isPlainClick(e)) return;
+                e.preventDefault();
+                onSelectPosition(pos);
+              }}
               className="group flex min-h-[68px] w-full items-center justify-between rounded-2xl border-2 border-[#E4DBC9] bg-white px-4 py-3.5 text-left transition-all hover:border-[#D9432F] hover:shadow-sm"
             >
               <div>
@@ -239,7 +190,7 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
               <span className="shrink-0 rounded-full bg-[#FAF7F1] border border-[#E4DBC9] px-3 py-1.5 text-xs font-extrabold text-[#1B1C20] group-hover:bg-[#D9432F] group-hover:text-white group-hover:border-[#D9432F]">
                 {pos.slug.startsWith(CATEGORY_SLUG_PREFIX) ? '고르기' : '명단 보기'}
               </span>
-            </button>
+            </a>
           ))}
         </div>
       </div>
@@ -286,7 +237,7 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
                   type="button"
                   onClick={() => {
                     const found = positions.find((p) => p.slug === opt.slug);
-                    if (found) choose(found);
+                    if (found) onSelectPosition(found);
                   }}
                   className="min-h-[44px] rounded-xl border border-[#E4DBC9] bg-[#FAF7F1] px-3 py-2 text-left text-sm font-bold text-[#1B1C20] hover:border-[#D9432F] hover:bg-[#FFF5F3]"
                 >
@@ -308,7 +259,7 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
                 <button
                   key={sug.slug}
                   type="button"
-                  onClick={() => choose(sug)}
+                  onClick={() => onSelectPosition(sug)}
                   className="flex min-h-[44px] items-center justify-between rounded-xl border border-[#E4DBC9] bg-white px-3 py-2 text-left text-sm font-bold text-[#1B1C20] hover:border-[#D9432F]"
                 >
                   <span>{sug.title}</span>

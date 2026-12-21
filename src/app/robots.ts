@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/paths';
 
-/** 검색 로봇이 자리마다 API를 불러 GenRank 호출 한도를 쓰거나, 결재 링크를 수집하지 않게 합니다. */
+/** 모든 화면을 검색에 열어 둡니다. 화면이 아닌 /api/ 응답만 수집 대상에서 뺍니다. */
 export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: '*', allow: '/', disallow: ['/api/', '/approve'] } };
+  return { rules: { userAgent: '*', allow: '/', disallow: '/api/' }, sitemap: `${SITE_URL}/sitemap.xml` };
 }

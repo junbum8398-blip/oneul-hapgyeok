@@ -3,6 +3,8 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // 어떤 방문자에게도 제목·설명·공유 그림을 첫 HTML의 <head>에 담아 보냅니다.
+  htmlLimitedBots: /.*/,
   async headers() {
     return [
       {

@@ -115,7 +115,7 @@ function ApproveContent() {
         </div>
 
         <p className="mt-4 text-[11px] text-[#5C5F66]">
-          <SourceNote mode={req.mode} weekStart={req.weekStart} />
+          <SourceNote mode={req.mode} weekStart={req.weekStart} questionSlug={req.positionSlug} />
         </p>
       </article>
 

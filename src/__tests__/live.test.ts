@@ -3,12 +3,11 @@ import { matchUserQuery } from '@/lib/matcher';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET as getCandidates } from '@/app/api/candidates/route';
 import { POST as postInterview } from '@/app/api/interview/route';
-import { GET as getPositions } from '@/app/api/positions/route';
+import { loadArea, loadCategory, loadPositions } from '@/lib/page-data';
 import { clearGenRankCacheForTest } from '@/lib/genrank-client';
 import { extractExcerpts } from '@/lib/excerpt';
 import { describeLimit } from '@/lib/genrank-client';
 import { answerInterviewQuestion, recommendQuestions } from '@/lib/interview';
-import { GET as getQuestions } from '@/app/api/questions/route';
 import { buildCandidateProfiles } from '@/lib/ranking';
 import type { GenRankQuestionHistoryResponse, GenRankQuestionResultsResponse, PositionOption } from '@/types/hr';
 
@@ -95,7 +94,7 @@ describe('키가 있을 때 (공식 명세 모양의 가짜 응답)', () => {
     (await getCandidates(new Request(`http://x/api/candidates?slug=${encodeURIComponent(slug)}`))).json();
 
   it('식당 자리에는 음식점·카페만, 물건 자리에는 물건만 나온다', async () => {
-    const { mode, positions } = (await (await getPositions()).json()) as { mode: string; positions: PositionOption[] };
+    const { mode, positions } = await loadPositions();
     expect(mode).toBe('live');
     expect(positions.filter((p) => p.kind === 'restaurant').map((p) => p.title)).toEqual(['해운대구 한식당', '해운대구 카페 및 베이커리']);
     expect(positions.filter((p) => p.kind === 'product').map((p) => p.title)).toEqual(['무선 이어폰']);
@@ -122,13 +121,21 @@ describe('키가 있을 때 (공식 명세 모양의 가짜 응답)', () => {
   });
 
   it('물건 종류를 고르면 실제 질문들을 자리로 보여 준다', async () => {
-    const res = await getQuestions(new Request('http://x/api/questions?key=electronics-earbuds'));
-    expect((await res.json()).positions.map((p: PositionOption) => p.slug)).toEqual(['earbuds-best', 'earbuds-compare']);
-    expect((await getQuestions(new Request('http://x/api/questions?key=places-cafes'))).status).toBe(404);
+    const { title, positions } = await loadCategory('electronics-earbuds');
+    expect(title).toBe('무선 이어폰');
+    expect(positions.map((p) => p.slug)).toEqual(['earbuds-best', 'earbuds-compare']);
+    await expect(loadCategory('places-cafes')).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('지역을 고르면 그 지역의 식당 자리만 보여 준다', async () => {
+    const { title, positions } = await loadArea('busan-haeundae');
+    expect(title).toBe('해운대구');
+    expect(positions.map((p) => p.slug)).toEqual(['food-korean--busan-haeundae', 'places-cafes--busan-haeundae']);
+    await expect(loadArea('seoul-jongno')).rejects.toMatchObject({ status: 404 });
   });
 
   it('적은 말을 실제 자리로 연결하고, 없는 지역은 없다고 한다', async () => {
-    const { positions } = await (await getPositions()).json();
+    const { positions } = await loadPositions();
     const slug = (q: string) => {
       const r = matchUserQuery(q, positions, 'restaurant');
       return r.type === 'matched' ? r.position.slug : r.type;

@@ -1,14 +1,31 @@
-/** 출처 표시 문구와 링크. GenRank 약관(§3 데이터 이용)에 맞춰 한 곳에서 관리합니다. */
+/** 출처 표시 문구와 GenRank.com 링크. GenRank 약관(§3 데이터 이용)에 맞춰 한 곳에서 관리합니다. */
+
+import { CATEGORY_SLUG_PREFIX } from '@/lib/live-positions';
 
 export const LIVE_NOTICE =
   'GenRank.com이 모은 AI 답변으로 ‘오늘의 합격’에서 직접 계산한 순서예요. GenRank.com의 공식 순위가 아니며, 맛·품질·판매량 순위도 아닙니다.';
 
 export const DEMO_NOTICE = '가게와 제품, 순위는 모두 체험용으로 지어낸 것이며 GenRank.com의 결과가 아닙니다.';
 
-export const UNPUBLISHED_NOTICE = 'GenRank.com 사이트에는 아직 공개 전이고, API로 제공되는 결과예요.';
+/** GenRank의 published: false. 사이트에서도 '임시 순위'로 보여 주는 결과입니다. */
+export const PROVISIONAL_NOTICE = '측정한 기간이 아직 짧아 GenRank.com이 정식 순위로 치지 않는 결과예요.';
 
-export function genRankUrl(categoryKey?: string): string {
-  return categoryKey
-    ? `https://www.genrank.com/ko-kr/c/${encodeURIComponent(categoryKey)}`
-    : 'https://www.genrank.com/ko-kr';
+const SITE = 'https://www.genrank.com/ko-kr';
+
+/**
+ * 화면의 데이터가 실제로 나온 GenRank.com 페이지를 고릅니다.
+ * 질문 페이지를 가장 먼저 쓰고, 질문이 정해지지 않은 화면에서만 분류 페이지나 첫 화면을 씁니다.
+ */
+export function genRankUrl(source: { questionSlug?: string; categoryKey?: string } = {}): string {
+  const { questionSlug, categoryKey } = source;
+  if (questionSlug && !questionSlug.startsWith(CATEGORY_SLUG_PREFIX)) return `${SITE}/q/${encodeURIComponent(questionSlug)}`;
+  if (categoryKey) return `${SITE}/c/${encodeURIComponent(categoryKey)}`;
+  return SITE;
 }
+
+/** 가게나 제품 하나의 GenRank.com 페이지 */
+export const genRankBrandUrl = (slug: string): string => `${SITE}/e/${encodeURIComponent(slug)}`;
+
+/** 검색 설명과 공유 그림에 붙이는 출처 한 줄. 지어낸 예시에는 GenRank.com을 적지 않습니다. */
+export const sourceLine = (mode: 'live' | 'demo', weekStart: string): string =>
+  mode === 'demo' ? '체험용으로 지어낸 예시' : `${weekStart} 주 측정, 출처: GenRank.com`;

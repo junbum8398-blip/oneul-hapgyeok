@@ -10,7 +10,7 @@ import {
   Share2,
   Stamp,
 } from 'lucide-react';
-import { SourceNote } from '@/components/SourceNote';
+import { BrandSourceLink, SourceNote } from '@/components/SourceNote';
 import { encodeApprovalPayload } from '@/lib/approval';
 import type { ApprovalRequestPayload, CandidateListPayload, CandidateProfile } from '@/types/hr';
 
@@ -92,6 +92,7 @@ export function ResumeSheet({
             <p className="mt-0.5 text-xs font-semibold text-[#5C5F66]">
               지원 자리: {payload.position.groupLabel} · {payload.position.situationLabel}
             </p>
+            <BrandSourceLink mode={payload.mode} slug={candidate.slug} name={candidate.name} weekStart={payload.weekStart} />
           </div>
           <div className="flex flex-col items-center rounded-xl border-2 border-[#D9432F] bg-[#FFF5F3] px-3 py-2 text-center">
             <span className="text-[11px] font-bold text-[#B83220]">이번 주 순위</span>
@@ -119,21 +120,15 @@ export function ResumeSheet({
         {/* 최근 몇 주 순위 변화 */}
         <div className="mt-5">
           <h2 className="text-xs font-extrabold text-[#5C5F66] mb-2">최근 주차별 순위 변화</h2>
-          <div className="grid grid-flow-col auto-cols-fr gap-2">
-            {candidate.weeklyHistory.slice(-4).map((h) => (
-              <div
-                key={h.weekStart}
-                className="rounded-xl border border-[#E4DBC9] bg-[#FAF7F1] p-2 text-center"
-              >
-                <div className="text-[11px] font-medium text-[#5C5F66]">
-                  {h.weekStart.slice(5)}
-                </div>
-                <div className="mt-0.5 text-sm font-black text-[#1B1C20]">
-                  {h.rank !== null ? `${h.rank}위` : '미등장'}
-                </div>
-              </div>
+          <ol className="flex flex-wrap items-baseline gap-y-1 text-sm font-extrabold text-[#1B1C20]">
+            {candidate.weeklyHistory.slice(-4).map((h, i) => (
+              <li key={h.weekStart}>
+                {i > 0 && <span className="mx-2 font-bold text-[#5C5F66]" aria-hidden="true">→</span>}
+                <span className="mr-1 text-xs font-semibold text-[#5C5F66]">{h.weekStart.slice(5).replace('-', '/')}</span>
+                {h.rank !== null ? `${h.rank}위` : '명단에 없음'}
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
 
         {/* AI 추천 이유 원문 */}
@@ -187,6 +182,7 @@ export function ResumeSheet({
           <SourceNote
             mode={payload.mode}
             weekStart={payload.weekStart}
+            questionSlug={payload.position.slug}
             categoryKey={payload.position.categoryKey}
             published={payload.position.published}
           />

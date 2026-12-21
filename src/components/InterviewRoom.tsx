@@ -9,7 +9,7 @@ import {
   Loader2,
   Send,
 } from 'lucide-react';
-import { SourceNote } from '@/components/SourceNote';
+import { BrandSourceLink, SourceNote } from '@/components/SourceNote';
 import {
   MAX_CUSTOM_QUESTION_LENGTH,
   MAX_CUSTOM_QUESTIONS_PER_SESSION,
@@ -287,7 +287,10 @@ export function InterviewRoom({
                       <p className="text-sm leading-relaxed text-[#1B1C20]">{ans.answer}</p>
 
                       {candObj && (
-                        <div className="mt-2.5 flex justify-end">
+                        <div className="mt-2.5 flex items-center justify-between gap-2">
+                          <span>
+                            <BrandSourceLink mode={payload.mode} slug={candObj.slug} name={candObj.name} weekStart={payload.weekStart} />
+                          </span>
                           <button
                             type="button"
                             onClick={() => onOpenResume(candObj)}
@@ -311,6 +314,7 @@ export function InterviewRoom({
         <SourceNote
           mode={payload.mode}
           weekStart={payload.weekStart}
+          questionSlug={payload.position.slug}
           categoryKey={payload.position.categoryKey}
           published={payload.position.published}
         />

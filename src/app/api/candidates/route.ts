@@ -1,10 +1,7 @@
 import { NextResponse } from 'next/server';
 import { SHARED_CACHE } from '@/lib/http-cache';
 import { describeLimit, GenRankApiError } from '@/lib/genrank-client';
-import { buildCandidates, loadQuestionSource } from '@/lib/question-source';
-import { RANKING_FORMULA_TEXT } from '@/lib/ranking';
-import { DEMO_NOTICE, LIVE_NOTICE } from '@/lib/source-text';
-import type { CandidateListPayload } from '@/types/hr';
+import { loadCandidatePayload } from '@/lib/page-data';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -41,19 +38,9 @@ export async function GET(request: Request) {
   }
 
   try {
-    const source = await loadQuestionSource(slug);
-    const payload: CandidateListPayload = {
-      mode: source.mode,
-      stale: source.stale,
-      staleAt: source.staleAt,
-      weekStart: source.results.week_start ?? source.results.meta.week_start ?? '',
-      position: source.position,
-      candidates: buildCandidates(source),
-      rankingFormula: RANKING_FORMULA_TEXT,
-      notice: source.mode === 'demo' ? DEMO_NOTICE : LIVE_NOTICE,
-    };
+    const payload = await loadCandidatePayload(slug);
     return NextResponse.json(payload, {
-      headers: source.stale ? {} : { ...SHARED_CACHE },
+      headers: payload.stale ? {} : { ...SHARED_CACHE },
     });
   } catch (err) {
     if (err instanceof GenRankApiError) {

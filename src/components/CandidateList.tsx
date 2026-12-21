@@ -9,12 +9,13 @@ import {
   FileText,
   Info,
   MessageSquare,
-  Sparkles,
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
-import { SourceNote } from '@/components/SourceNote';
-import { UNPUBLISHED_NOTICE } from '@/lib/source-text';
+import { BrandSourceLink, SourceNote } from '@/components/SourceNote';
+import { candidatePath } from '@/lib/paths';
+import { isPlainClick } from '@/lib/plain-click';
+import { PROVISIONAL_NOTICE } from '@/lib/source-text';
 import type { CandidateListPayload, CandidateProfile, CandidateTrait } from '@/types/hr';
 
 interface CandidateListProps {
@@ -100,7 +101,7 @@ export function CandidateList({
       <div className="mb-4 rounded-xl border border-[#E4DBC9] bg-[#F5F0E6] p-3 text-xs text-[#4C4F57]">
         <div className="flex items-center justify-between gap-2">
           <span className="font-semibold">
-            <SourceNote mode={payload.mode} weekStart={payload.weekStart} categoryKey={payload.position.categoryKey} short />
+            <SourceNote mode={payload.mode} weekStart={payload.weekStart} questionSlug={payload.position.slug} categoryKey={payload.position.categoryKey} short />
           </span>
           <button
             type="button"
@@ -113,7 +114,7 @@ export function CandidateList({
           </button>
         </div>
         <p className="mt-1 text-[11px] text-[#5C5F66]">{payload.notice}
-          {payload.mode === 'live' && payload.position.published === false && ` ${UNPUBLISHED_NOTICE}`}
+          {payload.mode === 'live' && payload.position.published === false && ` ${PROVISIONAL_NOTICE}`}
         </p>
         {showFormula && (
           <p className="mt-2 rounded-lg bg-white p-2.5 text-xs leading-relaxed text-[#1B1C20] border border-[#E4DBC9]">
@@ -191,7 +192,6 @@ export function CandidateList({
                         <span>·</span>
                         {cand.isNewEntry ? (
                           <span className="inline-flex items-center gap-0.5 font-bold text-[#8A5F12]">
-                            <Sparkles className="h-3 w-3" aria-hidden="true" />
                             신규 등장
                           </span>
                         ) : cand.rankChange !== null && cand.rankChange > 0 ? (
@@ -228,15 +228,27 @@ export function CandidateList({
                   </button>
 
                   {/* 이력서 바로 보기 */}
-                  <button
-                    type="button"
-                    onClick={() => onOpenResume(cand)}
+                  <a
+                    href={candidatePath(payload.position.slug, cand)}
+                    onClick={(e) => {
+                      if (!isPlainClick(e)) return;
+                      e.preventDefault();
+                      onOpenResume(cand);
+                    }}
                     className="flex min-h-[42px] shrink-0 items-center gap-1 rounded-xl border border-[#D8CEBC] bg-[#FAF7F1] px-2.5 py-1.5 text-xs font-bold text-[#1B1C20] hover:border-[#1B1C20]"
                   >
                     <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                     이력서
-                  </button>
+                  </a>
                 </div>
+
+                {/* 지원자의 말: AI 답변에서 이 지원자를 설명한 문장 */}
+                {cand.recommendedBy.some((r) => r.excerpt) && (
+                  <p className="mt-3 border-t border-dashed border-[#E4DBC9] pt-2.5 text-[13px] leading-relaxed text-[#1B1C20]">
+                    &ldquo;{cand.summaryReason}&rdquo;
+                  </p>
+                )}
+                <BrandSourceLink mode={payload.mode} slug={cand.slug} name={cand.name} weekStart={payload.weekStart} />
               </article>
             );
           })}
@@ -245,7 +257,7 @@ export function CandidateList({
 
       {/* 하단 고정 면접 시작 바 */}
       {activeCandidates.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#E4DBC9] bg-[#FAF7F1]/95 backdrop-blur-sm px-4 py-3">
+        <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#E4DBC9] bg-[#FAF7F1] px-4 py-3">
           <div className="mx-auto max-w-[488px]">
             <button
               type="button"

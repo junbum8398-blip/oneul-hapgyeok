@@ -84,7 +84,7 @@ export function buildRegionalPosition(
   return {
     slug: `${leafKey}--${region.slug}`,
     kind: 'restaurant',
-    title: `${place} ${category}`,
+    title: `${place} ${name === '식당' ? '맛집' : name}`,
     groupLabel: place,
     groupId: region.id,
     situationLabel: category,

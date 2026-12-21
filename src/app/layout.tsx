@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Noto_Sans_KR, Noto_Serif_KR } from 'next/font/google';
+import { SITE_URL } from '@/lib/paths';
 import './globals.css';
 
 const notoSansKr = Noto_Sans_KR({
@@ -17,16 +18,10 @@ const notoSerifKr = Noto_Serif_KR({
 });
 
 export const metadata: Metadata = {
-  title: '오늘의 합격 | AI 추천 식당·물건 면접 보고 뽑기',
-  description:
-    '뭘 먹을지, 뭘 살지 못 정할 때 면접관이 되어 여러 AI가 추천한 식당과 물건을 직접 면접 보고 한 명을 뽑는 서비스 (출처: GenRank.com)',
-  openGraph: {
-    type: 'website',
-    locale: 'ko_KR',
-    siteName: '오늘의 합격',
-    title: '오늘의 합격 | 오늘 저녁, 면접 보고 뽑으세요',
-    description: '여러 AI가 추천한 식당과 물건이 지원자로 옵니다. 면접 보고 딱 한 명만 뽑아 보세요.',
-  },
+  metadataBase: new URL(SITE_URL),
+  title: '오늘의 합격',
+  description: '여러 AI가 추천한 식당과 물건을 지원자로 불러 면접 보고, 딱 한 곳을 뽑는 서비스입니다. 출처: GenRank.com',
+  openGraph: { type: 'website', locale: 'ko_KR', siteName: '오늘의 합격', images: ['/og.png'] },
 };
 
 export const viewport: Viewport = {
