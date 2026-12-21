@@ -60,7 +60,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const answers = await answerInterviewQuestion(selected, sanitized.text, isCustom);
+    const visitor = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
+    const answers = await answerInterviewQuestion(selected, sanitized.text, isCustom, visitor);
     return NextResponse.json({ answers });
   } catch (err) {
     if (err instanceof GenRankApiError) {

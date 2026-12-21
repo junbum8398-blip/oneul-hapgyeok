@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ArrowLeft, Check, MessageSquare } from 'lucide-react';
 import { Fold } from '@/components/Fold';
+import { MoreButton } from '@/components/MoreButton';
 import { SourceNote } from '@/components/SourceNote';
 import { candidatePath } from '@/lib/paths';
 import { isPlainClick } from '@/lib/plain-click';
@@ -148,10 +149,8 @@ export function CandidateList({
               );
             })}
           </ul>
-          {!showAll && activeCandidates.length > SHOWN_FIRST && (
-            <button type="button" onClick={() => setShowAll(true)} className="min-h-[48px] w-full text-sm font-bold text-[#5C5F66]">
-              {activeCandidates.length - SHOWN_FIRST}명 더 보기
-            </button>
+          {activeCandidates.length > SHOWN_FIRST && (
+            <MoreButton open={showAll} onToggle={() => setShowAll((v) => !v)} more={`${activeCandidates.length - SHOWN_FIRST}명 더 보기`} />
           )}
           <div className="mt-3">
             <Fold label={payload.mode === 'demo' ? '지어낸 예시 순서예요' : '맛·품질 순위가 아니에요. 순서 계산법 보기'}>

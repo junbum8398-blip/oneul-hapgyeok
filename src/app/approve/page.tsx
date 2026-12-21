@@ -3,7 +3,8 @@
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Check, CheckCircle2, Copy, Stamp, XCircle } from 'lucide-react';
+import { Check, CheckCircle2, Copy, XCircle } from 'lucide-react';
+import { BadgeIcon } from '@/components/BadgeIcon';
 import { SourceNote } from '@/components/SourceNote';
 import {
   decodeApprovalRequest,
@@ -76,9 +77,7 @@ function ApproveContent() {
     <main className="paper-sheet mx-auto min-h-screen max-w-[520px] px-4 py-6 shadow-xl">
       <header className="mb-5 flex items-center justify-between border-b border-[#E4DBC9] pb-3">
         <div className="flex items-center gap-2">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[#D9432F] bg-[#D9432F]/10 text-[#D9432F]">
-            <Stamp className="h-4 w-4" aria-hidden="true" />
-          </span>
+          <BadgeIcon className="h-8 w-8" />
           <span className="font-editorial text-lg font-black text-[#1B1C20]">
             오늘의 합격 결재함
           </span>

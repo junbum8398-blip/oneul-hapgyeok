@@ -1,9 +1,12 @@
+<img src="public/icon-192.png" width="72" alt="오늘의 합격 아이콘">
+
 # 오늘의 합격
 
 여러 AI가 추천한 식당과 물건을 **지원자**로 불러 면접 보고, 딱 한 곳을 뽑는 모바일 우선 웹 서비스입니다.
 
 - 써 보기: https://oneul-hapgyeok.vercel.app
 - 데이터 출처: [GenRank.com](https://www.genrank.com/ko-kr) API v2
+- 바로 가기: [화면](#화면) · [구조](#구조) · [GenRank API 쓰임새](#사용한-genrank-api-v2와-쓰임새) · [실행 방법](#실행-방법)
 
 ## 누가, 언제 여나요
 
@@ -20,74 +23,98 @@
 
 AI의 추천은 합격 통지서가 아니라 지원서라고 보았습니다. 누가 추천했는지, 지난주에도 왔던 곳인지, 단점은 없는지 묻고 뽑는 일은 사람이 합니다. 그래서 순위를 보여 주고 끝내지 않고 면접, 이력서 검토, 결재, 채용이라는 업무 흐름으로 결정을 끝까지 데려갑니다.
 
----
+## 화면
 
-## 주요 기능 흐름
+<table>
+<tr>
+<td width="33%" align="center"><img src="docs/screens/1-home.png" width="240" alt="1. 자리 고르기 화면"><br><b>1. 자리 고르기</b><br>지역이나 물건 종류를 고르거나 직접 적기</td>
+<td width="33%" align="center"><img src="docs/screens/2-candidates.png" width="240" alt="2. 지원자 명단 화면"><br><b>2. 지원자 명단</b><br>AI들이 이번 주에 추천한 최대 10명</td>
+<td width="33%" align="center"><img src="docs/screens/3-interview.png" width="240" alt="3. 면접 화면"><br><b>3. 면접</b><br>1~3명에게 같은 질문, 답을 나란히</td>
+</tr>
+<tr>
+<td width="33%" align="center"><img src="docs/screens/4-resume.png" width="240" alt="4. 이력서 화면"><br><b>4. 이력서</b><br>추천한 AI, 주차별 순위, 이유와 출처</td>
+<td width="33%" align="center"><img src="docs/screens/5-approval.png" width="240" alt="5. 결재 (선택) 화면"><br><b>5. 결재 (선택)</b><br>같이 갈 사람이 로그인 없이 승인·반려</td>
+<td width="33%" align="center"><img src="docs/screens/6-hired.png" width="240" alt="6. 채용 완료 화면"><br><b>6. 채용 완료</b><br>지도, 예약, 가격 비교로 바로 이동</td>
+</tr>
+</table>
+
+실제 앱을 휴대폰 크기(390×844)로 찍은 화면입니다. 2026-12-20 주 측정, 출처: [GenRank.com](https://www.genrank.com/ko-kr/q/places-dining--seoul-seongdong). 맛이나 품질 순위가 아닙니다.
+
+## 단계별 기능
 
 1. **뽑을 자리 정하기**: 식당(지역+자리) 또는 물건(종류+쓰임새)을 선택하거나 자유 입력으로 질문과 연결합니다. 입력이 애매하면 한 번만 되묻고, 데이터가 없는 자리는 솔직히 안내한 뒤 비슷한 자리를 제안합니다.
 2. **지원자 명단**: 이번 주 기준 최대 10명(적으면 있는 만큼만)을 순위·추천 AI 수·지난주 대비 변화와 함께 보여줍니다. 처음에는 5명, 나머지는 `더 보기`로 펼칩니다. 데이터 기반 특징(`가장 많은 AI가 추천`, `순위가 가장 안 흔들림`, `이번 주에 새로 등장`, `한 AI만 추천`)은 이력서에 표시합니다.
-3. **합동 면접실**: 1~3명의 지원자를 골라 질문을 던지면 동시에 답변해 비교할 수 있습니다. 순위 질문은 데이터로 직접 계산하며, AI 답변 원문에 없는 내용은 지어내지 않고 모른다고 답합니다.
+3. **합동 면접실**: 1~3명의 지원자를 골라 질문을 던지면 동시에 답변해 비교할 수 있습니다. 순위 질문은 데이터로 직접 계산합니다. 모든 지원자가 답하되, 원문에 바로 답이 없으면 그렇다고 밝히고 가장 가까운 내용을 알려 줍니다.
 4. **이력서**: 추천한 AI 이름(글자 표기), 최근 주차별 순위 변화, AI 추천 이유 원문, AI 참고 출처 링크를 모아 보고 합격을 결정하거나 취소할 수 있습니다.
 5. **결재 링크(선택)**: 데이터베이스 없이 이력서 요약을 링크에 담아 가족·친구에게 보내고, 로그인 없이 승인 또는 반려(사유 선택) 회신 링크를 받아 반영합니다.
 6. **채용 완료 임명장**: 선정 대상·이유와 함께 URL 인코딩된 외부 링크(식당: 네이버 지도·카카오맵·네이버 예약 검색 / 물건: 다나와·네이버 구매처·후기 검색)를 새 탭으로 제공합니다.
 7. **재방문 기록**: 브라우저 `localStorage`에 채용 기록을 저장합니다. 예시 데이터 모드에서만 체험용 예시 기록 1건을 보여 주고, 실제 데이터 화면에는 섞지 않습니다.
 
----
+## 구조
 
-## 주소
-
-화면은 서버에서 내용을 채워 보내므로 첫 HTML에 지원자와 추천 이유가 들어 있습니다. 주소마다 제목, 설명, 공유 그림이 다릅니다.
-
-| 주소 | 화면 | 예 |
-|---|---|---|
-| `/` | 자리 고르기 | |
-| `/area/{지역}` | 지역의 식당 자리 | [`/area/seoul-seongdong`](https://oneul-hapgyeok.vercel.app/area/seoul-seongdong) |
-| `/category/{분류}` | 물건 종류 안의 질문들 | [`/category/products-home-vacuums`](https://oneul-hapgyeok.vercel.app/category/products-home-vacuums) |
-| `/jobs/{질문}` | 질문 하나의 지원자 명단 | [`/jobs/places-dining--seoul-seongdong`](https://oneul-hapgyeok.vercel.app/jobs/places-dining--seoul-seongdong) |
-| `/jobs/{질문}/{가게·제품}` | 지원자 이력서 | 명단의 `이력서` 링크 |
-| `/sitemap.xml`, `/robots.txt` | 검색 로봇용. 화면은 모두 열려 있고 `/api/` 응답만 수집에서 뺍니다. | |
-
-데이터가 보이는 곳에는 측정 주와 함께 그 데이터가 나온 GenRank.com 질문 페이지(`/ko-kr/q/…`), 지원자마다 가게·제품 페이지(`/ko-kr/e/…`), 물건 종류 화면에는 분류 페이지(`/ko-kr/c/…`) 링크가 있습니다.
-
----
-
-## 실행 방법
-
-```bash
-npm install
-npm run dev
+```mermaid
+flowchart TB
+  user["사용자 휴대폰"]
+  mate["같이 갈 사람"]
+  subgraph vercel["Vercel 서울 · Next.js 15"]
+    pages["화면<br/>/ · /area · /category · /jobs"]
+    api["API 라우트<br/>candidates · match · interview"]
+    logic["계산<br/>답변 나누기 → 순위 → 면접 답변"]
+    client["GenRank 클라이언트<br/>API 키는 서버에만"]
+    store[("저장소<br/>메모리 + Data Cache, 30일")]
+  end
+  genrank["GenRank.com API v2"]
+  llm["Gemini 또는 OpenAI<br/>선택: 직접 질문에만"]
+  links["지도 · 예약 · 가격 비교"]
+  user -->|"주소로 열기"| pages
+  user -->|"고르기와 질문"| api
+  pages --> logic
+  api --> logic
+  logic --> client
+  client <--> store
+  client -->|"저장된 값이 없을 때만"| genrank
+  logic -.-> llm
+  user -.->|"결재 링크"| mate
+  mate -.->|"승인 · 반려 링크"| user
+  user -->|"채용 완료"| links
 ```
 
-브라우저에서 `http://localhost:3000` 을 엽니다.
+- **화면과 API가 같은 함수를 씁니다.** `page-data.ts` 한 곳에서 자료를 준비하므로 첫 HTML과 앱 안에서 불러온 내용이 어긋나지 않습니다.
+- **데이터베이스와 로그인이 없습니다.** 결재 내용은 링크 안에, 채용 기록은 사용자 브라우저에만 있습니다.
+- **키가 없어도 돌아갑니다.** `GENRANK_API_KEY`가 없으면 지어낸 예시임을 표시하고 같은 흐름을 보여 줍니다.
 
-### 테스트 및 프로덕션 빌드
-```bash
-npm test        # Vitest 단위 테스트 (순위 계산, 질문 연결, 결재 링크 검증, 면접 근거 검증)
-npm run typecheck
-npm run build
-npm start
+### 답변 원문이 지원자가 되기까지
+
+```mermaid
+flowchart LR
+  a["이번 주 + 지난 두 주<br/>AI별 답변 원문"] --> b["지원자별 문장 나누기<br/>excerpt.ts"]
+  b --> c["같은 규칙으로 줄 세우기<br/>ranking.ts"]
+  c --> d["명단 · 순위 변화"]
+  b --> e["면접 답변<br/>interview.ts"]
+  e --> f["원문에 없으면 밝히고<br/>가까운 내용으로 답함"]
 ```
 
-### Vercel 배포
-1. Vercel에서 이 GitHub 저장소를 가져옵니다. 빌드 설정은 바꿀 것이 없습니다.
-2. 프로젝트의 환경 변수에 `GENRANK_API_KEY`를 등록합니다.
-3. 배포한 뒤 첫 화면 오른쪽 위에 `출처: GenRank.com`이 보이는지 확인합니다. `예시 데이터`가 보이면 키가 등록되지 않은 것이니 등록 후 다시 배포합니다.
+### 폴더
 
-서버 위치는 `vercel.json`에서 서울(`icn1`)로 정해 두었습니다.
-
----
-
-## 환경 변수
-
-`.env.example` 파일에 이름만 정의되어 있으며, 키 값은 코드·저장소·브라우저·로그 어디에도 남기지 않습니다.
-
-| 이름 | 필수 여부 | 설명 |
-|---|---|---|
-| `GENRANK_API_KEY` | 선택 | GenRank.com API v2 Bearer 키. **없으면 예시 데이터 모드로 자동 실행**되며 화면에 `예시 데이터` 배지가 표시됩니다. |
-| `GEMINI_API_KEY` | 선택 | 면접실 직접 질문(자유 입력)을 원문 근거 기반으로 응답할 때 사용합니다. 없어도 추천 질문과 원문 문장 추출 답변이 동작합니다. |
-| `OPENAI_API_KEY` | 선택 | `GEMINI_API_KEY`가 없을 때 직접 질문 응답에 사용할 수 있는 대체 키입니다. |
-
----
+```
+src/
+├─ app/                  주소마다 하나씩: 화면, 공유 그림, API 라우트, 사이트맵
+│  ├─ jobs/[slug]/       지원자 명단, 그 아래 [candidate]/ 는 이력서
+│  ├─ area/ category/    지역과 물건 종류별 자리
+│  ├─ approve/           결재 화면
+│  └─ api/               candidates · match · interview
+├─ components/           단계별 화면 (HiringApp이 단계를 이어 줌)
+├─ lib/
+│  ├─ genrank-client.ts  GenRank 호출, 저장, 한도 안내
+│  ├─ page-data.ts       화면과 API가 함께 쓰는 자료 준비
+│  ├─ excerpt.ts         답변 원문을 지원자별로 나누기
+│  ├─ ranking.ts         순위와 지난주 대비 계산
+│  ├─ interview.ts       질문에 원문 근거로 답하기
+│  ├─ ai-answer.ts       직접 적은 질문에 답하는 AI와 사용량 제한
+│  ├─ matcher.ts         "성수동 둘이 저녁"을 자리로 연결
+│  └─ approval.ts        결재 링크 만들기와 검증
+└─ __tests__/            순위, 면접, 연결, 결재, 저장 테스트
+```
 
 ## 사용한 GenRank API v2와 쓰임새
 
@@ -115,8 +142,6 @@ npm start
 ### 답변 원문에서 지원자별 설명 고르기 (`src/lib/excerpt.ts`)
 AI마다 답변 모양(제목, 겹친 목록, 표, 한 줄 요약)이 달라 문서의 층을 따라가며 각 줄의 주인을 정합니다. 두 곳을 묶어 말했거나 주인을 알 수 없는 줄은 버립니다. 면접실은 지금 앉은 지원자가 실제로 답할 수 있는 질문만 추천합니다.
 
----
-
 ## 순위 계산법
 
 1. **추천한 AI 수가 많은 순** (내림차순)
@@ -129,7 +154,20 @@ AI마다 답변 모양(제목, 겹친 목록, 표, 한 줄 요약)이 달라 문
 
 > 실제 데이터 화면에는 기준 주차, **`출처: GenRank.com`** 링크, 직접 계산한 순서라는 안내를 함께 표시합니다. 예시 데이터 화면에는 출처 대신 지어낸 예시임을 적습니다. 측정 기간이 짧아 GenRank.com이 임시 순위로 다루는 결과(`published: false`)는 그 사실도 표시합니다.
 
----
+## 주소
+
+화면은 서버에서 내용을 채워 보내므로 첫 HTML에 지원자와 순위, 이력서의 추천 이유가 들어 있습니다. 주소마다 제목, 설명, 공유 그림이 다릅니다.
+
+| 주소 | 화면 | 예 |
+|---|---|---|
+| `/` | 자리 고르기 | |
+| `/area/{지역}` | 지역의 식당 자리 | [`/area/seoul-seongdong`](https://oneul-hapgyeok.vercel.app/area/seoul-seongdong) |
+| `/category/{분류}` | 물건 종류 안의 질문들 | [`/category/products-home-vacuums`](https://oneul-hapgyeok.vercel.app/category/products-home-vacuums) |
+| `/jobs/{질문}` | 질문 하나의 지원자 명단 | [`/jobs/places-dining--seoul-seongdong`](https://oneul-hapgyeok.vercel.app/jobs/places-dining--seoul-seongdong) |
+| `/jobs/{질문}/{가게·제품}` | 지원자 이력서 | 명단의 `이력서` 링크 |
+| `/sitemap.xml`, `/robots.txt` | 검색 로봇용. 화면은 모두 열려 있고 `/api/` 응답만 수집에서 뺍니다. | |
+
+데이터가 보이는 곳에는 측정 주와 함께 그 데이터가 나온 GenRank.com 질문 페이지(`/ko-kr/q/…`), 지원자마다 가게·제품 페이지(`/ko-kr/e/…`), 물건 종류 화면에는 분류 페이지(`/ko-kr/c/…`) 링크가 있습니다.
 
 ## 막혔을 때 화면
 
@@ -137,20 +175,50 @@ AI마다 답변 모양(제목, 겹친 목록, 표, 한 줄 요약)이 달라 문
 |---|---|
 | 응답이 늦음 | 불러오는 중 표시, 4초가 지나면 늦는 이유 안내 |
 | 분당·하루·한 달 한도 초과 | 언제 다시 되는지 알려 주고 `다시 시도`, `처음으로` 제공 (`/?simulateError=429`로 확인) |
-| GenRank.com 장애 | 저장해 둔 결과를 보여 주고 `(캐시)` 표시, 없으면 안내와 `다시 시도` (`/?simulateError=503`으로 확인) |
+| GenRank.com 장애 | 저장해 둔 결과를 보여 주고 `저장해 둔 자료` 표시, 없으면 안내와 `다시 시도` (`/?simulateError=503`으로 확인) |
 | 지원자가 없거나 사라진 자리 | 이유와 함께 다른 자리로 가는 길 안내 |
-| AI 답변에 없는 질문 | 지어내지 않고 `자료 없음`으로 답함 |
+| AI 답변에 없는 질문 | 없다고 밝히고 가장 가까운 내용을 알려 줌. 가격, 주차, 영업시간 등은 짐작하지 않고 확인을 권함 |
 
----
+## 실행 방법
+
+```bash
+npm install
+npm run dev
+```
+
+브라우저에서 `http://localhost:3000` 을 엽니다.
+
+### 테스트 및 프로덕션 빌드
+```bash
+npm test        # Vitest 단위 테스트 (순위 계산, 질문 연결, 결재 링크 검증, 면접 근거 검증)
+npm run typecheck
+npm run build
+npm start
+```
+
+### Vercel 배포
+1. Vercel에서 이 GitHub 저장소를 가져옵니다. 빌드 설정은 바꿀 것이 없습니다.
+2. 프로젝트의 환경 변수에 `GENRANK_API_KEY`를 등록합니다.
+3. 배포한 뒤 첫 화면 오른쪽 위에 `출처: GenRank.com`이 보이는지 확인합니다. `예시 데이터`가 보이면 키가 등록되지 않은 것이니 등록 후 다시 배포합니다.
+
+서버 위치는 `vercel.json`에서 서울(`icn1`)로 정해 두었습니다.
+
+## 환경 변수
+
+`.env.example` 파일에 이름만 정의되어 있으며, 키 값은 코드·저장소·브라우저·로그 어디에도 남기지 않습니다.
+
+| 이름 | 필수 여부 | 설명 |
+|---|---|---|
+| `GENRANK_API_KEY` | 선택 | GenRank.com API v2 Bearer 키. **없으면 예시 데이터 모드로 자동 실행**되며 화면에 `예시 데이터` 배지가 표시됩니다. |
+| `GEMINI_API_KEY` | 선택 | 면접실에서 직접 적은 질문에 Gemini(`gemini-3.5-flash-lite`)가 원문을 근거로 답할 때 씁니다. 질문과 답변 원문만 보내고, 자료에 없는 숫자가 든 답은 버리며, 방문자마다 시간당 20번으로 제한합니다. 없으면 원문에서 찾은 문장으로 답합니다. |
+| `OPENAI_API_KEY` | 선택 | `GEMINI_API_KEY`가 없을 때 직접 질문 응답에 사용할 수 있는 대체 키입니다. |
 
 ## 한계 및 참고 사항
 
-- **원문에 있는 만큼만 답함**: AI 답변에 이름만 나온 지원자는 할 말이 적습니다. 지어내지 않고 모른다고 답합니다.
+- **원문에 있는 만큼만 답함**: AI 답변에 이름만 나온 지원자는 할 말이 적습니다. 자료로 미루어 본 답은 `자료로 미루어 본 답이에요`라고 표시합니다.
 - **이름이 조금 다른 같은 가게**: GenRank가 따로 나눈 이름(예: 본점과 지점)은 합치지 않고 그대로 따로 보여 줍니다.
 - **지난 순위는 3주까지**: 측정하는 AI 구성이 2026-12-06에 바뀌어, 같은 구성으로 비교할 수 있는 최근 주차만 씁니다.
 - **무DB 결재 링크**: 로그인과 DB 없이 동작하도록 결재 요청·회신 정보를 Base64url 토큰에 담아 검증합니다. 매우 긴 추천 이유 문장은 길이를 제한해 링크 크기를 관리합니다.
-
----
 
 ## 출처 및 라이선스
 
@@ -162,5 +230,5 @@ AI마다 답변 모양(제목, 겹친 목록, 표, 한 줄 요약)이 달라 문
 | 테스트 | Vitest (`5.1`) | 순위 계산·질문 연결·결재 검증·면접 단위 테스트 | MIT |
 | 글꼴 | Noto Sans KR, Noto Serif KR (Google Fonts) | 본문, 제목, 공유 그림 | SIL Open Font License 1.1 (OFL-1.1) |
 | AI 도구 | Antigravity (Google DeepMind) | 서비스 설계, API v2 연동 코드, UI 구현, 단위 테스트 및 브라우저 검증 | Google 서비스 약관 적용 (생성 코드 본 프로젝트 내 MIT 라이선스) |
-| AI 도구 | Claude Code (Anthropic) | 코드 점검, 실제 데이터 연결·면접 답변·지역 연결 수정, 주소별 화면과 공유 그림, 회귀 테스트 작성 | Anthropic 서비스 약관 적용 |
+| AI 도구 | Claude Code (Anthropic) | 코드 점검, 실제 데이터 연결·면접 답변·지역 연결 수정, 주소별 화면과 공유 그림, 앱 아이콘, 화면 정리, README와 회귀 테스트 작성 | Anthropic 서비스 약관 적용 |
 | 데이터 출처 | GenRank.com (`https://www.genrank.com`) | 주간 AI 추천 순위 및 답변 데이터 | GenRank.com API 이용 약관 준수 |

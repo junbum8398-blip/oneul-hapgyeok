@@ -239,7 +239,7 @@ export interface InterviewAnswer {
   personaTag: string;
   answer: string;
   grounded: boolean;
-  sourceKind: 'rank_data' | 'ai_quote' | 'not_in_source';
+  sourceKind: 'rank_data' | 'ai_quote' | 'guess' | 'nearest';
   evidenceModels: string[];
 }
 

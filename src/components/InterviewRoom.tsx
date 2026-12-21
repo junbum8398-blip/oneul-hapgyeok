@@ -6,13 +6,14 @@ import {
   Loader2,
   Send,
 } from 'lucide-react';
+import { MoreButton } from '@/components/MoreButton';
 import { SourceNote } from '@/components/SourceNote';
 import {
   MAX_CUSTOM_QUESTION_LENGTH,
   MAX_CUSTOM_QUESTIONS_PER_SESSION,
   recommendQuestions,
 } from '@/lib/interview';
-import type { CandidateListPayload, CandidateProfile, InterviewTurn } from '@/types/hr';
+import type { InterviewAnswer, CandidateListPayload, CandidateProfile, InterviewTurn } from '@/types/hr';
 
 interface InterviewRoomProps {
   payload: CandidateListPayload;
@@ -24,6 +25,14 @@ interface InterviewRoomProps {
 const ALWAYS_QUESTIONS = ['왜 추천받았나요?', '순위가 흔들렸나요?'];
 
 const QUESTION_LIMIT = 4;
+
+/** 답이 어디에서 왔는지 */
+function basisText({ sourceKind, evidenceModels }: InterviewAnswer): string {
+  if (sourceKind === 'rank_data') return '순위 데이터로 계산';
+  if (sourceKind === 'guess') return '자료로 미루어 본 답이에요';
+  if (sourceKind === 'nearest') return '딱 맞는 답은 자료에 없어, 가장 가까운 내용이에요';
+  return `${evidenceModels.slice(0, 2).join(', ')}의 답변`;
+}
 
 export function InterviewRoom({
   payload,
@@ -116,7 +125,7 @@ export function InterviewRoom({
           무엇부터 물어볼까요?
         </h1>
         <p className="mt-1 text-xs text-[#5C5F66]">
-          지원자 {candidates.length}명이 한꺼번에 답해요. 자료에 없는 말은 지어내지 않아요.
+          지원자 {candidates.length}명이 한꺼번에 답해요. 자료로 미루어 본 답은 따로 표시해요.
         </p>
       </div>
 
@@ -137,7 +146,7 @@ export function InterviewRoom({
       {/* 추천 질문 버튼 */}
       <div className="mb-5">
         <div className="flex flex-wrap gap-2">
-          {shownQuestions.map(({ question: q, answerable }) => (
+          {shownQuestions.map(({ question: q }) => (
             <button
               key={q}
               type="button"
@@ -146,17 +155,15 @@ export function InterviewRoom({
               className="min-h-[42px] rounded-full border border-[#D8CEBC] bg-white px-3.5 py-1.5 text-sm font-bold text-[#1B1C20] hover:border-[#D9432F] hover:bg-[#FFF5F3] hover:text-[#B83220] disabled:opacity-50"
             >
               {q}
-              {answerable < candidates.length && (
-                <span className="ml-1.5 text-[12px] font-semibold text-[#5C5F66]">
-                  {answerable}명만 답변
-                </span>
-              )}
             </button>
           ))}
-          {!showAllQuestions && recommended.length > QUESTION_LIMIT && (
-            <button type="button" onClick={() => setShowAllQuestions(true)} className="min-h-[42px] px-2 text-sm font-bold text-[#5C5F66]">
-              질문 {recommended.length - QUESTION_LIMIT}개 더
-            </button>
+          {recommended.length > QUESTION_LIMIT && (
+            <MoreButton
+              open={showAllQuestions}
+              onToggle={() => setShowAllQuestions((v) => !v)}
+              more={`질문 ${recommended.length - QUESTION_LIMIT}개 더`}
+              className="min-h-[42px] px-2"
+            />
           )}
         </div>
 
@@ -229,11 +236,7 @@ export function InterviewRoom({
                       </div>
                       <p className="text-sm leading-relaxed text-[#1B1C20]">{ans.answer}</p>
 
-                      {ans.sourceKind !== 'not_in_source' && (
-                        <p className="mt-0.5 text-[12px] text-[#5C5F66]">
-                          {ans.sourceKind === 'rank_data' ? '순위 데이터로 계산' : `${ans.evidenceModels.slice(0, 2).join(', ')}의 답변`}
-                        </p>
-                      )}
+                      <p className="mt-0.5 text-[12px] text-[#5C5F66]">{basisText(ans)}</p>
                     </div>
                   );
                 })}

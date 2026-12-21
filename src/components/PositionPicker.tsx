@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { ChevronRight, HelpCircle, Search, ShoppingBag, UtensilsCrossed } from 'lucide-react';
+import { MoreButton } from '@/components/MoreButton';
 import type { MatchResult } from '@/lib/matcher';
 import { areaPath, positionPath, regionOf } from '@/lib/paths';
 import { isPlainClick } from '@/lib/plain-click';
@@ -144,14 +145,13 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
               {grp}
             </a>
           ))}
-          {!showAllGroups && groups.length > GROUP_LIMIT && (
-            <button
-              type="button"
-              onClick={() => setShowAllGroups(true)}
-              className="min-h-[44px] shrink-0 rounded-full border border-dashed border-[#B9AD98] px-4 py-1.5 text-sm font-bold text-[#5C5F66] hover:bg-[#F3EDE2]"
-            >
-              {groups.length - GROUP_LIMIT}곳 더 보기
-            </button>
+          {groups.length > GROUP_LIMIT && (
+            <MoreButton
+              open={showAllGroups}
+              onToggle={() => setShowAllGroups((v) => !v)}
+              more={`${groups.length - GROUP_LIMIT}곳 더 보기`}
+              className="min-h-[44px] shrink-0 rounded-full border border-dashed border-[#B9AD98] px-4"
+            />
           )}
         </div>
       </div>
@@ -179,10 +179,12 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
               <ChevronRight className="h-5 w-5 shrink-0 text-[#8E9199]" aria-hidden="true" />
             </a>
           ))}
-          {!showAllPositions && visiblePositions.length > POSITION_LIMIT && (
-            <button type="button" onClick={() => setShowAllPositions(true)} className="min-h-[48px] w-full text-sm font-bold text-[#5C5F66]">
-              {visiblePositions.length - POSITION_LIMIT}개 더 보기
-            </button>
+          {visiblePositions.length > POSITION_LIMIT && (
+            <MoreButton
+              open={showAllPositions}
+              onToggle={() => setShowAllPositions((v) => !v)}
+              more={`${visiblePositions.length - POSITION_LIMIT}개 더 보기`}
+            />
           )}
         </div>
       </div>
