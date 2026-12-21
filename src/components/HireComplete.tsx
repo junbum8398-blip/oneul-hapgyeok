@@ -52,7 +52,7 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
           aria-hidden="true"
           className="animate-stamp absolute right-4 top-5 flex h-20 w-20 flex-col items-center justify-center rounded-full border-4 border-[#D9432F] bg-[#D9432F]/10 text-[#D9432F]"
         >
-          <span className="text-[11px] font-black tracking-tighter">오늘의합격</span>
+          <span className="text-[12px] font-black tracking-tighter">오늘의합격</span>
           <span className="text-sm font-black">채용확정</span>
         </div>
 
@@ -85,7 +85,7 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-[54px] items-center justify-between rounded-2xl border-2 border-[#E4DBC9] bg-white px-4 py-3 transition-all hover:border-[#D9432F] hover:bg-[#FFF5F3]"
+                className="flex min-h-[54px] items-center justify-between rounded-2xl border border-[#E4DBC9] bg-white px-4 py-3 hover:border-[#D9432F] hover:bg-[#FFF5F3]"
               >
                 <div>
                   <div className="text-sm font-extrabold text-[#1B1C20]">{link.label}</div>
@@ -97,7 +97,7 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
           </div>
         </div>
 
-        <p className="mt-5 border-t border-[#EFE8DA] pt-3 text-[11px] text-[#5C5F66]">
+        <p className="mt-5 border-t border-[#EFE8DA] pt-3 text-[12px] text-[#5C5F66]">
           <SourceNote mode={record.mode} weekStart={record.weekStart} questionSlug={record.positionSlug} categoryKey={record.categoryKey} />
         </p>
       </article>
@@ -115,7 +115,7 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
         <button
           type="button"
           onClick={onGoHome}
-          className="flex min-h-[50px] items-center justify-center gap-1.5 rounded-2xl border-2 border-[#D4C8B4] bg-white px-4 text-sm font-extrabold text-[#1B1C20] hover:bg-[#FAF7F1]"
+          className="flex min-h-[50px] items-center justify-center gap-1.5 rounded-2xl border border-[#D4C8B4] bg-white px-4 text-sm font-extrabold text-[#1B1C20] hover:bg-[#FAF7F1]"
         >
           <Home className="h-4 w-4" aria-hidden="true" />
           처음으로

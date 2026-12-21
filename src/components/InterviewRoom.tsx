@@ -111,7 +111,7 @@ export function InterviewRoom({
         <span className="inline-block rounded-md bg-[#D9432F] px-2.5 py-1 text-xs font-bold text-white mb-2">
           3단계 · 합동 면접실 ({candidates.length}명 착석)
         </span>
-        <h1 className="font-editorial text-2xl font-black text-[#1B1C20]">
+        <h1 className="font-editorial text-[27px] font-black leading-snug tracking-tight text-[#1B1C20]">
           질문을 던져 비교해 보세요
         </h1>
         <p className="mt-1 text-xs text-[#5C5F66]">
@@ -128,17 +128,17 @@ export function InterviewRoom({
           >
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="rounded bg-[#1B1C20] px-1.5 py-0.5 text-[11px] font-black text-white">
+                <span className="rounded bg-[#1B1C20] px-1.5 py-0.5 text-[12px] font-black text-white">
                   {cand.rank}위
                 </span>
                 <span className="text-sm font-extrabold text-[#1B1C20]">{cand.name}</span>
               </div>
-              <div className="mt-0.5 text-[11px] font-medium text-[#5C5F66]">{cand.personaTag}</div>
+              <div className="mt-0.5 text-[12px] font-medium text-[#5C5F66]">{cand.personaTag}</div>
             </div>
             <button
               type="button"
               onClick={() => onOpenResume(cand)}
-              className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[#1F6E54]/40 bg-[#E8F6F0] px-2.5 py-1 text-xs font-extrabold text-[#1F6E54] hover:bg-[#1F6E54] hover:text-white transition-colors"
+              className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[#1F6E54]/40 bg-[#E8F6F0] px-2.5 py-1 text-xs font-extrabold text-[#1F6E54] hover:bg-[#1F6E54] hover:text-white"
             >
               <FileText className="h-3.5 w-3.5" aria-hidden="true" />
               이력서·합격
@@ -159,11 +159,11 @@ export function InterviewRoom({
               type="button"
               disabled={isLoading}
               onClick={() => askQuestion(q, false)}
-              className="min-h-[42px] rounded-full border border-[#D8CEBC] bg-[#FAF7F1] px-3.5 py-1.5 text-sm font-bold text-[#1B1C20] hover:border-[#D9432F] hover:bg-[#FFF5F3] hover:text-[#B83220] disabled:opacity-50 transition-colors"
+              className="min-h-[42px] rounded-full border border-[#D8CEBC] bg-[#FAF7F1] px-3.5 py-1.5 text-sm font-bold text-[#1B1C20] hover:border-[#D9432F] hover:bg-[#FFF5F3] hover:text-[#B83220] disabled:opacity-50"
             >
               {q}
               {answerable < candidates.length && (
-                <span className="ml-1.5 text-[11px] font-semibold text-[#5C5F66]">
+                <span className="ml-1.5 text-[12px] font-semibold text-[#5C5F66]">
                   {candidates.length}명 중 {answerable}명 답변
                 </span>
               )}
@@ -235,7 +235,7 @@ export function InterviewRoom({
           {turns.map((turn) => (
             <div
               key={turn.id}
-              className="rounded-2xl border-2 border-[#E4DBC9] bg-white p-4 shadow-sm animate-fade-up"
+              className="rounded-2xl border border-[#E4DBC9] bg-white p-4 shadow-sm animate-fade-up"
             >
               <div className="mb-3 flex items-center gap-2 border-b border-[#EFE8DA] pb-2.5">
                 <span className="rounded-full bg-[#1B1C20] px-2.5 py-0.5 text-xs font-extrabold text-white">
@@ -263,12 +263,12 @@ export function InterviewRoom({
                           <span className="text-sm font-extrabold text-[#1B1C20]">
                             {ans.candidateName}
                           </span>
-                          <span className="text-[11px] font-semibold text-[#5C5F66]">
+                          <span className="text-[12px] font-semibold text-[#5C5F66]">
                             ({ans.personaTag})
                           </span>
                         </div>
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          className={`rounded-full px-2 py-0.5 text-[12px] font-bold ${
                             ans.sourceKind === 'rank_data'
                               ? 'bg-[#E8F6F0] text-[#1F6E54]'
                               : ans.sourceKind === 'ai_quote'
@@ -310,7 +310,7 @@ export function InterviewRoom({
         </div>
       )}
 
-      <p className="mt-5 text-center text-[11px] text-[#5C5F66]">
+      <p className="mt-5 text-center text-[12px] text-[#5C5F66]">
         <SourceNote
           mode={payload.mode}
           weekStart={payload.weekStart}

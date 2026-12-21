@@ -13,6 +13,11 @@ interface PositionPickerProps {
   onSelectPosition: (pos: PositionOption) => void;
 }
 
+const KINDS = [
+  { value: 'restaurant', label: '오늘 먹을 식당', Icon: UtensilsCrossed },
+  { value: 'product', label: '오늘 살 물건', Icon: ShoppingBag },
+] as const;
+
 /** 실제 데이터는 지역이 수십 곳이라 처음에는 일부만 보여 줍니다. */
 const GROUP_LIMIT = 12;
 
@@ -72,64 +77,49 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
 
   return (
     <section className="animate-fade-up">
-      <div className="mb-5">
+      <div className="mb-7">
         <span className="inline-block rounded-md bg-[#1B1C20] px-2.5 py-1 text-xs font-bold text-[#FAF7F1] mb-2">
           1단계 · 채용 공고 열기
         </span>
-        <h1 className="font-editorial text-2xl font-black leading-snug text-[#1B1C20]">
+        <h1 className="font-editorial text-[27px] font-black leading-snug tracking-tight text-[#1B1C20]">
           AI가 추천한 식당·물건을
           <br />
           면접 보고 한 곳만 뽑으세요
         </h1>
-        <p className="mt-1.5 text-sm leading-relaxed text-[#5C5F66]">
+        <p className="mt-3 text-[15px] leading-relaxed text-[#5C5F66]">
           저녁 약속은 다가오는데 단톡방에 &ldquo;아무거나&rdquo;만 올라올 때, 후보를 지원자로 불러 같은 질문을 던지고 딱 한 곳에 채용 도장을 찍습니다.
         </p>
       </div>
 
-      {/* 식당 / 물건 큰 탭 */}
-      <div className="grid grid-cols-2 gap-3 mb-5" role="tablist" aria-label="채용 분야 선택">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={kind === 'restaurant'}
-          onClick={() => {
-            setKind('restaurant');
-            setSelectedGroup('');
-            setMatchState(null);
-          }}
-          className={`flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-2xl border-2 px-3 py-3 transition-all ${
-            kind === 'restaurant'
-              ? 'border-[#D9432F] bg-[#FFF5F3] text-[#B83220] shadow-sm'
-              : 'border-[#E4DBC9] bg-white text-[#5C5F66] hover:border-[#C8BCAA]'
-          }`}
-        >
-          <UtensilsCrossed className="h-5 w-5" aria-hidden="true" />
-          <span className="text-base font-extrabold">오늘 먹을 식당</span>
-        </button>
-
-        <button
-          type="button"
-          role="tab"
-          aria-selected={kind === 'product'}
-          onClick={() => {
-            setKind('product');
-            setSelectedGroup('');
-            setMatchState(null);
-          }}
-          className={`flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-2xl border-2 px-3 py-3 transition-all ${
-            kind === 'product'
-              ? 'border-[#D9432F] bg-[#FFF5F3] text-[#B83220] shadow-sm'
-              : 'border-[#E4DBC9] bg-white text-[#5C5F66] hover:border-[#C8BCAA]'
-          }`}
-        >
-          <ShoppingBag className="h-5 w-5" aria-hidden="true" />
-          <span className="text-base font-extrabold">오늘 살 물건</span>
-        </button>
+      {/* 식당 / 물건 전환 */}
+      <div className="relative mb-7 grid grid-cols-2 rounded-2xl bg-[#EDE6D9] p-1" role="group" aria-label="무엇을 뽑을지 고르기">
+        <span
+          aria-hidden="true"
+          className={`slide-thumb absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-xl bg-white shadow-sm ${kind === 'product' ? 'translate-x-full' : ''}`}
+        />
+        {KINDS.map(({ value, label, Icon }) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={kind === value}
+            onClick={() => {
+              setKind(value);
+              setSelectedGroup('');
+              setMatchState(null);
+            }}
+            className={`relative flex min-h-[50px] items-center justify-center gap-2 text-base font-extrabold ${
+              kind === value ? 'text-[#B83220]' : 'text-[#5C5F66]'
+            }`}
+          >
+            <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+            {label}
+          </button>
+        ))}
       </div>
 
       {/* 지역(식당) 또는 종류(물건) 칩 */}
-      <div className="mb-4">
-        <div className="text-xs font-bold text-[#5C5F66] mb-2">
+      <div className="mb-7">
+        <div className="text-xs font-bold text-[#5C5F66] mb-3">
           {kind === 'restaurant' ? '어느 지역에서 찾나요? (데이터가 있는 지역)' : '어떤 종류인가요? (데이터가 있는 품목)'}
         </div>
         <div className="flex flex-wrap gap-2">
@@ -143,7 +133,7 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
                 e.preventDefault();
                 setSelectedGroup(grp);
               }}
-              className={`inline-flex min-h-[44px] items-center rounded-full px-4 py-1.5 text-sm font-bold transition-colors ${
+              className={`inline-flex min-h-[44px] items-center rounded-full px-4 py-1.5 text-sm font-bold ${
                 activeGroup === grp
                   ? 'bg-[#1B1C20] text-[#FAF7F1]'
                   : 'border border-[#D8CEBC] bg-white text-[#3F424A] hover:bg-[#F3EDE2]'
@@ -165,8 +155,8 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
       </div>
 
       {/* 자리(상황/쓰임새) 카드 선택 */}
-      <div className="mb-6">
-        <div className="text-xs font-bold text-[#5C5F66] mb-2">
+      <div className="mb-8">
+        <div className="text-xs font-bold text-[#5C5F66] mb-3">
           {kind === 'restaurant' ? '어떤 자리인가요?' : '어떤 쓰임새인가요?'}
         </div>
         <div className="flex flex-col gap-2.5">
@@ -179,7 +169,7 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
                 e.preventDefault();
                 onSelectPosition(pos);
               }}
-              className="group flex min-h-[68px] w-full items-center justify-between rounded-2xl border-2 border-[#E4DBC9] bg-white px-4 py-3.5 text-left transition-all hover:border-[#D9432F] hover:shadow-sm"
+              className="group flex min-h-[68px] w-full items-center justify-between rounded-2xl border border-[#E4DBC9] bg-white px-4 py-3.5 text-left hover:border-[#D9432F] hover:shadow-sm"
             >
               <div>
                 <div className="text-base font-extrabold text-[#1B1C20] group-hover:text-[#D9432F]">

@@ -11,7 +11,7 @@ export function PageShell({ mode, weekStart, children }: { mode?: 'live' | 'demo
   return (
     <div className="paper-sheet mx-auto flex min-h-screen max-w-[520px] flex-col shadow-xl">
       <HeaderStamp mode={mode} weekStart={weekStart} />
-      <main className="flex-1 px-4 py-5">{children}</main>
+      <main className="flex-1 px-5 pt-6 pb-10">{children}</main>
     </div>
   );
 }
@@ -30,7 +30,7 @@ export function PositionLinks({ group, question, guide, categoryKey }: PositionL
       <Link href="/" className="mb-3 inline-flex min-h-[44px] items-center text-sm font-bold text-[#5C5F66] hover:text-[#1B1C20]">
         ← 처음부터 고르기
       </Link>
-      <h1 className="font-editorial text-2xl font-black leading-snug text-[#1B1C20]">
+      <h1 className="font-editorial text-[27px] font-black leading-snug tracking-tight text-[#1B1C20]">
         {group.title},
         <br />
         {question}
@@ -45,7 +45,7 @@ export function PositionLinks({ group, question, guide, categoryKey }: PositionL
             <Link
               href={positionPath(pos.slug)}
               prefetch={false}
-              className="flex min-h-[60px] items-center justify-between gap-3 rounded-2xl border-2 border-[#E4DBC9] bg-white px-4 py-3 transition-colors hover:border-[#D9432F]"
+              className="flex min-h-[60px] items-center justify-between gap-3 rounded-2xl border border-[#E4DBC9] bg-white px-4 py-3 hover:border-[#D9432F]"
             >
               <span>
                 <span className="block text-base font-extrabold text-[#1B1C20]">{pos.situationLabel}</span>
@@ -56,7 +56,7 @@ export function PositionLinks({ group, question, guide, categoryKey }: PositionL
           </li>
         ))}
       </ul>
-      <p className="mt-5 text-[11px] leading-relaxed text-[#5C5F66]">
+      <p className="mt-5 text-[12px] leading-relaxed text-[#5C5F66]">
         <SourceNote mode={group.mode} weekStart={group.weekStart} categoryKey={categoryKey ?? group.positions[0]?.categoryKey} />
       </p>
     </section>

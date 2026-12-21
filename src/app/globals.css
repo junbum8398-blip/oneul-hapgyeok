@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+@theme {
+  --text-xs: 13px;
+  --text-xs--line-height: 1.5;
+}
+
 :root {
   --bg-desk: #EFE9DF;
   --bg-paper: #FAF7F1;
@@ -57,14 +62,42 @@ body {
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translateY(12px);
   }
 }
 
+/* 끝난 뒤 transform을 남기지 않습니다. 남기면 안쪽의 화면 고정 요소가 풀립니다. */
 .animate-fade-up {
-  animation: fadeUp 0.25s ease-out forwards;
+  animation: fadeUp 0.45s cubic-bezier(0.32, 0.72, 0, 1) backwards;
+}
+
+.slide-thumb {
+  transition: translate 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* 누르면 살짝 눌리고, 떼면 부드럽게 돌아옵니다. */
+button,
+main a[class*='rounded'] {
+  transition:
+    scale 0.35s cubic-bezier(0.32, 0.72, 0, 1),
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    opacity 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:active:not(:disabled),
+main a[class*='rounded']:active {
+  scale: 0.97;
+  transition-duration: 0.1s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

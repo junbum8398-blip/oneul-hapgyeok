@@ -8,13 +8,13 @@ export function WaitingRoom({ payload, onOpen }: { payload: CandidateListPayload
   const { position, candidates, mode, weekStart } = payload;
   if (candidates.length === 0) return null;
   return (
-    <section className="mt-8 border-t-2 border-[#1B1C20] pt-4" aria-labelledby="waiting-room">
-      <h2 id="waiting-room" className="font-editorial text-lg font-black text-[#1B1C20]">
+    <section className="mt-12 border-t border-[#1B1C20] pt-6" aria-labelledby="waiting-room">
+      <h2 id="waiting-room" className="font-editorial text-xl font-black leading-snug tracking-tight text-[#1B1C20]">
         {position.groupLabel}에서는 지금 {candidates.length}곳이 면접을 기다려요
       </h2>
       <ul className="mt-3 flex flex-col gap-3">
         {candidates.slice(0, 3).map((c) => (
-          <li key={c.id} className="text-sm leading-relaxed text-[#1B1C20]">
+          <li key={c.id} className="text-[15px] leading-relaxed text-[#1B1C20]">
             <strong className="font-extrabold">{c.name}</strong>
             <span className="ml-1.5 text-xs text-[#5C5F66]">{c.recommendedBy.map((r) => r.modelName).join(', ')} 추천</span>
             {c.recommendedBy.some((r) => r.excerpt) && <span className="block text-[#4C4F57]">&ldquo;{c.summaryReason}&rdquo;</span>}
@@ -32,7 +32,7 @@ export function WaitingRoom({ payload, onOpen }: { payload: CandidateListPayload
       >
         이 자리 면접 보러 가기
       </a>
-      <p className="text-[11px] leading-relaxed text-[#5C5F66]">
+      <p className="text-[12px] leading-relaxed text-[#5C5F66]">
         <SourceNote mode={mode} weekStart={weekStart} questionSlug={position.slug} published={position.published} />
       </p>
     </section>
@@ -44,8 +44,8 @@ export function ProductOpenings({ positions }: { positions: PositionOption[] }) 
   const products = [...new Map(positions.filter((p) => p.kind === 'product').map((p) => [p.groupLabel, p] as const)).values()].slice(0, 8);
   if (products.length === 0) return null;
   return (
-    <nav className="mt-8 border-t-2 border-[#1B1C20] pt-4" aria-labelledby="product-openings">
-      <h2 id="product-openings" className="font-editorial text-lg font-black text-[#1B1C20]">
+    <nav className="mt-12 border-t border-[#1B1C20] pt-6" aria-labelledby="product-openings">
+      <h2 id="product-openings" className="font-editorial text-xl font-black leading-snug tracking-tight text-[#1B1C20]">
         살까 말까 망설이는 물건도 불러 보세요
       </h2>
       <p className="mt-2 text-sm leading-[2.6] text-[#5C5F66]">
@@ -65,8 +65,8 @@ export function ProductOpenings({ positions }: { positions: PositionOption[] }) 
 /** 누가 언제 쓰는지, 지금까지의 방법과 무엇이 다른지, 왜 면접인지 */
 export function WhyInterview() {
   return (
-    <section className="mt-8 border-t-2 border-[#1B1C20] pt-4 text-sm leading-relaxed text-[#1B1C20]" aria-labelledby="why-interview">
-      <h2 id="why-interview" className="font-editorial text-lg font-black">
+    <section className="mt-12 border-t border-[#1B1C20] pt-6 text-[15px] leading-relaxed text-[#1B1C20]" aria-labelledby="why-interview">
+      <h2 id="why-interview" className="font-editorial text-xl font-black leading-snug tracking-tight">
         왜 면접을 보나요?
       </h2>
       <p className="mt-2">

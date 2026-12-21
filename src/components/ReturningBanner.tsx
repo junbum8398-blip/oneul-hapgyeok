@@ -24,7 +24,7 @@ export function ReturningBanner({
   return (
     <section
       aria-label="이전 채용 기록"
-      className="mb-5 rounded-2xl border-2 border-[#E4DBC9] bg-white p-4 shadow-sm animate-fade-up"
+      className="mb-5 rounded-2xl border border-[#E4DBC9] bg-white p-4 shadow-sm animate-fade-up"
     >
       <div className="flex items-center justify-between gap-2 mb-2">
         <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1F6E54]">
@@ -32,7 +32,7 @@ export function ReturningBanner({
           이전 채용 기록
         </span>
         {record.isDemoSample && (
-          <span className="rounded-full bg-[#FFF4DC] border border-[#B88424]/50 px-2 py-0.5 text-[11px] font-bold text-[#8A5F12]">
+          <span className="rounded-full bg-[#FFF4DC] border border-[#B88424]/50 px-2 py-0.5 text-[12px] font-bold text-[#8A5F12]">
             체험용 예시 기록
           </span>
         )}
@@ -74,7 +74,7 @@ export function ReturningBanner({
         <button
           type="button"
           onClick={() => onKeepUsing(record)}
-          className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-[#1F6E54] px-3 py-2 text-sm font-bold text-white hover:bg-[#185742] transition-colors"
+          className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-[#1F6E54] px-3 py-2 text-sm font-bold text-white hover:bg-[#185742]"
         >
           계속 쓸래요
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -82,7 +82,7 @@ export function ReturningBanner({
         <button
           type="button"
           onClick={() => onPickAgain(record)}
-          className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-[#D4C8B4] bg-[#FAF7F1] px-3 py-2 text-sm font-bold text-[#1B1C20] hover:bg-[#EFE9DF] transition-colors"
+          className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-[#D4C8B4] bg-[#FAF7F1] px-3 py-2 text-sm font-bold text-[#1B1C20] hover:bg-[#EFE9DF]"
         >
           <RefreshCw className="h-4 w-4" aria-hidden="true" />
           다시 뽑을래요

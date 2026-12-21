@@ -47,7 +47,7 @@ export function BrandSourceLink({ mode, slug, name, weekStart }: BrandSourceLink
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${name}의 GenRank.com 페이지 (새 탭)`}
-      className="inline-flex min-h-[36px] items-center text-[11px] font-semibold text-[#5C5F66] underline underline-offset-2 hover:text-[#1B1C20]"
+      className="inline-flex min-h-[36px] items-center text-[12px] font-semibold text-[#5C5F66] underline underline-offset-2 hover:text-[#1B1C20]"
     >
       GenRank.com 기록 · {weekStart} 주
     </a>

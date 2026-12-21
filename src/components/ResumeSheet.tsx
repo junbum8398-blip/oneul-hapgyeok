@@ -95,7 +95,7 @@ export function ResumeSheet({
             <BrandSourceLink mode={payload.mode} slug={candidate.slug} name={candidate.name} weekStart={payload.weekStart} />
           </div>
           <div className="flex flex-col items-center rounded-xl border-2 border-[#D9432F] bg-[#FFF5F3] px-3 py-2 text-center">
-            <span className="text-[11px] font-bold text-[#B83220]">이번 주 순위</span>
+            <span className="text-[12px] font-bold text-[#B83220]">이번 주 순위</span>
             <span className="text-xl font-black text-[#D9432F]">{candidate.rank}위</span>
           </div>
         </div>
@@ -178,7 +178,7 @@ export function ResumeSheet({
           )}
         </div>
 
-        <p className="mt-5 border-t border-[#EFE8DA] pt-3 text-[11px] text-[#5C5F66]">
+        <p className="mt-5 border-t border-[#EFE8DA] pt-3 text-[12px] text-[#5C5F66]">
           <SourceNote
             mode={payload.mode}
             weekStart={payload.weekStart}

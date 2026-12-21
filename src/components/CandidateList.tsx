@@ -65,7 +65,8 @@ export function CandidateList({
   }
 
   return (
-    <section className="pb-24 animate-fade-up">
+    <>
+    <section className="pb-28 animate-fade-up">
       <button
         type="button"
         onClick={onBack}
@@ -79,7 +80,7 @@ export function CandidateList({
         <span className="inline-block rounded-md bg-[#1B1C20] px-2.5 py-1 text-xs font-bold text-[#FAF7F1] mb-2">
           2단계 · 지원자 명단 ({activeCandidates.length}명)
         </span>
-        <h1 className="font-editorial text-2xl font-black text-[#1B1C20]">
+        <h1 className="font-editorial text-[27px] font-black leading-snug tracking-tight text-[#1B1C20]">
           {payload.position.groupLabel} · {payload.position.situationLabel}
         </h1>
         <p className="mt-1 text-sm text-[#5C5F66]">
@@ -113,7 +114,7 @@ export function CandidateList({
             {showFormula ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
           </button>
         </div>
-        <p className="mt-1 text-[11px] text-[#5C5F66]">{payload.notice}
+        <p className="mt-1 text-[12px] text-[#5C5F66]">{payload.notice}
           {payload.mode === 'live' && payload.position.published === false && ` ${PROVISIONAL_NOTICE}`}
         </p>
         {showFormula && (
@@ -145,7 +146,7 @@ export function CandidateList({
             return (
               <article
                 key={cand.id}
-                className={`rounded-2xl border-2 bg-white p-4 transition-all ${
+                className={`rounded-2xl border-2 bg-white p-4 ${
                   isSelected
                     ? 'border-[#D9432F] bg-[#FFFAF9] shadow-sm'
                     : 'border-[#E4DBC9]'
@@ -180,7 +181,7 @@ export function CandidateList({
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <h2 className="text-base font-extrabold text-[#1B1C20]">{cand.name}</h2>
-                        <span className="rounded bg-[#F3EDE2] px-1.5 py-0.5 text-[11px] font-bold text-[#5C5F66]">
+                        <span className="rounded bg-[#F3EDE2] px-1.5 py-0.5 text-[12px] font-bold text-[#5C5F66]">
                           {cand.personaTag}
                         </span>
                       </div>
@@ -217,7 +218,7 @@ export function CandidateList({
                           {cand.traits.map((trait) => (
                             <span
                               key={trait}
-                              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-bold ${TRAIT_STYLE[trait]}`}
+                              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[12px] font-bold ${TRAIT_STYLE[trait]}`}
                             >
                               {trait}
                             </span>
@@ -254,15 +255,16 @@ export function CandidateList({
           })}
         </div>
       )}
+    </section>
 
-      {/* 하단 고정 면접 시작 바 */}
+      {/* 하단 고정 면접 시작 바. 움직이는 요소 안에 두면 화면에 고정되지 않아 밖에 둡니다. */}
       {activeCandidates.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#E4DBC9] bg-[#FAF7F1] px-4 py-3">
-          <div className="mx-auto max-w-[488px]">
+        <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#E4DBC9] bg-[#FAF7F1] px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+          <div className="mx-auto max-w-[480px]">
             <button
               type="button"
               onClick={handleInterviewClick}
-              className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#D9432F] px-5 text-base font-extrabold text-white shadow-md hover:bg-[#BE3523] transition-colors"
+              className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#D9432F] px-5 text-base font-extrabold text-white shadow-md hover:bg-[#BE3523]"
             >
               <MessageSquare className="h-5 w-5" aria-hidden="true" />
               {selectedIds.length > 0
@@ -272,6 +274,6 @@ export function CandidateList({
           </div>
         </div>
       )}
-    </section>
+    </>
   );
 }

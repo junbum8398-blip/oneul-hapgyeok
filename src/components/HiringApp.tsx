@@ -257,7 +257,7 @@ export function HiringApp({ home, featured, payload, initialCandidate }: HiringA
         onResetHome={handleResetHome}
       />
 
-      <main className="flex-1 px-4 py-5">
+      <main className="flex-1 px-5 pt-6 pb-10">
         {/* 오류나 한도 초과: 이유와 다시 시도 (화면이 멈추지 않음) */}
         {errorState ? (
           <UnavailableNotice
