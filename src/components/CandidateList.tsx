@@ -1,22 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  ArrowLeft,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  FileText,
-  Info,
-  MessageSquare,
-  TrendingDown,
-  TrendingUp,
-} from 'lucide-react';
-import { BrandSourceLink, SourceNote } from '@/components/SourceNote';
+import { ArrowLeft, Check, MessageSquare } from 'lucide-react';
+import { Fold } from '@/components/Fold';
+import { SourceNote } from '@/components/SourceNote';
 import { candidatePath } from '@/lib/paths';
 import { isPlainClick } from '@/lib/plain-click';
 import { PROVISIONAL_NOTICE } from '@/lib/source-text';
-import type { CandidateListPayload, CandidateProfile, CandidateTrait } from '@/types/hr';
+import type { CandidateListPayload, CandidateProfile } from '@/types/hr';
 
 interface CandidateListProps {
   payload: CandidateListPayload;
@@ -27,12 +18,14 @@ interface CandidateListProps {
   onOpenResume: (candidate: CandidateProfile) => void;
 }
 
-const TRAIT_STYLE: Record<CandidateTrait, string> = {
-  '가장 많은 AI가 추천': 'bg-[#FFF0EE] text-[#B83220] border-[#D9432F]/30',
-  '순위가 가장 안 흔들림': 'bg-[#E8F6F0] text-[#1F6E54] border-[#1F6E54]/30',
-  '이번 주에 새로 등장': 'bg-[#FFF4DC] text-[#8A5F12] border-[#B88424]/40',
-  '한 AI만 추천': 'bg-[#EEF1F6] text-[#3F4859] border-[#BFC7D6]',
-};
+/** 처음에는 다섯 명만 보여 줍니다. */
+const SHOWN_FIRST = 5;
+
+function changeText({ isNewEntry, rankChange }: CandidateProfile): string {
+  if (isNewEntry) return ' · 새로 등장';
+  if (!rankChange) return '';
+  return ` · 지난주보다 ${rankChange > 0 ? '+' : ''}${rankChange}`;
+}
 
 export function CandidateList({
   payload,
@@ -43,7 +36,7 @@ export function CandidateList({
   onOpenResume,
 }: CandidateListProps) {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [showFormula, setShowFormula] = useState(false);
+  const [showAll, setShowAll] = useState(false);
 
   const activeCandidates = payload.candidates.filter((c) => !rejectedIds.includes(c.id));
 
@@ -77,14 +70,11 @@ export function CandidateList({
       </button>
 
       <div className="mb-4">
-        <span className="inline-block rounded-md bg-[#1B1C20] px-2.5 py-1 text-xs font-bold text-[#FAF7F1] mb-2">
-          2단계 · 지원자 명단 ({activeCandidates.length}명)
-        </span>
         <h1 className="font-editorial text-[27px] font-black leading-snug tracking-tight text-[#1B1C20]">
           {payload.position.groupLabel} · {payload.position.situationLabel}
         </h1>
         <p className="mt-1 text-sm text-[#5C5F66]">
-          면접 볼 지원자를 <strong>1~3명</strong> 고르거나, 고르지 않고 바로 1~3위와 면접을 시작하세요.
+          지원자 {activeCandidates.length}명 중 면접 볼 1~3명을 눌러 고르세요.
         </p>
       </div>
 
@@ -97,32 +87,6 @@ export function CandidateList({
           {rejectionNotice}
         </div>
       )}
-
-      {/* 순위 계산법 & 비품질 고지 */}
-      <div className="mb-4 rounded-xl border border-[#E4DBC9] bg-[#F5F0E6] p-3 text-xs text-[#4C4F57]">
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-semibold">
-            <SourceNote mode={payload.mode} weekStart={payload.weekStart} questionSlug={payload.position.slug} categoryKey={payload.position.categoryKey} short />
-          </span>
-          <button
-            type="button"
-            onClick={() => setShowFormula((v) => !v)}
-            className="inline-flex items-center gap-1 font-bold text-[#1B1C20] underline underline-offset-2"
-          >
-            <Info className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="whitespace-nowrap">우리 계산법</span>
-            {showFormula ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-          </button>
-        </div>
-        <p className="mt-1 text-[12px] text-[#5C5F66]">{payload.notice}
-          {payload.mode === 'live' && payload.position.published === false && ` ${PROVISIONAL_NOTICE}`}
-        </p>
-        {showFormula && (
-          <p className="mt-2 rounded-lg bg-white p-2.5 text-xs leading-relaxed text-[#1B1C20] border border-[#E4DBC9]">
-            {payload.rankingFormula}
-          </p>
-        )}
-      </div>
 
       {/* 지원자가 없는 경우 */}
       {activeCandidates.length === 0 ? (
@@ -138,122 +102,72 @@ export function CandidateList({
           </button>
         </div>
       ) : (
-        <div className="flex flex-col gap-3">
-          {activeCandidates.map((cand) => {
-            const isSelected = selectedIds.includes(cand.id);
-            const disabledSelect = !isSelected && selectedIds.length >= 3;
-
-            return (
-              <article
-                key={cand.id}
-                className={`rounded-2xl border-2 bg-white p-4 ${
-                  isSelected
-                    ? 'border-[#D9432F] bg-[#FFFAF9] shadow-sm'
-                    : 'border-[#E4DBC9]'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  {/* 좌측 선택 영역 */}
+        <>
+          <ul className="divide-y divide-[#EFE8DA] overflow-hidden rounded-2xl border border-[#E4DBC9] bg-white">
+            {activeCandidates.map((cand, i) => {
+              const isSelected = selectedIds.includes(cand.id);
+              return (
+                <li
+                  key={cand.id}
+                  className={`items-center gap-2 pl-4 pr-2 ${isSelected ? 'bg-[#FFF5F3]' : ''} ${i < SHOWN_FIRST || showAll ? 'flex' : 'hidden'}`}
+                >
                   <button
                     type="button"
-                    disabled={disabledSelect}
+                    disabled={!isSelected && selectedIds.length >= 3}
                     onClick={() => toggleCandidate(cand.id)}
                     aria-pressed={isSelected}
-                    className="flex flex-1 items-start gap-3 text-left disabled:opacity-50"
+                    className="flex min-w-0 flex-1 items-center gap-3 py-3 text-left disabled:opacity-50"
                   >
-                    {/* 기하학 명찰 아바타 (로고 없음) */}
                     <span
-                      className={`mt-0.5 flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl border-2 font-black ${
-                        isSelected
-                          ? 'border-[#D9432F] bg-[#D9432F] text-white'
-                          : cand.rank === 1
-                            ? 'border-[#D9432F] bg-[#FFF0EE] text-[#D9432F]'
-                            : 'border-[#D4C8B4] bg-[#FAF7F1] text-[#1B1C20]'
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-black ${
+                        isSelected ? 'bg-[#D9432F] text-white' : 'bg-[#F3EDE2] text-[#1B1C20]'
                       }`}
                     >
-                      {isSelected ? (
-                        <Check className="h-5 w-5" aria-hidden="true" />
-                      ) : (
-                        <span className="text-base leading-none">{cand.rank}위</span>
-                      )}
+                      {isSelected ? <Check className="h-5 w-5" aria-hidden="true" /> : cand.rank}
                     </span>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <h2 className="text-base font-extrabold text-[#1B1C20]">{cand.name}</h2>
-                        <span className="rounded bg-[#F3EDE2] px-1.5 py-0.5 text-[12px] font-bold text-[#5C5F66]">
-                          {cand.personaTag}
-                        </span>
-                      </div>
-
-                      <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold text-[#5C5F66]">
-                        <span>
-                          AI <strong className="text-[#1B1C20]">{cand.aiCount}/{cand.totalAiCount}곳</strong> 추천
-                        </span>
-                        <span>·</span>
-                        {cand.isNewEntry ? (
-                          <span className="inline-flex items-center gap-0.5 font-bold text-[#8A5F12]">
-                            신규 등장
-                          </span>
-                        ) : cand.rankChange !== null && cand.rankChange > 0 ? (
-                          <span className="inline-flex items-center gap-0.5 font-bold text-[#1F6E54]">
-                            <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
-                            지난주 대비 +{cand.rankChange}
-                          </span>
-                        ) : cand.rankChange !== null && cand.rankChange < 0 ? (
-                          <span className="inline-flex items-center gap-0.5 font-bold text-[#B83220]">
-                            <TrendingDown className="h-3.5 w-3.5" aria-hidden="true" />
-                            지난주 대비 {cand.rankChange}
-                          </span>
-                        ) : cand.rankChange === null ? (
-                          <span>지난주 기록 없음</span>
-                        ) : (
-                          <span>지난주와 동일</span>
-                        )}
-                      </div>
-
-                      {/* 데이터 기반 특징 배지 */}
-                      {cand.traits.length > 0 && (
-                        <div className="mt-2 flex flex-wrap gap-1.5">
-                          {cand.traits.map((trait) => (
-                            <span
-                              key={trait}
-                              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[12px] font-bold ${TRAIT_STYLE[trait]}`}
-                            >
-                              {trait}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-base font-extrabold leading-snug text-[#1B1C20]">{cand.name}</span>
+                      <span className="block text-xs text-[#5C5F66]">
+                        AI {cand.totalAiCount}곳 중 {cand.aiCount}곳{changeText(cand)}
+                      </span>
+                    </span>
                   </button>
-
-                  {/* 이력서 바로 보기 */}
                   <a
                     href={candidatePath(payload.position.slug, cand)}
+                    aria-label={`${cand.name} 이력서`}
                     onClick={(e) => {
                       if (!isPlainClick(e)) return;
                       e.preventDefault();
                       onOpenResume(cand);
                     }}
-                    className="flex min-h-[42px] shrink-0 items-center gap-1 rounded-xl border border-[#D8CEBC] bg-[#FAF7F1] px-2.5 py-1.5 text-xs font-bold text-[#1B1C20] hover:border-[#1B1C20]"
+                    className="flex min-h-[44px] shrink-0 items-center rounded-xl px-2.5 text-sm font-bold text-[#1F6E54]"
                   >
-                    <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                     이력서
                   </a>
-                </div>
-
-                {/* 지원자의 말: AI 답변에서 이 지원자를 설명한 문장 */}
-                {cand.recommendedBy.some((r) => r.excerpt) && (
-                  <p className="mt-3 border-t border-dashed border-[#E4DBC9] pt-2.5 text-[13px] leading-relaxed text-[#1B1C20]">
-                    &ldquo;{cand.summaryReason}&rdquo;
-                  </p>
-                )}
-                <BrandSourceLink mode={payload.mode} slug={cand.slug} name={cand.name} weekStart={payload.weekStart} />
-              </article>
-            );
-          })}
-        </div>
+                </li>
+              );
+            })}
+          </ul>
+          {!showAll && activeCandidates.length > SHOWN_FIRST && (
+            <button type="button" onClick={() => setShowAll(true)} className="min-h-[48px] w-full text-sm font-bold text-[#5C5F66]">
+              {activeCandidates.length - SHOWN_FIRST}명 더 보기
+            </button>
+          )}
+          <div className="mt-3">
+            <Fold label={payload.mode === 'demo' ? '지어낸 예시 순서예요' : '맛·품질 순위가 아니에요. 순서 계산법 보기'}>
+              <div className="flex flex-col gap-2 text-xs leading-relaxed text-[#4C4F57]">
+                <p>
+                  {payload.notice}
+                  {payload.mode === 'live' && payload.position.published === false && ` ${PROVISIONAL_NOTICE}`}
+                </p>
+                <p>{payload.rankingFormula}</p>
+                <p>
+                  <SourceNote mode={payload.mode} weekStart={payload.weekStart} questionSlug={payload.position.slug} categoryKey={payload.position.categoryKey} short />
+                </p>
+              </div>
+            </Fold>
+          </div>
+        </>
       )}
     </section>
 

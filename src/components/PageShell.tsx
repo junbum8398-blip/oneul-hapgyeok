@@ -38,19 +38,16 @@ export function PositionLinks({ group, question, guide, categoryKey }: PositionL
       <p className="mt-1.5 text-sm text-[#5C5F66]">
         {group.positions.length > 0 ? guide : '이번 주에는 면접 볼 지원자가 없는 종류예요. 다른 종류를 골라 주세요.'}
       </p>
-      <ul className="mt-5 flex flex-col gap-2.5">
+      <ul className="mt-5 divide-y divide-[#EFE8DA] overflow-hidden rounded-2xl border border-[#E4DBC9] bg-white">
         {group.positions.map((pos) => (
           <li key={pos.slug}>
             {/* 미리 불러오면 자리마다 GenRank를 부르게 되므로 끕니다. */}
             <Link
               href={positionPath(pos.slug)}
               prefetch={false}
-              className="flex min-h-[60px] items-center justify-between gap-3 rounded-2xl border border-[#E4DBC9] bg-white px-4 py-3 hover:border-[#D9432F]"
+              className="flex min-h-[52px] items-center justify-between gap-3 px-4 py-2 hover:bg-[#FFF5F3]"
             >
-              <span>
-                <span className="block text-base font-extrabold text-[#1B1C20]">{pos.situationLabel}</span>
-                <span className="mt-0.5 block text-xs text-[#5C5F66]">{pos.questionText}</span>
-              </span>
+              <span className="text-base font-extrabold text-[#1B1C20]">{pos.situationLabel}</span>
               <span className="shrink-0 text-xs font-extrabold text-[#B83220]">명단 보기</span>
             </Link>
           </li>

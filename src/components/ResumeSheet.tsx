@@ -10,6 +10,7 @@ import {
   Share2,
   Stamp,
 } from 'lucide-react';
+import { Fold } from '@/components/Fold';
 import { BrandSourceLink, SourceNote } from '@/components/SourceNote';
 import { encodeApprovalPayload } from '@/lib/approval';
 import type { ApprovalRequestPayload, CandidateListPayload, CandidateProfile } from '@/types/hr';
@@ -19,6 +20,14 @@ interface ResumeSheetProps {
   candidate: CandidateProfile;
   onBack: () => void;
   onConfirmHire: (candidate: CandidateProfile, reason: string) => void;
+}
+
+function Reason({ item }: { item: CandidateProfile['recommendedBy'][number] }) {
+  return (
+    <p className="text-sm leading-relaxed text-[#1B1C20]">
+      {item.excerpt} <span className="whitespace-nowrap text-xs font-bold text-[#5C5F66]">{item.modelName}</span>
+    </p>
+  );
 }
 
 export function ResumeSheet({
@@ -80,17 +89,17 @@ export function ResumeSheet({
       </button>
 
       {/* 서류 스타일 이력서 카드 */}
-      <article className="rounded-2xl border-2 border-[#1B1C20] bg-white p-5 shadow-md">
+      <article className="rounded-2xl border-2 border-[#1B1C20] bg-white px-5 pt-5 pb-1">
         <div className="flex items-start justify-between gap-3 border-b-2 border-[#1B1C20] pb-4">
           <div>
             <span className="text-xs font-extrabold tracking-widest text-[#D9432F]">
-              지원자 이력서 · RESUME
+              지원자 이력서
             </span>
             <h1 className="font-editorial mt-1 text-2xl font-black text-[#1B1C20]">
               {candidate.name}
             </h1>
             <p className="mt-0.5 text-xs font-semibold text-[#5C5F66]">
-              지원 자리: {payload.position.groupLabel} · {payload.position.situationLabel}
+              {payload.position.groupLabel} · {payload.position.situationLabel}
             </p>
             <BrandSourceLink mode={payload.mode} slug={candidate.slug} name={candidate.name} weekStart={payload.weekStart} />
           </div>
@@ -102,8 +111,9 @@ export function ResumeSheet({
 
         {/* 추천한 AI 이름 (글자로만 표기) */}
         <div className="mt-4">
+          {candidate.traits.length > 0 && <p className="mb-3 text-sm font-extrabold text-[#B83220]">{candidate.traits.join(' · ')}</p>}
           <h2 className="text-xs font-extrabold text-[#5C5F66] mb-2">
-            추천한 AI 서비스 ({candidate.aiCount}/{candidate.totalAiCount}곳 · 평균 {candidate.avgPosition}번째 언급)
+            AI {candidate.totalAiCount}곳 중 {candidate.aiCount}곳이 추천
           </h2>
           <div className="flex flex-wrap gap-1.5">
             {candidate.recommendedBy.map((item) => (
@@ -119,7 +129,7 @@ export function ResumeSheet({
 
         {/* 최근 몇 주 순위 변화 */}
         <div className="mt-5">
-          <h2 className="text-xs font-extrabold text-[#5C5F66] mb-2">최근 주차별 순위 변화</h2>
+          <h2 className="text-xs font-extrabold text-[#5C5F66] mb-2">순위 변화</h2>
           <ol className="flex flex-wrap items-baseline gap-y-1 text-sm font-extrabold text-[#1B1C20]">
             {candidate.weeklyHistory.slice(-4).map((h, i) => (
               <li key={h.weekStart}>
@@ -131,43 +141,34 @@ export function ResumeSheet({
           </ol>
         </div>
 
-        {/* AI 추천 이유 원문 */}
-        <div className="mt-5">
-          <h2 className="text-xs font-extrabold text-[#5C5F66] mb-2">AI 추천 이유 (원문 근거)</h2>
-          {reasons.length === 0 && (
-            <p className="text-xs text-[#5C5F66]">AI 답변에 이름만 있고 이유는 적혀 있지 않아요.</p>
-          )}
-          <div className="flex flex-col gap-2">
-            {reasons.map((item) => (
-              <div
-                key={item.modelId}
-                className="rounded-xl border border-[#EFE8DA] bg-[#FFFDF9] p-3 text-xs leading-relaxed text-[#1B1C20]"
-              >
-                <span className="font-extrabold text-[#1F6E54]">[{item.modelName}] </span>
-                {item.excerpt}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* AI가 참고한 출처 링크 */}
-        <div className="mt-5">
-          <h2 className="text-xs font-extrabold text-[#5C5F66] mb-2">
-            {candidate.citationScope === 'candidate'
-              ? 'AI가 참고한 출처'
-              : 'AI 답변 전체가 참고한 출처 (다른 지원자 내용 포함)'}
-          </h2>
-          {candidate.citations.length === 0 ? (
-            <p className="text-xs text-[#5C5F66]">등록된 참고 출처 링크가 없습니다.</p>
+        {/* AI 추천 이유 원문: 하나만 먼저 보여 주고 나머지는 접습니다. */}
+        <div className="mt-5 mb-4">
+          <h2 className="text-xs font-extrabold text-[#5C5F66] mb-2">추천 이유</h2>
+          {reasons.length === 0 ? (
+            <p className="text-sm text-[#5C5F66]">AI 답변에 이름만 있고 이유는 적혀 있지 않아요.</p>
           ) : (
-            <ul className="flex flex-col gap-1.5">
+            <Reason item={reasons[0]} />
+          )}
+        </div>
+        {reasons.length > 1 && (
+          <Fold label={`다른 AI의 추천 이유 ${reasons.length - 1}개`}>
+            <div className="flex flex-col gap-3">
+              {reasons.slice(1).map((item) => (
+                <Reason key={item.modelId} item={item} />
+              ))}
+            </div>
+          </Fold>
+        )}
+        {candidate.citations.length > 0 && (
+          <Fold label={`${candidate.citationScope === 'candidate' ? 'AI가 참고한 글' : 'AI 답변 전체가 참고한 글'} ${candidate.citations.length}개`}>
+            <ul className="flex flex-col gap-2">
               {candidate.citations.map((cit) => (
                 <li key={cit.url}>
                   <a
                     href={cit.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1F6E54] underline underline-offset-2 hover:text-[#144B39]"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1F6E54] underline underline-offset-2 hover:text-[#144B39]"
                   >
                     <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span className="break-all">{cit.title ?? cit.domain ?? cit.url}</span>
@@ -175,18 +176,19 @@ export function ResumeSheet({
                 </li>
               ))}
             </ul>
-          )}
-        </div>
-
-        <p className="mt-5 border-t border-[#EFE8DA] pt-3 text-[12px] text-[#5C5F66]">
-          <SourceNote
-            mode={payload.mode}
-            weekStart={payload.weekStart}
-            questionSlug={payload.position.slug}
-            categoryKey={payload.position.categoryKey}
-            published={payload.position.published}
-          />
-        </p>
+          </Fold>
+        )}
+        <Fold label={payload.mode === 'demo' ? '지어낸 예시예요' : '맛·품질 순위가 아니에요. 출처 보기'}>
+          <p className="text-xs leading-relaxed text-[#5C5F66]">
+            <SourceNote
+              mode={payload.mode}
+              weekStart={payload.weekStart}
+              questionSlug={payload.position.slug}
+              categoryKey={payload.position.categoryKey}
+              published={payload.position.published}
+            />
+          </p>
+        </Fold>
       </article>
 
       {/* 합격 확정 또는 취소 */}
@@ -206,7 +208,7 @@ export function ResumeSheet({
               &ldquo;{candidate.name}&rdquo; 지원자를 최종 채용할까요?
             </p>
             <p className="mt-1 text-xs text-[#5C5F66]">
-              혼자 바로 확정하거나, 아래에서 가족·친구에게 결재 링크를 보낼 수도 있어요.
+              정하면 지도와 예약, 가격 비교로 바로 갈 수 있어요.
             </p>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <button
@@ -229,14 +231,11 @@ export function ResumeSheet({
         )}
 
         {/* 선택: 가족/친구 결재 링크 만들기 */}
-        <div className="rounded-2xl border border-[#DFD5C3] bg-[#F5F0E6] p-4">
+        <div className="px-1">
           <div className="flex items-center justify-between gap-2">
             <div>
               <div className="text-sm font-extrabold text-[#1B1C20]">
-                가족·친구 결재 받기 (선택)
-              </div>
-              <div className="text-xs text-[#5C5F66]">
-                로그인 없이 승인 또는 반려할 수 있는 결재 서류 링크를 만들어요.
+                같이 갈 사람에게 물어볼까요?
               </div>
             </div>
             {!approvalUrl && (
@@ -246,7 +245,7 @@ export function ResumeSheet({
                 className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-[#1B1C20] px-3.5 text-xs font-bold text-white hover:bg-[#32343C]"
               >
                 <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                링크 생성
+                결재 링크 만들기
               </button>
             )}
           </div>

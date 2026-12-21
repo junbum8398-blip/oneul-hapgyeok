@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { CandidateList } from '@/components/CandidateList';
 import { HeaderStamp } from '@/components/HeaderStamp';
 import { HireComplete } from '@/components/HireComplete';
-import { ProductOpenings, WaitingRoom, WhyInterview } from '@/components/HomeNotes';
+import { WaitingRoom, WhyInterview } from '@/components/HomeNotes';
 import { InterviewRoom } from '@/components/InterviewRoom';
 import { LoadingPanel } from '@/components/LoadingPanel';
 import { PositionPicker } from '@/components/PositionPicker';
@@ -289,7 +289,6 @@ export function HiringApp({ home, featured, payload, initialCandidate }: HiringA
             )}
             <PositionPicker positions={home.positions} onSelectPosition={(pos) => openPosition(pos.slug)} />
             {featured && <WaitingRoom payload={featured} onOpen={() => openPosition(featured.position.slug)} />}
-            <ProductOpenings positions={home.positions} />
             <WhyInterview />
           </>
         )}

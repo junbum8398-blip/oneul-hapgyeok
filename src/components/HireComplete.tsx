@@ -68,7 +68,7 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
         </p>
         <BrandSourceLink mode={record.mode} slug={record.candidateSlug} name={record.candidateName} weekStart={record.weekStart} />
 
-        <div className="mt-5 rounded-2xl border border-[#E4DBC9] bg-[#FAF7F1] p-4">
+        <div className="mt-5">
           <div className="text-xs font-extrabold text-[#1F6E54] mb-1">선정 이유</div>
           <p className="text-sm leading-relaxed text-[#1B1C20]">{record.reason}</p>
         </div>
@@ -76,20 +76,19 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
         {/* 바로 갈 수 있는 외부 링크 */}
         <div className="mt-5">
           <div className="text-xs font-extrabold text-[#5C5F66] mb-2.5">
-            바로 이동하기 (새 탭에서 열림)
+            바로 가기
           </div>
-          <div className="flex flex-col gap-2.5">
+          <div className="divide-y divide-[#EFE8DA] overflow-hidden rounded-2xl border border-[#E4DBC9]">
             {links.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-[54px] items-center justify-between rounded-2xl border border-[#E4DBC9] bg-white px-4 py-3 hover:border-[#D9432F] hover:bg-[#FFF5F3]"
+                className="flex min-h-[50px] items-center justify-between bg-white px-4 py-2 hover:bg-[#FFF5F3]"
               >
                 <div>
                   <div className="text-sm font-extrabold text-[#1B1C20]">{link.label}</div>
-                  <div className="text-xs text-[#5C5F66]">{link.description}</div>
                 </div>
                 <ExternalLink className="h-5 w-5 shrink-0 text-[#D9432F]" aria-hidden="true" />
               </a>
@@ -98,7 +97,7 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
         </div>
 
         <p className="mt-5 border-t border-[#EFE8DA] pt-3 text-[12px] text-[#5C5F66]">
-          <SourceNote mode={record.mode} weekStart={record.weekStart} questionSlug={record.positionSlug} categoryKey={record.categoryKey} />
+          <SourceNote mode={record.mode} weekStart={record.weekStart} questionSlug={record.positionSlug} categoryKey={record.categoryKey} short />
         </p>
       </article>
 

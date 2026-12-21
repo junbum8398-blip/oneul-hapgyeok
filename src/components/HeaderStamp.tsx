@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Stamp } from 'lucide-react';
+import { BadgeIcon } from '@/components/BadgeIcon';
 import { SourceNote } from '@/components/SourceNote';
 
 interface HeaderStampProps {
@@ -30,21 +30,15 @@ export function HeaderStamp({ mode, weekStart, stale, questionSlug, onResetHome 
           className="flex items-center gap-2 text-left rounded-lg py-1 hover:opacity-80"
           aria-label="오늘의 합격 처음으로 돌아가기"
         >
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-[#D9432F] bg-[#D9432F]/10 text-[#D9432F]">
-            <Stamp className="h-5 w-5" aria-hidden="true" />
-          </span>
+          <BadgeIcon className="h-8 w-8" />
           <span className="font-editorial whitespace-nowrap text-lg font-black tracking-tight text-[#1B1C20]">오늘의 합격</span>
         </Link>
 
         {mode && (
           <div className="flex flex-col items-end gap-1 whitespace-nowrap">
-            {mode === 'demo' ? (
-              <span className="inline-flex items-center rounded-full border border-[#B88424] bg-[#FFF4DC] px-2.5 py-0.5 text-xs font-bold text-[#8A5F12]">
-                예시 데이터
-              </span>
-            ) : (
-              <span className="inline-flex items-center rounded-full border border-[#1F6E54]/40 bg-[#E8F6F0] px-2.5 py-0.5 text-xs font-bold text-[#1F6E54]">
-                실시간 연동{stale ? ' (캐시)' : ''}
+            {(mode === 'demo' || stale) && (
+              <span className="rounded-full border border-[#B88424] bg-[#FFF4DC] px-2 text-[12px] font-bold text-[#8A5F12]">
+                {mode === 'demo' ? '예시 데이터' : '저장해 둔 자료'}
               </span>
             )}
             <span className="text-[11px] font-medium tracking-tight text-[#5C5F66]">

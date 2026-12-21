@@ -21,6 +21,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: '오늘의 합격',
   description: '여러 AI가 추천한 식당과 물건을 지원자로 불러 면접 보고, 딱 한 곳을 뽑는 서비스입니다. 출처: GenRank.com',
+  applicationName: '오늘의 합격',
+  appleWebApp: { title: '오늘의 합격', statusBarStyle: 'default' },
   openGraph: { type: 'website', locale: 'ko_KR', siteName: '오늘의 합격', images: ['/og.png'] },
 };
 

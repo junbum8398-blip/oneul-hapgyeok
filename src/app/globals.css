@@ -101,3 +101,7 @@ main a[class*='rounded']:active {
     transition-duration: 0.01ms !important;
   }
 }
+
+.no-scrollbar {
+  scrollbar-width: none;
+}

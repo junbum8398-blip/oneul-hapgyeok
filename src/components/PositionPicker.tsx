@@ -1,8 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { HelpCircle, Search, ShoppingBag, UtensilsCrossed } from 'lucide-react';
-import { CATEGORY_SLUG_PREFIX } from '@/lib/live-positions';
+import { ChevronRight, HelpCircle, Search, ShoppingBag, UtensilsCrossed } from 'lucide-react';
 import type { MatchResult } from '@/lib/matcher';
 import { areaPath, positionPath, regionOf } from '@/lib/paths';
 import { isPlainClick } from '@/lib/plain-click';
@@ -20,6 +19,8 @@ const KINDS = [
 
 /** 실제 데이터는 지역이 수십 곳이라 처음에는 일부만 보여 줍니다. */
 const GROUP_LIMIT = 12;
+/** 자리도 처음에는 세 곳만. 나머지는 접어 두되 주소는 HTML에 남깁니다. */
+const POSITION_LIMIT = 3;
 
 /** 지역은 따로 열리는 주소가 있고, 물건 분야는 그 안의 첫 종류로 잇습니다. */
 function groupPath(first: PositionOption | undefined): string {
@@ -32,6 +33,7 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
   const [kind, setKind] = useState<DomainKind>('restaurant');
   const [selectedGroup, setSelectedGroup] = useState<string>('');
   const [showAllGroups, setShowAllGroups] = useState(false);
+  const [showAllPositions, setShowAllPositions] = useState(false);
   const [customInput, setCustomInput] = useState('');
   const [matchState, setMatchState] = useState<MatchResult | null>(null);
   const [isMatching, setIsMatching] = useState(false);
@@ -78,16 +80,13 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
   return (
     <section className="animate-fade-up">
       <div className="mb-7">
-        <span className="inline-block rounded-md bg-[#1B1C20] px-2.5 py-1 text-xs font-bold text-[#FAF7F1] mb-2">
-          1단계 · 채용 공고 열기
-        </span>
         <h1 className="font-editorial text-[27px] font-black leading-snug tracking-tight text-[#1B1C20]">
           AI가 추천한 식당·물건을
           <br />
           면접 보고 한 곳만 뽑으세요
         </h1>
         <p className="mt-3 text-[15px] leading-relaxed text-[#5C5F66]">
-          저녁 약속은 다가오는데 단톡방에 &ldquo;아무거나&rdquo;만 올라올 때, 후보를 지원자로 불러 같은 질문을 던지고 딱 한 곳에 채용 도장을 찍습니다.
+          단톡방에 &ldquo;아무거나&rdquo;만 올라오는 저녁, 후보들에게 같은 질문을 하고 한 곳만 정하세요.
         </p>
       </div>
 
@@ -105,6 +104,8 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
             onClick={() => {
               setKind(value);
               setSelectedGroup('');
+              setShowAllGroups(false);
+              setShowAllPositions(false);
               setMatchState(null);
             }}
             className={`relative flex min-h-[50px] items-center justify-center gap-2 text-base font-extrabold ${
@@ -120,9 +121,9 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
       {/* 지역(식당) 또는 종류(물건) 칩 */}
       <div className="mb-7">
         <div className="text-xs font-bold text-[#5C5F66] mb-3">
-          {kind === 'restaurant' ? '어느 지역에서 찾나요? (데이터가 있는 지역)' : '어떤 종류인가요? (데이터가 있는 품목)'}
+          {kind === 'restaurant' ? '어느 지역인가요?' : '어떤 종류인가요?'}
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className={showAllGroups ? 'flex flex-wrap gap-2' : 'no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5'}>
           {shownGroups.map((grp) => (
             <a
               key={grp}
@@ -132,8 +133,9 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
                 if (!isPlainClick(e)) return;
                 e.preventDefault();
                 setSelectedGroup(grp);
+                setShowAllPositions(false);
               }}
-              className={`inline-flex min-h-[44px] items-center rounded-full px-4 py-1.5 text-sm font-bold ${
+              className={`inline-flex min-h-[44px] shrink-0 items-center rounded-full px-4 py-1.5 text-sm font-bold ${
                 activeGroup === grp
                   ? 'bg-[#1B1C20] text-[#FAF7F1]'
                   : 'border border-[#D8CEBC] bg-white text-[#3F424A] hover:bg-[#F3EDE2]'
@@ -146,7 +148,7 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
             <button
               type="button"
               onClick={() => setShowAllGroups(true)}
-              className="min-h-[42px] rounded-full border border-dashed border-[#B9AD98] px-4 py-1.5 text-sm font-bold text-[#5C5F66] hover:bg-[#F3EDE2]"
+              className="min-h-[44px] shrink-0 rounded-full border border-dashed border-[#B9AD98] px-4 py-1.5 text-sm font-bold text-[#5C5F66] hover:bg-[#F3EDE2]"
             >
               {groups.length - GROUP_LIMIT}곳 더 보기
             </button>
@@ -155,12 +157,12 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
       </div>
 
       {/* 자리(상황/쓰임새) 카드 선택 */}
-      <div className="mb-8">
+      <div className="mb-7">
         <div className="text-xs font-bold text-[#5C5F66] mb-3">
           {kind === 'restaurant' ? '어떤 자리인가요?' : '어떤 쓰임새인가요?'}
         </div>
-        <div className="flex flex-col gap-2.5">
-          {visiblePositions.map((pos) => (
+        <div className="divide-y divide-[#EFE8DA] overflow-hidden rounded-2xl border border-[#E4DBC9] bg-white">
+          {visiblePositions.map((pos, i) => (
             <a
               key={pos.slug}
               href={positionPath(pos.slug)}
@@ -169,30 +171,27 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
                 e.preventDefault();
                 onSelectPosition(pos);
               }}
-              className="group flex min-h-[68px] w-full items-center justify-between rounded-2xl border border-[#E4DBC9] bg-white px-4 py-3.5 text-left hover:border-[#D9432F] hover:shadow-sm"
+              className={`min-h-[52px] items-center justify-between gap-3 px-4 py-2 hover:bg-[#FFF5F3] ${
+                i < POSITION_LIMIT || showAllPositions ? 'flex' : 'hidden'
+              }`}
             >
-              <div>
-                <div className="text-base font-extrabold text-[#1B1C20] group-hover:text-[#D9432F]">
-                  {pos.situationLabel}
-                </div>
-                <div className="mt-0.5 text-xs text-[#5C5F66]">{pos.questionText}</div>
-              </div>
-              <span className="shrink-0 rounded-full bg-[#FAF7F1] border border-[#E4DBC9] px-3 py-1.5 text-xs font-extrabold text-[#1B1C20] group-hover:bg-[#D9432F] group-hover:text-white group-hover:border-[#D9432F]">
-                {pos.slug.startsWith(CATEGORY_SLUG_PREFIX) ? '고르기' : '명단 보기'}
-              </span>
+              <span className="text-base font-extrabold text-[#1B1C20]">{pos.situationLabel}</span>
+              <ChevronRight className="h-5 w-5 shrink-0 text-[#8E9199]" aria-hidden="true" />
             </a>
           ))}
+          {!showAllPositions && visiblePositions.length > POSITION_LIMIT && (
+            <button type="button" onClick={() => setShowAllPositions(true)} className="min-h-[48px] w-full text-sm font-bold text-[#5C5F66]">
+              {visiblePositions.length - POSITION_LIMIT}개 더 보기
+            </button>
+          )}
         </div>
       </div>
 
       {/* 직접 말로 찾기 */}
-      <div className="rounded-2xl border border-[#DFD5C3] bg-[#F5F0E6] p-4">
-        <label htmlFor="custom-position-input" className="block text-sm font-extrabold text-[#1B1C20] mb-1">
-          직접 적어볼래요
+      <div>
+        <label htmlFor="custom-position-input" className="mb-3 block text-xs font-bold text-[#5C5F66]">
+          또는 직접 적기
         </label>
-        <p className="text-xs text-[#5C5F66] mb-3">
-          예: &ldquo;성수동 둘이 저녁&rdquo;, &ldquo;지하철 노캔 이어폰&rdquo;, &ldquo;아무거나&rdquo;
-        </p>
         <form onSubmit={handleCustomSubmit} className="flex gap-2">
           <input
             id="custom-position-input"
@@ -200,8 +199,8 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
             value={customInput}
             onChange={(e) => setCustomInput(e.target.value)}
             maxLength={80}
-            placeholder="원하는 자리를 편하게 입력해 보세요"
-            className="min-h-[48px] flex-1 rounded-xl border border-[#D4C8B4] bg-white px-3.5 text-sm text-[#1B1C20] placeholder:text-[#8E9199]"
+            placeholder="예: 성수동 둘이 저녁"
+            className="min-h-[48px] min-w-0 flex-1 rounded-xl border border-[#D4C8B4] bg-white px-3.5 text-sm text-[#1B1C20] placeholder:text-[#8E9199]"
           />
           <button
             type="submit"
