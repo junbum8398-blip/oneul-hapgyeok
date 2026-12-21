@@ -75,7 +75,7 @@ function ApproveContent() {
 
   return (
     <main className="paper-sheet mx-auto min-h-screen max-w-[520px] px-4 py-6 shadow-xl">
-      <header className="mb-5 flex items-center justify-between border-b border-[#E4DBC9] pb-3">
+      <header className="mb-5 flex items-center justify-between border-b border-[#D2DFD8] pb-3">
         <div className="flex items-center gap-2">
           <BadgeIcon className="h-8 w-8" />
           <span className="font-editorial text-lg font-black text-[#1B1C20]">
@@ -102,14 +102,14 @@ function ApproveContent() {
           {req.recommendedModels.map((m) => (
             <span
               key={m}
-              className="rounded-lg border border-[#D8CEBC] bg-[#FAF7F1] px-2.5 py-1 text-xs font-bold text-[#1B1C20]"
+              className="rounded-lg border border-[#C4D5CC] bg-[#EEF3F0] px-2.5 py-1 text-xs font-bold text-[#1B1C20]"
             >
               {m}
             </span>
           ))}
         </div>
 
-        <div className="mt-4 rounded-xl border border-[#EFE8DA] bg-[#FFFDF9] p-3.5 text-sm leading-relaxed text-[#1B1C20]">
+        <div className="mt-4 rounded-xl border border-[#DFEAE4] bg-[#FFFDF9] p-3.5 text-sm leading-relaxed text-[#1B1C20]">
           {req.summaryReason}
         </div>
 
@@ -151,7 +151,7 @@ function ApproveContent() {
                     className={`flex min-h-[46px] cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2 text-sm font-bold ${
                       selectedReason === reason
                         ? 'border-[#D9432F] bg-[#FFF5F3] text-[#B83220]'
-                        : 'border-[#E4DBC9] bg-[#FAF7F1] text-[#1B1C20]'
+                        : 'border-[#D2DFD8] bg-[#EEF3F0] text-[#1B1C20]'
                     }`}
                   >
                     <input
@@ -176,7 +176,7 @@ function ApproveContent() {
                 <button
                   type="button"
                   onClick={() => setRejectMode(false)}
-                  className="min-h-[48px] rounded-xl border border-[#D4C8B4] bg-white px-3 text-sm font-bold text-[#1B1C20]"
+                  className="min-h-[48px] rounded-xl border border-[#C0D2C8] bg-white px-3 text-sm font-bold text-[#1B1C20]"
                 >
                   취소
                 </button>
@@ -199,7 +199,7 @@ function ApproveContent() {
             readOnly
             aria-label="결재 결과 회신 링크"
             value={decisionUrl}
-            className="mt-3 min-h-[42px] w-full rounded-xl border border-[#D4C8B4] bg-[#FAF7F1] px-3 text-xs text-[#1B1C20]"
+            className="mt-3 min-h-[42px] w-full rounded-xl border border-[#C0D2C8] bg-[#EEF3F0] px-3 text-xs text-[#1B1C20]"
           />
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button

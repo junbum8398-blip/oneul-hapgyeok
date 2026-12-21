@@ -44,7 +44,7 @@ export function PositionLinks({ group, question, guide, categoryKey }: PositionL
           <Fold label={`지역별로 보기 (${group.byRegion.length}곳)`}>
             <div className="flex flex-wrap gap-2">
               {group.byRegion.map((pos) => (
-                <Link key={pos.slug} href={positionPath(pos.slug)} prefetch={false} className="inline-flex min-h-[44px] items-center rounded-full border border-[#D8CEBC] bg-white px-4 text-sm font-bold text-[#3F424A] hover:bg-[#F3EDE2]">
+                <Link key={pos.slug} href={positionPath(pos.slug)} prefetch={false} className="inline-flex min-h-[44px] items-center rounded-full border border-[#C4D5CC] bg-white px-4 text-sm font-bold text-[#3F424A] hover:bg-[#E2ECE7]">
                   {pos.groupLabel}
                 </Link>
               ))}
@@ -52,7 +52,7 @@ export function PositionLinks({ group, question, guide, categoryKey }: PositionL
           </Fold>
         </div>
       )}
-      <ul className="mt-5 divide-y divide-[#EFE8DA] overflow-hidden rounded-2xl border border-[#E4DBC9] bg-white">
+      <ul className="mt-5 divide-y divide-[#DFEAE4] overflow-hidden rounded-2xl border border-[#D2DFD8] bg-white">
         {group.positions.map((pos) => (
           <li key={pos.slug}>
             {/* 미리 불러오면 자리마다 GenRank를 부르게 되므로 끕니다. */}

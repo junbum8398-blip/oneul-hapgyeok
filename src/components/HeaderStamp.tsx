@@ -18,7 +18,7 @@ interface HeaderStampProps {
 
 export function HeaderStamp({ mode, weekStart, stale, questionSlug, onResetHome }: HeaderStampProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E4DBC9] bg-[#FAF7F1] py-2 pl-5 pr-2">
+    <header className="sticky top-0 z-30 border-b border-[#D2DFD8] bg-[#EEF3F0] py-2 pl-5 pr-2">
       <div className="flex items-center justify-between gap-1">
         <Link
           href="/"
@@ -52,7 +52,7 @@ export function HeaderStamp({ mode, weekStart, stale, questionSlug, onResetHome 
           href="/categories"
           prefetch={false}
           aria-label="전체 종류 메뉴"
-          className="flex h-11 w-11 items-center justify-center rounded-lg text-[#1B1C20] hover:bg-[#F3EDE2]"
+          className="flex h-11 w-11 items-center justify-center rounded-lg text-[#16241F] hover:bg-[#DDE8E2]"
         >
           <Menu className="h-6 w-6" aria-hidden="true" />
         </Link>

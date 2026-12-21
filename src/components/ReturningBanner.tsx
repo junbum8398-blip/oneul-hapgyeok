@@ -21,7 +21,7 @@ export function ReturningBanner({
     currentRank !== null ? record.rankAtHire - currentRank : null;
 
   return (
-    <section aria-label="이전 채용 기록" className="mb-6 rounded-2xl border border-[#E4DBC9] bg-white px-4 py-3 animate-fade-up">
+    <section aria-label="이전 채용 기록" className="mb-6 rounded-2xl border border-[#D2DFD8] bg-white px-4 py-3 animate-fade-up">
       <p className="text-xs text-[#5C5F66]">
         {record.isDemoSample ? '지난번에 뽑은 곳 (체험용 예시)' : '지난번에 뽑은 곳'}
         {rankDiff !== null && rankDiff !== 0 && ` · 순위 ${record.rankAtHire}위 → ${currentRank}위 (${currentWeekStart})`}

@@ -94,7 +94,7 @@ export function CandidateList({
 
       {/* 지원자가 없는 경우 */}
       {activeCandidates.length === 0 ? (
-        <div className="rounded-2xl border border-[#E4DBC9] bg-white p-6 text-center">
+        <div className="rounded-2xl border border-[#D2DFD8] bg-white p-6 text-center">
           <p className="text-base font-bold text-[#1B1C20]">남은 지원자가 없어요.</p>
           <p className="mt-1 text-sm text-[#5C5F66]">다른 자리를 선택해 다시 채용을 진행해 보세요.</p>
           <button
@@ -107,7 +107,7 @@ export function CandidateList({
         </div>
       ) : (
         <>
-          <ul className="divide-y divide-[#EFE8DA] overflow-hidden rounded-2xl border border-[#E4DBC9] bg-white">
+          <ul className="divide-y divide-[#DFEAE4] overflow-hidden rounded-2xl border border-[#D2DFD8] bg-white">
             {activeCandidates.map((cand, i) => {
               const isSelected = selectedIds.includes(cand.id);
               return (
@@ -124,7 +124,7 @@ export function CandidateList({
                   >
                     <span
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-black ${
-                        isSelected ? 'bg-[#D9432F] text-white' : 'bg-[#F3EDE2] text-[#1B1C20]'
+                        isSelected ? 'bg-[#D9432F] text-white' : 'bg-[#E2ECE7] text-[#1B1C20]'
                       }`}
                     >
                       {isSelected ? <Check className="h-5 w-5" aria-hidden="true" /> : cand.rank}
@@ -175,7 +175,7 @@ export function CandidateList({
 
       {/* 하단 고정 면접 시작 바. 움직이는 요소 안에 두면 화면에 고정되지 않아 밖에 둡니다. */}
       {activeCandidates.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#E4DBC9] bg-[#FAF7F1] px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+        <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#D2DFD8] bg-[#EEF3F0] px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
           <div className="mx-auto max-w-[480px]">
             <button
               type="button"

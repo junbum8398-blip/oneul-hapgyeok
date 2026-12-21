@@ -128,15 +128,15 @@ export function PositionPicker({ positions, featured, onSelectPosition, onOpenFe
   return (
     <section className="animate-fade-up">
       {/* 다크 면접 대기실 히어로 보드 */}
-      <div className="mb-6 rounded-3xl bg-[#171920] px-5 py-5 text-[#FAF7F1] shadow-md">
+      <div className="mb-6 rounded-3xl bg-[#123429] px-5 py-5 text-[#EEF3F0] shadow-md">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h1 className="font-editorial text-[24px] font-black leading-snug tracking-tight text-[#FAF7F1]">
+            <h1 className="font-editorial text-[24px] font-black leading-snug tracking-tight text-[#EEF3F0]">
               AI가 추천한 후보들을
               <br />
               <span className="text-[#FF6B57]">면접 보고</span> 한 곳만 뽑으세요
             </h1>
-            <p className="mt-2 text-[13px] leading-relaxed text-[#C8C2B6]">
+            <p className="mt-2 text-[13px] leading-relaxed text-[#B7CFC4]">
               친구랑 밥집 하나, 가족이랑 카페 하나 고르는 고민을 면접으로 끝내세요.
             </p>
           </div>
@@ -153,10 +153,10 @@ export function PositionPicker({ positions, featured, onSelectPosition, onOpenFe
         {featured && featured.candidates.length > 0 && onOpenFeatured && (
           <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-white/15 bg-white/[0.07] px-3.5 py-2.5">
             <div className="min-w-0">
-              <div className="text-xs font-extrabold text-[#FAF7F1]">
+              <div className="text-xs font-extrabold text-[#EEF3F0]">
                 {featured.position.groupLabel} 지원자 {featured.candidates.length}곳 대기 중
               </div>
-              <div className="truncate text-[11px] text-[#C8C2B6]">
+              <div className="truncate text-[11px] text-[#B7CFC4]">
                 {featured.candidates.slice(0, 2).map((c) => c.name).join(' · ')}
                 {featured.candidates.length > 2 && ` 외 ${featured.candidates.length - 2}곳`}
               </div>
@@ -190,7 +190,7 @@ export function PositionPicker({ positions, featured, onSelectPosition, onOpenFe
           onChange={(e) => changeQuery(e.target.value)}
           maxLength={80}
           placeholder="성수 중식, 이어폰, 영화"
-          className="min-h-[52px] w-full rounded-2xl border border-[#D4C8B4] bg-white pl-12 pr-12 text-base text-[#1B1C20] placeholder:text-[#767A82]"
+          className="min-h-[52px] w-full rounded-2xl border border-[#C0D2C8] bg-white pl-12 pr-12 text-base text-[#1B1C20] placeholder:text-[#767A82]"
         />
         {searching && (
           <button
@@ -217,7 +217,7 @@ export function PositionPicker({ positions, featured, onSelectPosition, onOpenFe
                 : matchState ? '' : '딱 맞는 자리가 없어요'}
           </p>
           {results.length > 0 && (
-            <div className="divide-y divide-[#EFE8DA] overflow-hidden rounded-2xl border border-[#E4DBC9] bg-white">
+            <div className="divide-y divide-[#DFEAE4] overflow-hidden rounded-2xl border border-[#D2DFD8] bg-white">
               {(showAllResults ? results : results.slice(0, RESULT_LIMIT)).map((pos) => (
                 <PositionRow key={pos.slug} position={pos} label={pos.title} onSelect={onSelectPosition} />
               ))}
@@ -256,7 +256,7 @@ export function PositionPicker({ positions, featured, onSelectPosition, onOpenFe
                     const found = positions.find((p) => p.slug === opt.slug);
                     if (found) onSelectPosition(found);
                   }}
-                  className="min-h-[44px] rounded-xl border border-[#E4DBC9] bg-[#FAF7F1] px-3 py-2 text-left text-sm font-bold text-[#1B1C20] hover:border-[#D9432F] hover:bg-[#FFF5F3]"
+                  className="min-h-[44px] rounded-xl border border-[#D2DFD8] bg-[#EEF3F0] px-3 py-2 text-left text-sm font-bold text-[#1B1C20] hover:border-[#D9432F] hover:bg-[#FFF5F3]"
                 >
                   {opt.label}
                 </button>
@@ -277,7 +277,7 @@ export function PositionPicker({ positions, featured, onSelectPosition, onOpenFe
                   key={sug.slug}
                   type="button"
                   onClick={() => onSelectPosition(sug)}
-                  className="flex min-h-[44px] items-center justify-between rounded-xl border border-[#E4DBC9] bg-white px-3 py-2 text-left text-sm font-bold text-[#1B1C20] hover:border-[#D9432F]"
+                  className="flex min-h-[44px] items-center justify-between rounded-xl border border-[#D2DFD8] bg-white px-3 py-2 text-left text-sm font-bold text-[#1B1C20] hover:border-[#D9432F]"
                 >
                   <span>{sug.title}</span>
                   <span className="text-xs font-bold text-[#D9432F]">이 자리로 보기 →</span>
@@ -290,7 +290,7 @@ export function PositionPicker({ positions, featured, onSelectPosition, onOpenFe
       ) : (
         <>
       {/* 식당 / 물건 전환 */}
-      <div className="relative mb-6 grid grid-cols-2 rounded-2xl bg-[#EDE6D9] p-1" role="group" aria-label="무엇을 뽑을지 고르기">
+      <div className="relative mb-6 grid grid-cols-2 rounded-2xl bg-[#DDE8E2] p-1" role="group" aria-label="무엇을 뽑을지 고르기">
         <span
           aria-hidden="true"
           className={`slide-thumb absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-xl bg-white shadow-sm ${kind === 'product' ? 'translate-x-full' : ''}`}
@@ -339,8 +339,8 @@ export function PositionPicker({ positions, featured, onSelectPosition, onOpenFe
               }}
               className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-bold ${
                 activeGroup === grp
-                  ? 'bg-[#1B1C20] text-[#FAF7F1]'
-                  : 'border border-[#D8CEBC] bg-white text-[#3F424A] hover:bg-[#F3EDE2]'
+                  ? 'bg-[#123429] text-[#F4F8F6]'
+                  : 'border border-[#C4D5CC] bg-white text-[#3F424A] hover:bg-[#E2ECE7]'
               }`}
             >
               {iconSrc && <img src={iconSrc} alt="" width={22} height={22} className="h-[22px] w-[22px] shrink-0 object-contain" aria-hidden="true" />}
@@ -379,7 +379,7 @@ export function PositionPicker({ positions, featured, onSelectPosition, onOpenFe
                     onSelectPosition(pos);
                   }}
                   className={`flex min-h-[112px] flex-col items-center justify-center gap-2 rounded-2xl border bg-white px-2 py-3 text-center shadow-xs transition-all hover:border-[#D9432F] hover:bg-[#FFF9F8] ${
-                    i === 0 ? 'border-[#D9432F]/60 bg-[#FFFBF9]' : 'border-[#E4DBC9]'
+                    i === 0 ? 'border-[#D9432F]/60 bg-[#FFFBF9]' : 'border-[#D2DFD8]'
                   }`}
                 >
                   <img
@@ -398,7 +398,7 @@ export function PositionPicker({ positions, featured, onSelectPosition, onOpenFe
             })}
           </div>
         ) : (
-          <div className="divide-y divide-[#EFE8DA] overflow-hidden rounded-2xl border border-[#E4DBC9] bg-white">
+          <div className="divide-y divide-[#DFEAE4] overflow-hidden rounded-2xl border border-[#D2DFD8] bg-white">
             {visiblePositions.map((pos, i) => (
               <PositionRow
                 key={pos.slug}
