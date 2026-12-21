@@ -14,7 +14,7 @@ import {
   getLiveRegions,
   hasGenRankApiKey,
 } from '@/lib/genrank-client';
-import { buildLivePositions, buildQuestionPositions, indexCategories, isProductCategory } from '@/lib/live-positions';
+import { buildLivePositions, buildQuestionPositions, buildRegionalPosition, indexCategories, isPickableCategory } from '@/lib/live-positions';
 import { regionOf } from '@/lib/paths';
 import { buildCandidates, loadQuestionSource } from '@/lib/question-source';
 import { RANKING_FORMULA_TEXT } from '@/lib/ranking';
@@ -67,22 +67,28 @@ export interface PositionGroup {
   weekStart: string;
   title: string;
   positions: PositionOption[];
+  /** 지역별로도 측정한 종류일 때, 지역마다의 자리 */
+  byRegion?: PositionOption[];
 }
 
-/** 물건 종류 하나에 들어 있는 실제 질문들 (예: 로봇청소기 / 무선청소기 / 침구 청소기) */
+/** 종류 하나에 들어 있는 실제 질문들 (예: 로봇청소기 / 무선청소기 / 침구 청소기) */
 export const loadCategory = cache(async (key: string): Promise<PositionGroup> => {
-  const missing = new GenRankApiError('물건 종류를 찾을 수 없습니다.', 404, 'NOT_FOUND');
+  const missing = new GenRankApiError('이 종류를 찾을 수 없습니다.', 404, 'NOT_FOUND');
   if (!key || !hasGenRankApiKey()) throw missing;
   const index = indexCategories((await getLiveCategories()).data.categories);
   // 목록에 있는 물건 종류만 조회해, 아무 주소나 넣어 호출 한도를 쓰지 못하게 합니다.
   const category = index.get(key);
-  if (!category || !isProductCategory(key, index)) throw missing;
-  const [questions, weekStart] = await Promise.all([getLiveCategoryQuestions(key), getLatestWeekStart()]);
+  if (!category || !isPickableCategory(key, index)) throw missing;
+  const [questions, weekStart, regionsRes] = await Promise.all([getLiveCategoryQuestions(key), getLatestWeekStart(), getLiveRegions()]);
+  const regions = regionsRes.data.regions;
   return {
     mode: 'live',
     weekStart: weekStart ?? '',
     title: category.name_ko ?? category.name_en,
     positions: buildQuestionPositions(questions.data.questions, key, index),
+    byRegion: regions
+      .filter((r) => r.leaves.some((l) => l.key === key && l.weeks_measured > 0))
+      .map((r) => buildRegionalPosition(key, r, regions, index)),
   };
 });
 

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Fold } from '@/components/Fold';
 import { HeaderStamp } from '@/components/HeaderStamp';
 import { SourceNote } from '@/components/SourceNote';
 import type { PositionGroup } from '@/lib/page-data';
@@ -38,6 +39,19 @@ export function PositionLinks({ group, question, guide, categoryKey }: PositionL
       <p className="mt-1.5 text-sm text-[#5C5F66]">
         {group.positions.length > 0 ? guide : '이번 주에는 면접 볼 지원자가 없는 종류예요. 다른 종류를 골라 주세요.'}
       </p>
+      {group.byRegion && group.byRegion.length > 0 && (
+        <div className="mt-5">
+          <Fold label={`지역별로 보기 (${group.byRegion.length}곳)`}>
+            <div className="flex flex-wrap gap-2">
+              {group.byRegion.map((pos) => (
+                <Link key={pos.slug} href={positionPath(pos.slug)} prefetch={false} className="inline-flex min-h-[44px] items-center rounded-full border border-[#D8CEBC] bg-white px-4 text-sm font-bold text-[#3F424A] hover:bg-[#F3EDE2]">
+                  {pos.groupLabel}
+                </Link>
+              ))}
+            </div>
+          </Fold>
+        </div>
+      )}
       <ul className="mt-5 divide-y divide-[#EFE8DA] overflow-hidden rounded-2xl border border-[#E4DBC9] bg-white">
         {group.positions.map((pos) => (
           <li key={pos.slug}>

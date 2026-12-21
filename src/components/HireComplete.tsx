@@ -17,7 +17,8 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
   const links = buildExternalActionLinks(
     record.kind,
     record.candidateName,
-    record.groupLabel
+    record.groupLabel,
+    record
   );
 
   async function handleShare() {

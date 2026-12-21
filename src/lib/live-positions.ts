@@ -5,8 +5,10 @@
  * GenRank 카테고리는 뿌리 이름으로 분야를 구분합니다. 예) products-beauty, places-cafes, services-care
  * - 물건: 뿌리가 products 인 카테고리
  * - 식당: 지역에서 측정한 항목 중 음식점·카페 카테고리에 속하는 것만
+ * - 그 밖에: topics.ts 에 묶어 둔 종류 (영화, 놀러 갈 곳, 동네 가게 …)
  */
 
+import { topicOf, TOPICS } from '@/lib/topics';
 import type {
   GenRankCategory,
   GenRankCategoryQuestion,
@@ -58,6 +60,11 @@ export function isProductCategory(key: string, index: CategoryIndex): boolean {
   return [key, ...categoryChain(key, index).map((c) => c.key)].some((k) => /^products?(-|$)/.test(k));
 }
 
+/** 지역이 없는 자리로 고를 수 있는 종류 (물건과 그 밖의 종류) */
+export function isPickableCategory(key: string, index: CategoryIndex): boolean {
+  return isProductCategory(key, index) || topicOf(key) !== null;
+}
+
 function regionLabels(regions: GenRankRegion[]): Map<string, string> {
   const byId = new Map(regions.map((r) => [r.id, r]));
   const count = new Map<string, number>();
@@ -80,10 +87,11 @@ export function buildRegionalPosition(
   const place = regionLabels(regions).get(region.id) ?? region.name_ko;
   const name = index.get(leafKey)?.name_ko ?? '맛집';
   const category = name === '식당' ? '맛집 (종류 상관없이)' : name;
+  const topic = isEateryLeaf(leafKey, index) ? null : topicOf(leafKey);
   const isCafe = /(^|-)(cafes?|coffee|bakery|bakeries|desserts?)(-|$)/.test(leafKey) || /카페|베이커리|디저트/.test(category);
   return {
     slug: `${leafKey}--${region.slug}`,
-    kind: 'restaurant',
+    kind: topic ? 'other' : 'restaurant',
     title: `${place} ${name === '식당' ? '맛집' : name}`,
     groupLabel: place,
     groupId: region.id,
@@ -93,26 +101,28 @@ export function buildRegionalPosition(
     categoryKey: leafKey,
     places: [...new Set([region.name_ko, ...region.aliases])].filter((n) => n.length >= 2),
     published: region.leaves.find((l) => l.key === leafKey)?.published ?? true,
-    recommendedQuestions: isCafe ? CAFE_QUESTIONS : RESTAURANT_QUESTIONS,
+    recommendedQuestions: topic ? topic.questions : isCafe ? CAFE_QUESTIONS : RESTAURANT_QUESTIONS,
   };
 }
 
-export function buildProductPosition(slug: string, categoryKey: string, index: CategoryIndex): PositionOption {
+/** 지역 없이 고르는 자리 (물건, 영화, 앱 …) */
+export function buildCategoryPosition(slug: string, categoryKey: string, index: CategoryIndex): PositionOption {
   const chain = categoryChain(categoryKey, index);
   const category = chain[0];
   const label = category?.name_ko ?? category?.name_en ?? '추천 물건';
   // 가장 위 분류(예: 뷰티 및 퍼스널케어)를 종류로, 고른 카테고리를 쓰임새로 보여 줍니다.
+  const topic = isProductCategory(categoryKey, index) ? null : topicOf(categoryKey);
   const field = [...chain].reverse().find((c) => /^products?-/.test(c.key)) ?? category;
   return {
     slug,
-    kind: 'product',
+    kind: topic ? 'other' : 'product',
     title: label,
-    groupLabel: field?.name_ko ?? field?.name_en ?? label,
+    groupLabel: topic?.label ?? field?.name_ko ?? field?.name_en ?? label,
     groupId: categoryKey,
     situationLabel: label,
     questionText: `AI가 추천한 ${label}`,
     keywords: [label, ...(category ? [category.name_en, category.key] : [])],
-    recommendedQuestions: PRODUCT_QUESTIONS,
+    recommendedQuestions: topic?.questions ?? PRODUCT_QUESTIONS,
     ...(category ? { categoryKey: category.key } : {}),
   };
 }
@@ -144,9 +154,23 @@ export function buildLivePositions(regions: GenRankRegion[], categories: GenRank
   const products = categories
     .filter((c) => c.questions > 0 && !parents.has(c.key) && isProductCategory(c.key, index))
     .sort((a, b) => fieldOrder(a.key) - fieldOrder(b.key))
-    .map((c) => buildProductPosition(`${CATEGORY_SLUG_PREFIX}${c.key}`, c.key, index));
+    .map((c) => buildCategoryPosition(`${CATEGORY_SLUG_PREFIX}${c.key}`, c.key, index));
 
-  return [...restaurants, ...products];
+  const measuredIn = new Map<string, string[]>();
+  for (const region of regions) {
+    for (const l of region.leaves) if (l.weeks_measured > 0) measuredIn.set(l.key, [...(measuredIn.get(l.key) ?? []), region.slug]);
+  }
+  const topicOrder = (key: string) => TOPICS.indexOf(topicOf(key)!);
+  const others = categories
+    .filter((c) => c.questions > 0 && !parents.has(c.key) && topicOf(c.key) && !isEateryLeaf(c.key, index))
+    .sort((a, b) => topicOrder(a.key) - topicOrder(b.key))
+    .map((c): PositionOption => {
+      const measured = measuredIn.get(c.key);
+      // 목록에서 쓰지 않는 추천 질문은 빼서 첫 화면을 가볍게 합니다.
+      return { ...buildCategoryPosition(`${CATEGORY_SLUG_PREFIX}${c.key}`, c.key, index), recommendedQuestions: [], ...(measured ? { regions: measured } : {}) };
+    });
+
+  return [...restaurants, ...products, ...others];
 }
 
 const usableQuestions = (questions: GenRankCategoryQuestion[]) =>
@@ -168,7 +192,7 @@ export function shortenQuestion(text: string): string {
   const short = text
     .trim()
     .replace(/[?？.!]+$/, '')
-    .replace(/\s*(좀\s*)?(추천\s*(해|좀)?\s*(줘|주세요|줄래)?|알려\s*(줘|주세요)|뭐야|뭐예요|뭐가 있어|무엇인가요)$/, '')
+    .replace(/\s*(좀\s*)?(추천\s*(해|좀)?\s*(줘|주세요|줄래)?|알려\s*(줘|주세요)|뭐야|뭐예요|뭐가\s*(있어|좋아|좋을까|쓸\s*만해)|뭐\s*있어|뭐\s*있을까|어디야|어디가\s*좋아|어디인가요|무엇인가요)$/, '')
     .replace(/(은|는)$/, '')
     .replace(/\s*(괜찮은|좋은)\s*거$/, '')
     .trim();
@@ -187,7 +211,7 @@ export function buildQuestionPositions(
   const usable = usableQuestions(questions).sort(byScore);
   // "어느 브랜드가 좋아?"의 답은 물건이 아니라 회사라서, 다른 질문이 있으면 뺍니다.
   const items = usable.filter((q) => !/브랜드|회사|업체|제조사/.test(q.text));
-  return (items.length > 0 ? items : usable).map((q) => withQuestion(buildProductPosition(q.slug, categoryKey, index), q.text, q.gate?.published));
+  return (items.length > 0 ? items : usable).map((q) => withQuestion(buildCategoryPosition(q.slug, categoryKey, index), q.text, q.gate?.published));
 }
 
 /** 물건 자리에 실제 질문을 입힙니다. */

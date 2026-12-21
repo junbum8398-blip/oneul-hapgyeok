@@ -164,7 +164,7 @@ export interface GenRankRunsResponse {
 
 // === 오늘의 합격 도메인 모델 ===
 
-export type DomainKind = 'restaurant' | 'product';
+export type DomainKind = 'restaurant' | 'product' | 'other';
 
 export interface PositionOption {
   slug: string;
@@ -182,6 +182,8 @@ export interface PositionOption {
   published?: boolean;
   /** 사람들이 이 지역을 부르는 이름들 (성동구 → 성수, 왕십리) */
   places?: string[];
+  /** 지역별로도 측정한 종류라면 그 지역 주소들 (예: 미용실 → seoul-seongdong) */
+  regions?: string[];
 }
 
 export type CandidateTrait =

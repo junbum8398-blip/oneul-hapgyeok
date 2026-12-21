@@ -15,16 +15,17 @@ import {
   hasGenRankApiKey,
 } from '@/lib/genrank-client';
 import {
-  buildProductPosition,
+  buildCategoryPosition,
   buildRegionalPosition,
   CATEGORY_SLUG_PREFIX,
   indexCategories,
   isEateryLeaf,
-  isProductCategory,
+  isPickableCategory,
   pickCategoryQuestion,
   withQuestion,
 } from '@/lib/live-positions';
 import { buildCandidateProfiles } from '@/lib/ranking';
+import { topicOf } from '@/lib/topics';
 import type {
   CandidateProfile,
   GenRankQuestionHistoryResponse,
@@ -73,7 +74,7 @@ export async function loadQuestionSource(slug: string): Promise<QuestionSource> 
 
   if (slug.startsWith(CATEGORY_SLUG_PREFIX)) {
     categoryKey = slug.slice(CATEGORY_SLUG_PREFIX.length);
-    if (!isProductCategory(categoryKey, index) || !index.has(categoryKey)) throw notFound();
+    if (!isPickableCategory(categoryKey, index) || !index.has(categoryKey)) throw notFound();
     const question = pickCategoryQuestion((await getLiveCategoryQuestions(categoryKey)).data.questions);
     if (!question) throw notFound();
     questionSlug = question.slug;
@@ -81,9 +82,9 @@ export async function loadQuestionSource(slug: string): Promise<QuestionSource> 
     const regions = (await getLiveRegions()).data.regions;
     const cut = slug.lastIndexOf('--');
     const region = regions.find((r) => r.slug === slug.slice(cut + 2));
-    // 실제로 측정한 음식점 자리만 조회해, 아무 주소나 넣어 호출 한도를 쓰지 못하게 합니다.
+    // 실제로 측정한 자리만 조회해, 아무 주소나 넣어 호출 한도를 쓰지 못하게 합니다.
     const leafKey = slug.slice(0, cut);
-    if (!region?.leaves.some((l) => l.key === leafKey) || !isEateryLeaf(leafKey, index)) throw notFound();
+    if (!region?.leaves.some((l) => l.key === leafKey) || !(isEateryLeaf(leafKey, index) || topicOf(leafKey))) throw notFound();
     regionId = region.id;
     position = buildRegionalPosition(leafKey, region, regions, index);
   }
@@ -101,10 +102,10 @@ export async function loadQuestionSource(slug: string): Promise<QuestionSource> 
   const results = resultsRes.data;
   const pastResults = await getPastQuestionResults(questionSlug, regionId, results.week_start);
 
-  // 식당은 지역 이름으로, 물건은 실제 질문으로 자리 이름을 붙입니다.
-  position = position?.kind === 'restaurant'
+  // 지역 자리는 지역 이름으로, 나머지는 실제 질문으로 자리 이름을 붙입니다.
+  position = position
     ? { ...position, questionText: results.question.text }
-    : withQuestion(buildProductPosition(questionSlug, results.question.categories[0] ?? categoryKey, index), results.question.text);
+    : withQuestion(buildCategoryPosition(questionSlug, results.question.categories[0] ?? categoryKey, index), results.question.text);
 
   return {
     mode: 'live',

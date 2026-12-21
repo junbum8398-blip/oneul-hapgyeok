@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Menu } from 'lucide-react';
 import { BadgeIcon } from '@/components/BadgeIcon';
 import { SourceNote } from '@/components/SourceNote';
 
@@ -17,7 +18,7 @@ interface HeaderStampProps {
 
 export function HeaderStamp({ mode, weekStart, stale, questionSlug, onResetHome }: HeaderStampProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E4DBC9] bg-[#FAF7F1] px-5 py-2.5">
+    <header className="sticky top-0 z-30 border-b border-[#E4DBC9] bg-[#FAF7F1] py-2 pl-5 pr-2">
       <div className="flex items-center justify-between gap-1">
         <Link
           href="/"
@@ -34,18 +35,28 @@ export function HeaderStamp({ mode, weekStart, stale, questionSlug, onResetHome 
           <span className="font-editorial whitespace-nowrap text-lg font-black tracking-tight text-[#1B1C20]">오늘의 합격</span>
         </Link>
 
+        <div className="flex items-center gap-1">
         {mode && (
-          <div className="flex flex-col items-end gap-1 whitespace-nowrap">
+          <div className="flex flex-col items-end gap-1">
             {(mode === 'demo' || stale) && (
               <span className="rounded-full border border-[#B88424] bg-[#FFF4DC] px-2 text-[12px] font-bold text-[#8A5F12]">
                 {mode === 'demo' ? '예시 데이터' : '저장해 둔 자료'}
               </span>
             )}
-            <span className="text-[11px] font-medium tracking-tight text-[#5C5F66]">
+            <span className="w-[108px] text-right text-[11px] font-medium leading-snug tracking-tight text-[#5C5F66]">
               <SourceNote mode={mode} weekStart={weekStart ?? ''} questionSlug={questionSlug} short />
             </span>
           </div>
         )}
+        <Link
+          href="/categories"
+          prefetch={false}
+          aria-label="전체 종류 메뉴"
+          className="flex h-11 w-11 items-center justify-center rounded-lg text-[#1B1C20] hover:bg-[#F3EDE2]"
+        >
+          <Menu className="h-6 w-6" aria-hidden="true" />
+        </Link>
+        </div>
       </div>
     </header>
   );

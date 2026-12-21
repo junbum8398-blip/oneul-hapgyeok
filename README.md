@@ -2,11 +2,15 @@
 
 # 오늘의 합격
 
-여러 AI가 추천한 식당과 물건을 **지원자**로 불러 면접 보고, 딱 한 곳을 뽑는 모바일 우선 웹 서비스입니다.
+여러 AI가 추천한 식당, 물건, 영화, 놀러 갈 곳을 **지원자**로 불러 면접 보고, 딱 한 곳을 뽑는 모바일 우선 웹 서비스입니다.
 
 - 써 보기: https://oneul-hapgyeok.vercel.app
 - 데이터 출처: [GenRank.com](https://www.genrank.com/ko-kr) API v2
 - 바로 가기: [화면](#화면) · [구조](#구조) · [GenRank API 쓰임새](#사용한-genrank-api-v2와-쓰임새) · [실행 방법](#실행-방법)
+
+## 왜 만들었나요
+
+친구든 가족이든 연인이든, 같이 먹을 음식이나 갈 카페, 살 물건을 정할 때마다 고민이 너무 길었습니다. 그게 늘 답답했습니다. 후보를 더 보여 주는 서비스보다, 물어볼 것만 묻고 하나로 끝내 주는 서비스가 필요해서 만들었습니다.
 
 ## 누가, 언제 여나요
 
@@ -27,7 +31,7 @@ AI의 추천은 합격 통지서가 아니라 지원서라고 보았습니다. �
 
 <table>
 <tr>
-<td width="33%" align="center"><img src="docs/screens/1-home.png" width="240" alt="1. 자리 고르기 화면"><br><b>1. 자리 고르기</b><br>지역이나 물건 종류를 고르거나 직접 적기</td>
+<td width="33%" align="center"><img src="docs/screens/1-home.png" width="240" alt="1. 자리 고르기 화면"><br><b>1. 자리 고르기</b><br>검색하거나, 지역과 종류를 골라 찾기</td>
 <td width="33%" align="center"><img src="docs/screens/2-candidates.png" width="240" alt="2. 지원자 명단 화면"><br><b>2. 지원자 명단</b><br>AI들이 이번 주에 추천한 최대 10명</td>
 <td width="33%" align="center"><img src="docs/screens/3-interview.png" width="240" alt="3. 면접 화면"><br><b>3. 면접</b><br>1~3명에게 같은 질문, 답을 나란히</td>
 </tr>
@@ -79,6 +83,8 @@ src/
 │  ├─ ranking.ts         순위와 지난주 대비 계산
 │  ├─ interview.ts       질문에 원문 근거로 답하기
 │  ├─ ai-answer.ts       직접 적은 질문에 답하는 AI와 사용량 제한
+│  ├─ topics.ts          영화, 놀러 갈 곳 등 그 밖의 종류 묶음과 안내
+│  ├─ position-search.ts 적는 대로 자리를 찾는 검색
 │  ├─ matcher.ts         "성수동 둘이 저녁"을 자리로 연결
 │  └─ approval.ts        결재 링크 만들기와 검증
 └─ __tests__/            순위, 면접, 연결, 결재, 저장 테스트
@@ -92,7 +98,7 @@ src/
 |---|---|
 | `GET /api/v2/runs` (`scope=national`, `regional`) | 전국·지역 조사의 최신 완료 주차 확인 |
 | `GET /api/v2/regions` | 실제 측정된 지역과 `(leaf, region)` 쌍, 임시 순위 여부(`published`) 조회 |
-| `GET /api/v2/categories` | 분류 이름과 상하 관계 조회 (물건은 `products-*`, 식당은 음식점·카페 분류만 사용) |
+| `GET /api/v2/categories` | 분류 이름과 상하 관계 조회 (식당, 물건과 함께 영화, 놀러 갈 곳, 동네 가게, 앱 등 12묶음을 사용. 인물, 회사, 동물, 지식, 가상자산은 제외) |
 | `GET /api/v2/categories/{key}/questions` | 물건 종류 안의 실제 질문 목록 (예: 청소기 → 로봇청소기 / 무선청소기 / 침구 청소기) |
 | `GET /api/v2/questions/{slug}/results` | AI별 답변 원문(`response_text`), 추천 대상·순서(`entities`), 참고 출처(`citations`) |
 | `GET /api/v2/questions/{slug}/results?week=` | 지난 두 주의 답변 전체. 순위 변화를 이번 주와 같은 규칙으로 계산 |
@@ -130,7 +136,8 @@ AI마다 답변 모양(제목, 겹친 목록, 표, 한 줄 요약)이 달라 문
 |---|---|---|
 | `/` | 자리 고르기 | |
 | `/area/{지역}` | 지역의 식당 자리 | [`/area/seoul-seongdong`](https://oneul-hapgyeok.vercel.app/area/seoul-seongdong) |
-| `/category/{분류}` | 물건 종류 안의 질문들 | [`/category/products-home-vacuums`](https://oneul-hapgyeok.vercel.app/category/products-home-vacuums) |
+| `/categories` | 전체 종류 (상단 ☰ 메뉴) | [`/categories`](https://oneul-hapgyeok.vercel.app/categories) |
+| `/category/{분류}` | 종류 안의 질문들 | [`/category/products-home-vacuums`](https://oneul-hapgyeok.vercel.app/category/products-home-vacuums) |
 | `/jobs/{질문}` | 질문 하나의 지원자 명단 | [`/jobs/places-dining--seoul-seongdong`](https://oneul-hapgyeok.vercel.app/jobs/places-dining--seoul-seongdong) |
 | `/jobs/{질문}/{가게·제품}` | 지원자 이력서 | 명단의 `이력서` 링크 |
 | `/sitemap.xml`, `/robots.txt` | 검색 로봇용. 화면은 모두 열려 있고 `/api/` 응답만 수집에서 뺍니다. | |

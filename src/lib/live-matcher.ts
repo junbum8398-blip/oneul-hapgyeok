@@ -3,9 +3,9 @@ import type { DomainKind, PositionOption } from '@/types/hr';
 
 /** 실제 데이터의 자리(지역 × 음식 종류, 물건 종류)에 자유 입력을 연결합니다. */
 
-const FOOD = /밥|저녁|점심|아침|식당|맛집|먹|회식|데이트|모임|둘이|혼자|여럿|커플|단체|상견례|고기|회|술|와인|맥주|안주|빵|커피(?!머신)/;
+export const FOOD = /밥|저녁|점심|아침|식당|맛집|먹|회식|데이트|모임|둘이|혼자|여럿|커플|단체|상견례|고기|회|술|와인|맥주|안주|빵|커피(?!머신)/;
 
-const CUISINES: Array<[key: string, words: RegExp]> = [
+export const CUISINES: Array<[key: string, words: RegExp]> = [
   ['places-cafes', /카페|커피(?!머신)|디저트|베이커리|빵|케이크/],
   ['places-dining-korean', /한식|한정식|백반|찌개|국밥|갈비|보쌈|쌈밥/],
   ['places-dining-japanese', /일식|초밥|스시|라멘|돈카츠|돈까스|우동|이자카야|사시미/],
@@ -14,7 +14,7 @@ const CUISINES: Array<[key: string, words: RegExp]> = [
 ];
 
 /** 분류 이름에는 없지만 사람들이 흔히 쓰는 말 */
-const PRODUCT_WORDS: Array<[key: string, words: RegExp]> = [
+export const PRODUCT_WORDS: Array<[key: string, words: RegExp]> = [
   ['products-electronics-audio', /이어폰|에어팟|버즈|헤드셋|노캔|노이즈\s*캔슬링/],
   ['products-electronics-computers', /랩탑|맥북|데스크탑|(^|\s)pc/],
   ['products-electronics-phones', /휴대폰$|핸드폰|아이폰|갤럭시\s*s|아이패드/],

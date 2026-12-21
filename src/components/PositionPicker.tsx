@@ -1,11 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronRight, HelpCircle, Search, ShoppingBag, UtensilsCrossed } from 'lucide-react';
+import { ChevronRight, HelpCircle, Search, ShoppingBag, UtensilsCrossed, X } from 'lucide-react';
 import { MoreButton } from '@/components/MoreButton';
+import { categoryIcon, fieldIcon } from '@/lib/category-icon';
 import type { MatchResult } from '@/lib/matcher';
 import { areaPath, positionPath, regionOf } from '@/lib/paths';
 import { isPlainClick } from '@/lib/plain-click';
+import { searchPositions } from '@/lib/position-search';
 import type { DomainKind, PositionOption } from '@/types/hr';
 
 interface PositionPickerProps {
@@ -22,12 +24,40 @@ const KINDS = [
 const GROUP_LIMIT = 12;
 /** 자리도 처음에는 세 곳만. 나머지는 접어 두되 주소는 HTML에 남깁니다. */
 const POSITION_LIMIT = 3;
+const RESULT_LIMIT = 6;
 
-/** 지역은 따로 열리는 주소가 있고, 물건 분야는 그 안의 첫 종류로 잇습니다. */
+/** 지역은 따로 열리는 주소가 있고, 나머지는 그 안의 첫 종류로 잇습니다. */
 function groupPath(first: PositionOption | undefined): string {
   if (!first) return '/';
   const region = first.kind === 'restaurant' ? regionOf(first.slug) : null;
   return region ? areaPath(region) : positionPath(first.slug);
+}
+
+interface PositionRowProps {
+  position: PositionOption;
+  label: string;
+  /** 접힌 자리도 주소는 HTML에 남깁니다. */
+  hidden?: boolean;
+  onSelect: (pos: PositionOption) => void;
+}
+
+function PositionRow({ position, label, hidden = false, onSelect }: PositionRowProps) {
+  const Icon = categoryIcon(position);
+  return (
+    <a
+      href={positionPath(position.slug)}
+      onClick={(e) => {
+        if (!isPlainClick(e)) return;
+        e.preventDefault();
+        onSelect(position);
+      }}
+      className={`min-h-[52px] items-center gap-3 px-4 py-2 hover:bg-[#FFF5F3] ${hidden ? 'hidden' : 'flex'}`}
+    >
+      <Icon className="h-5 w-5 shrink-0 text-[#5C5F66]" strokeWidth={1.75} aria-hidden="true" />
+      <span className="min-w-0 flex-1 text-base font-extrabold text-[#1B1C20]">{label}</span>
+      <ChevronRight className="h-5 w-5 shrink-0 text-[#8E9199]" aria-hidden="true" />
+    </a>
+  );
 }
 
 export function PositionPicker({ positions, onSelectPosition }: PositionPickerProps) {
@@ -35,6 +65,7 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
   const [selectedGroup, setSelectedGroup] = useState<string>('');
   const [showAllGroups, setShowAllGroups] = useState(false);
   const [showAllPositions, setShowAllPositions] = useState(false);
+  const [showAllResults, setShowAllResults] = useState(false);
   const [customInput, setCustomInput] = useState('');
   const [matchState, setMatchState] = useState<MatchResult | null>(null);
   const [isMatching, setIsMatching] = useState(false);
@@ -46,10 +77,24 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
   const visiblePositions = activeGroup
     ? filteredByKind.filter((p) => p.groupLabel === activeGroup)
     : filteredByKind;
+  const searching = customInput.trim() !== '';
+  const { positions: results, needsPlace } = searchPositions(customInput, positions, kind === 'restaurant' ? activeGroup : '');
 
-  async function handleCustomSubmit(e: React.FormEvent) {
+  function changeQuery(value: string) {
+    setCustomInput(value);
+    setMatchState(null);
+    setShowAllResults(false);
+  }
+
+  function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!customInput.trim()) return;
+    if (results.length === 1) onSelectPosition(results[0]);
+    else if (results.length > 1) (document.activeElement as HTMLElement | null)?.blur(); // 휴대폰 자판을 내려 결과를 보여 줍니다.
+    else if (searching) void findSimilar();
+  }
+
+  /** 바로 찾은 자리가 없을 때: 문장을 풀어 비슷한 자리나 없는 지역을 알려 줍니다. */
+  async function findSimilar() {
     setIsMatching(true);
     try {
       const res = await fetch('/api/match', {
@@ -82,138 +127,79 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
     <section className="animate-fade-up">
       <div className="mb-7">
         <h1 className="font-editorial text-[27px] font-black leading-snug tracking-tight text-[#1B1C20]">
-          AI가 추천한 식당·물건을
+          AI가 추천한 후보들을
           <br />
           면접 보고 한 곳만 뽑으세요
         </h1>
         <p className="mt-3 text-[15px] leading-relaxed text-[#5C5F66]">
-          단톡방에 &ldquo;아무거나&rdquo;만 올라오는 저녁, 후보들에게 같은 질문을 하고 한 곳만 정하세요.
+          친구랑 밥집 하나, 가족이랑 카페 하나 고르는 데도 늘 한참 걸렸어요. 그게 답답해서 만들었습니다.
         </p>
       </div>
 
-      {/* 식당 / 물건 전환 */}
-      <div className="relative mb-7 grid grid-cols-2 rounded-2xl bg-[#EDE6D9] p-1" role="group" aria-label="무엇을 뽑을지 고르기">
-        <span
-          aria-hidden="true"
-          className={`slide-thumb absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-xl bg-white shadow-sm ${kind === 'product' ? 'translate-x-full' : ''}`}
-        />
-        {KINDS.map(({ value, label, Icon }) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={kind === value}
-            onClick={() => {
-              setKind(value);
-              setSelectedGroup('');
-              setShowAllGroups(false);
-              setShowAllPositions(false);
-              setMatchState(null);
-            }}
-            className={`relative flex min-h-[50px] items-center justify-center gap-2 text-base font-extrabold ${
-              kind === value ? 'text-[#B83220]' : 'text-[#5C5F66]'
-            }`}
-          >
-            <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {/* 지역(식당) 또는 종류(물건) 칩 */}
-      <div className="mb-7">
-        <div className="text-xs font-bold text-[#5C5F66] mb-3">
-          {kind === 'restaurant' ? '어느 지역인가요?' : '어떤 종류인가요?'}
-        </div>
-        <div className={showAllGroups ? 'flex flex-wrap gap-2' : 'no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5'}>
-          {shownGroups.map((grp) => (
-            <a
-              key={grp}
-              href={groupPath(filteredByKind.find((p) => p.groupLabel === grp))}
-              aria-current={activeGroup === grp ? 'true' : undefined}
-              onClick={(e) => {
-                if (!isPlainClick(e)) return;
-                e.preventDefault();
-                setSelectedGroup(grp);
-                setShowAllPositions(false);
-              }}
-              className={`inline-flex min-h-[44px] shrink-0 items-center rounded-full px-4 py-1.5 text-sm font-bold ${
-                activeGroup === grp
-                  ? 'bg-[#1B1C20] text-[#FAF7F1]'
-                  : 'border border-[#D8CEBC] bg-white text-[#3F424A] hover:bg-[#F3EDE2]'
-              }`}
-            >
-              {grp}
-            </a>
-          ))}
-          {groups.length > GROUP_LIMIT && (
-            <MoreButton
-              open={showAllGroups}
-              onToggle={() => setShowAllGroups((v) => !v)}
-              more={`${groups.length - GROUP_LIMIT}곳 더 보기`}
-              className="min-h-[44px] shrink-0 rounded-full border border-dashed border-[#B9AD98] px-4"
-            />
-          )}
-        </div>
-      </div>
-
-      {/* 자리(상황/쓰임새) 카드 선택 */}
-      <div className="mb-7">
-        <div className="text-xs font-bold text-[#5C5F66] mb-3">
-          {kind === 'restaurant' ? '어떤 자리인가요?' : '어떤 쓰임새인가요?'}
-        </div>
-        <div className="divide-y divide-[#EFE8DA] overflow-hidden rounded-2xl border border-[#E4DBC9] bg-white">
-          {visiblePositions.map((pos, i) => (
-            <a
-              key={pos.slug}
-              href={positionPath(pos.slug)}
-              onClick={(e) => {
-                if (!isPlainClick(e)) return;
-                e.preventDefault();
-                onSelectPosition(pos);
-              }}
-              className={`min-h-[52px] items-center justify-between gap-3 px-4 py-2 hover:bg-[#FFF5F3] ${
-                i < POSITION_LIMIT || showAllPositions ? 'flex' : 'hidden'
-              }`}
-            >
-              <span className="text-base font-extrabold text-[#1B1C20]">{pos.situationLabel}</span>
-              <ChevronRight className="h-5 w-5 shrink-0 text-[#8E9199]" aria-hidden="true" />
-            </a>
-          ))}
-          {visiblePositions.length > POSITION_LIMIT && (
-            <MoreButton
-              open={showAllPositions}
-              onToggle={() => setShowAllPositions((v) => !v)}
-              more={`${visiblePositions.length - POSITION_LIMIT}개 더 보기`}
-            />
-          )}
-        </div>
-      </div>
-
-      {/* 직접 말로 찾기 */}
-      <div>
-        <label htmlFor="custom-position-input" className="mb-3 block text-xs font-bold text-[#5C5F66]">
-          또는 직접 적기
+      <form onSubmit={handleSearchSubmit} role="search" className="relative mb-5">
+        <label htmlFor="position-search" className="sr-only">
+          지역, 음식, 물건, 영화 등 모든 종류 검색
         </label>
-        <form onSubmit={handleCustomSubmit} className="flex gap-2">
-          <input
-            id="custom-position-input"
-            type="text"
-            value={customInput}
-            onChange={(e) => setCustomInput(e.target.value)}
-            maxLength={80}
-            placeholder="예: 성수동 둘이 저녁"
-            className="min-h-[48px] min-w-0 flex-1 rounded-xl border border-[#D4C8B4] bg-white px-3.5 text-sm text-[#1B1C20] placeholder:text-[#8E9199]"
-          />
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#5C5F66]" aria-hidden="true" />
+        <input
+          id="position-search"
+          type="text"
+          enterKeyHint="search"
+          autoComplete="off"
+          value={customInput}
+          onChange={(e) => changeQuery(e.target.value)}
+          maxLength={80}
+          placeholder="성수 중식, 이어폰, 영화"
+          className="min-h-[52px] w-full rounded-2xl border border-[#D4C8B4] bg-white pl-12 pr-12 text-base text-[#1B1C20] placeholder:text-[#767A82]"
+        />
+        {searching && (
           <button
-            type="submit"
-            disabled={isMatching || !customInput.trim()}
-            className="flex min-h-[48px] items-center justify-center gap-1 rounded-xl bg-[#1B1C20] px-4 text-sm font-bold text-white disabled:opacity-40 hover:bg-[#32343C]"
+            type="button"
+            aria-label="검색어 지우기"
+            onClick={() => {
+              changeQuery('');
+              document.getElementById('position-search')?.focus();
+            }}
+            className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-[#5C5F66]"
           >
-            <Search className="h-4 w-4" aria-hidden="true" />
-            연결
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
-        </form>
+        )}
+      </form>
 
+      {searching ? (
+        <div className="mb-7">
+          <p role="status" className="mb-3 text-xs font-bold text-[#5C5F66]">
+            {needsPlace
+              ? '지역도 같이 적으면 바로 찾아요. 예: 성수 중식'
+              : results.length > 0
+                ? `${results.length}개 자리를 찾았어요`
+                : matchState ? '' : '딱 맞는 자리가 없어요'}
+          </p>
+          {results.length > 0 && (
+            <div className="divide-y divide-[#EFE8DA] overflow-hidden rounded-2xl border border-[#E4DBC9] bg-white">
+              {(showAllResults ? results : results.slice(0, RESULT_LIMIT)).map((pos) => (
+                <PositionRow key={pos.slug} position={pos} label={pos.title} onSelect={onSelectPosition} />
+              ))}
+              {results.length > RESULT_LIMIT && (
+                <MoreButton
+                  open={showAllResults}
+                  onToggle={() => setShowAllResults((v) => !v)}
+                  more={`${results.length - RESULT_LIMIT}개 더 보기`}
+                />
+              )}
+            </div>
+          )}
+          {results.length === 0 && !matchState && (
+            <button
+              type="button"
+              disabled={isMatching}
+              onClick={() => void findSimilar()}
+              className="min-h-[48px] w-full rounded-xl bg-[#1B1C20] text-sm font-bold text-white disabled:opacity-40 hover:bg-[#32343C]"
+            >
+              비슷한 자리 찾기
+            </button>
+          )}
         {/* 애매할 때 1회 되묻기 */}
         {matchState?.type === 'clarify' && (
           <div className="mt-3 rounded-xl border border-[#D9432F]/40 bg-white p-3.5 animate-fade-up">
@@ -260,7 +246,106 @@ export function PositionPicker({ positions, onSelectPosition }: PositionPickerPr
             </div>
           </div>
         )}
+        </div>
+      ) : (
+        <>
+      {/* 식당 / 물건 전환 */}
+      <div className="relative mb-7 grid grid-cols-2 rounded-2xl bg-[#EDE6D9] p-1" role="group" aria-label="무엇을 뽑을지 고르기">
+        <span
+          aria-hidden="true"
+          className={`slide-thumb absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-xl bg-white shadow-sm ${kind === 'product' ? 'translate-x-full' : ''}`}
+        />
+        {KINDS.map(({ value, label, Icon }) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={kind === value}
+            onClick={() => {
+              setKind(value);
+              setSelectedGroup('');
+              setShowAllGroups(false);
+              setShowAllPositions(false);
+              setMatchState(null);
+            }}
+            className={`relative flex min-h-[50px] items-center justify-center gap-2 text-base font-extrabold ${
+              kind === value ? 'text-[#B83220]' : 'text-[#5C5F66]'
+            }`}
+          >
+            <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+            {label}
+          </button>
+        ))}
       </div>
+
+      {/* 지역(식당) 또는 종류(물건) 칩 */}
+      <div className="mb-7">
+        <div className="text-xs font-bold text-[#5C5F66] mb-3">
+          {kind === 'restaurant' ? '어느 지역인가요?' : '어떤 종류인가요?'}
+        </div>
+        <div className={showAllGroups ? 'flex flex-wrap gap-2' : 'no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5'}>
+          {shownGroups.map((grp) => {
+            const first = filteredByKind.find((p) => p.groupLabel === grp);
+            // 지역에는 어울리는 그림이 없어 글자만 둡니다.
+            const Icon = first && first.kind !== 'restaurant' ? fieldIcon(first) : null;
+            return (
+            <a
+              key={grp}
+              href={groupPath(first)}
+              aria-current={activeGroup === grp ? 'true' : undefined}
+              onClick={(e) => {
+                if (!isPlainClick(e)) return;
+                e.preventDefault();
+                setSelectedGroup(grp);
+                setShowAllPositions(false);
+              }}
+              className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold ${
+                activeGroup === grp
+                  ? 'bg-[#1B1C20] text-[#FAF7F1]'
+                  : 'border border-[#D8CEBC] bg-white text-[#3F424A] hover:bg-[#F3EDE2]'
+              }`}
+            >
+              {Icon && <Icon className="h-4 w-4" aria-hidden="true" />}
+              {grp}
+            </a>
+            );
+          })}
+          {groups.length > GROUP_LIMIT && (
+            <MoreButton
+              open={showAllGroups}
+              onToggle={() => setShowAllGroups((v) => !v)}
+              more={`${groups.length - GROUP_LIMIT}곳 더 보기`}
+              className="min-h-[44px] shrink-0 rounded-full border border-dashed border-[#B9AD98] px-4"
+            />
+          )}
+        </div>
+      </div>
+
+      {/* 자리(상황/쓰임새) 카드 선택 */}
+      <div className="mb-7">
+        <div className="text-xs font-bold text-[#5C5F66] mb-3">
+          {kind === 'restaurant' ? '어떤 자리인가요?' : '무엇을 뽑을까요?'}
+        </div>
+        <div className="divide-y divide-[#EFE8DA] overflow-hidden rounded-2xl border border-[#E4DBC9] bg-white">
+          {visiblePositions.map((pos, i) => (
+            <PositionRow
+              key={pos.slug}
+              position={pos}
+              label={pos.situationLabel}
+              hidden={i >= POSITION_LIMIT && !showAllPositions}
+              onSelect={onSelectPosition}
+            />
+          ))}
+          {visiblePositions.length > POSITION_LIMIT && (
+            <MoreButton
+              open={showAllPositions}
+              onToggle={() => setShowAllPositions((v) => !v)}
+              more={`${visiblePositions.length - POSITION_LIMIT}개 더 보기`}
+            />
+          )}
+        </div>
+      </div>
+        </>
+      )}
     </section>
   );
 }

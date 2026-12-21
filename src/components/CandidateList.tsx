@@ -8,6 +8,7 @@ import { SourceNote } from '@/components/SourceNote';
 import { candidatePath } from '@/lib/paths';
 import { isPlainClick } from '@/lib/plain-click';
 import { PROVISIONAL_NOTICE } from '@/lib/source-text';
+import { topicOf } from '@/lib/topics';
 import type { CandidateListPayload, CandidateProfile } from '@/types/hr';
 
 interface CandidateListProps {
@@ -39,6 +40,7 @@ export function CandidateList({
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [showAll, setShowAll] = useState(false);
 
+  const caution = topicOf(payload.position.categoryKey)?.caution;
   const activeCandidates = payload.candidates.filter((c) => !rejectedIds.includes(c.id));
 
   function toggleCandidate(id: string) {
@@ -77,6 +79,7 @@ export function CandidateList({
         <p className="mt-1 text-sm text-[#5C5F66]">
           지원자 {activeCandidates.length}명 중 면접 볼 1~3명을 눌러 고르세요.
         </p>
+        {caution && <p className="mt-2 text-[13px] font-bold leading-relaxed text-[#A52B1B]">{caution}</p>}
       </div>
 
       {/* 반려 후 돌아온 경우 안내 */}

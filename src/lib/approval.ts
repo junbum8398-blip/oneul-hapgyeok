@@ -80,7 +80,7 @@ export function decodeApprovalRequest(
   if (p.v !== 1 || p.type !== 'request') {
     return { ok: false, error: '지원하지 않는 결재 서류 형식입니다.' };
   }
-  if (p.kind !== 'restaurant' && p.kind !== 'product') {
+  if (p.kind !== 'restaurant' && p.kind !== 'product' && p.kind !== 'other') {
     return { ok: false, error: '채용 분야 정보가 올바르지 않습니다.' };
   }
   if (p.mode !== 'live' && p.mode !== 'demo') {
