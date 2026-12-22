@@ -352,3 +352,63 @@ export function buildEvidenceBoard(
     .sort((a, b) => a.hits.length - b.hits.length)
     .slice(0, max);
 }
+
+export interface EliminationRound {
+  question: string;
+  /** 이 질문 전 남아 있던 수 */
+  before: number;
+  /** AI 원문에 답이 있어 남은 곳과 그 근거 */
+  kept: EvidenceRow['hits'];
+  /** 답이 없어 떨어진 곳 */
+  dropped: Array<{ id: string; name: string }>;
+}
+
+/** 지금 남은 곳을 실제로 가를 수 있는 질문 (한 곳 이상 남고 한 곳 이상 떨어지는 질문) */
+export function eliminationChoices(
+  remaining: CandidateProfile[],
+  kind: DomainKind,
+  preferred: string[] = [],
+  asked: string[] = []
+): EvidenceRow[] {
+  return buildEvidenceBoard(remaining, kind, preferred, Infinity).filter((row) => !asked.includes(row.question));
+}
+
+/** 질문 하나로 남은 곳을 거릅니다. 답이 있는 곳만 남습니다. */
+export function eliminate(remaining: CandidateProfile[], row: EvidenceRow): EliminationRound {
+  const keptIds = new Set(row.hits.map((h) => h.id));
+  return {
+    question: row.question,
+    before: remaining.length,
+    kept: row.hits,
+    dropped: remaining.filter((c) => !keptIds.has(c.id)).map((c) => ({ id: c.id, name: c.name })),
+  };
+}
+
+/**
+ * 탈락 면접: 질문마다 AI 답변 원문에 근거가 없는 곳을 떨어뜨려 한 곳이 남을 때까지 묻습니다.
+ * 질문은 한 번에 너무 많이 떨어뜨리지 않도록 남은 수의 3분의 1쯤 남기는 것을 고르고,
+ * 마지막 질문은 한 곳만 남기는 것을 고릅니다. 가를 질문이 없으면 거기서 멈춥니다.
+ */
+export function runElimination(
+  candidates: CandidateProfile[],
+  kind: DomainKind,
+  preferred: string[] = [],
+  maxRounds = 3
+): EliminationRound[] {
+  const rounds: EliminationRound[] = [];
+  let remaining = candidates;
+  while (remaining.length > 1 && rounds.length < maxRounds) {
+    const choices = eliminationChoices(remaining, kind, preferred, rounds.map((r) => r.question));
+    if (choices.length === 0) break;
+    const last = rounds.length === maxRounds - 1;
+    const target = last ? 1 : Math.max(1, Math.round(remaining.length / 3));
+    const row = choices.reduce((best, r) =>
+      Math.abs(r.hits.length - target) < Math.abs(best.hits.length - target) ? r : best
+    );
+    const round = eliminate(remaining, row);
+    rounds.push(round);
+    const keptIds = new Set(round.kept.map((h) => h.id));
+    remaining = remaining.filter((c) => keptIds.has(c.id));
+  }
+  return rounds;
+}

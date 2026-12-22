@@ -1,15 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowLeft, Check, ChevronRight, ExternalLink, FileSearch, MessageSquare } from 'lucide-react';
+import { ArrowLeft, Check, ExternalLink, MessageSquare } from 'lucide-react';
 import { Fold } from '@/components/Fold';
 import { MoreButton } from '@/components/MoreButton';
 import { SourceNote } from '@/components/SourceNote';
 import { candidateAvatarSrc } from '@/lib/candidate-avatar';
-import { buildEvidenceBoard } from '@/lib/interview';
+import { EliminationInterview } from '@/components/EliminationInterview';
 import { candidatePath } from '@/lib/paths';
 import { isPlainClick } from '@/lib/plain-click';
-import { genRankBrandUrl, genRankUrl, PROVISIONAL_NOTICE } from '@/lib/source-text';
+import { genRankBrandUrl, PROVISIONAL_NOTICE } from '@/lib/source-text';
 import { topicOf } from '@/lib/topics';
 import type { CandidateListPayload, CandidateProfile } from '@/types/hr';
 
@@ -25,11 +25,6 @@ interface CandidateListProps {
 
 /** 처음에는 다섯 명만 보여 줍니다. */
 const SHOWN_FIRST = 5;
-
-/** 결과표 맨 위 한 줄: 가장 적은 곳만 답한 질문을 사실로 말합니다. */
-function headlineOf(row: { question: string; hits: unknown[] }, total: number): string {
-  return `${total}곳 중 "${row.question}"에 답할 수 있는 곳은 ${row.hits.length}곳뿐이에요`;
-}
 
 function changeText({ isNewEntry, rankChange }: CandidateProfile): string {
   if (isNewEntry) return ' · 새로 등장';
@@ -51,7 +46,6 @@ export function CandidateList({
   const caution = topicOf(payload.position.categoryKey)?.caution;
   const activeCandidates = payload.candidates.filter((c) => !rejectedIds.includes(c.id));
   // 명단 전체를 원문으로 미리 면접 본 결과. 화면을 처음 그릴 때 서버에서도 같은 결과가 나옵니다.
-  const board = buildEvidenceBoard(activeCandidates, payload.position.kind, payload.position.recommendedQuestions);
 
   function toggleCandidate(id: string) {
     setSelectedIds((prev) => {
@@ -128,68 +122,12 @@ export function CandidateList({
         </div>
       ) : (
         <>
-          {board.length > 0 && (
-            <section aria-labelledby="evidence-board" className="mb-4 overflow-hidden rounded-2xl border border-[#D2DFD8] bg-white">
-              <div className="bg-[#123429] px-4 pb-4 pt-3.5 text-white">
-                <p className="flex items-center gap-1.5 text-[12px] font-bold text-[#9DBBAE]">
-                  <FileSearch className="h-3.5 w-3.5" aria-hidden="true" />
-                  {activeCandidates.length}곳 미리 면접 본 결과
-                </p>
-                <h2 id="evidence-board" className="mt-1 font-editorial text-[20px] font-black leading-snug">
-                  {headlineOf(board[0], activeCandidates.length)}
-                </h2>
-                <p className="mt-1.5 text-[12px] leading-relaxed text-[#C9DCD2]">
-                  AI 답변 원문에 이 질문의 답이 실제로 있는 곳만 셌어요. 줄을 누르면 그곳들과 바로 면접을 봐요.
-                </p>
-              </div>
-              <ul className="divide-y divide-[#DFEAE4] px-4">
-                {board.map((row) => {
-                  const first = row.hits[0];
-                  return (
-                    <li key={row.question}>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onStartInterview(
-                            activeCandidates.filter((c) => row.hits.slice(0, 3).some((h) => h.id === c.id)),
-                            row.question
-                          )
-                        }
-                        className="flex w-full items-center gap-2 py-3 text-left"
-                      >
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-extrabold text-[#1B1C20]">
-                            {row.question}{' '}
-                            <span className="font-bold text-[#1F6E54]">
-                              {row.total}곳 중 {row.hits.length}곳만 답 있음
-                            </span>
-                          </span>
-                          <span className="mt-0.5 block truncate text-[13px] text-[#3F424A]">
-                            {row.hits.map((h) => h.name).join(', ')}
-                          </span>
-                          <span className="mt-0.5 block text-[12px] leading-snug text-[#5C5F66]">
-                            “{first.sentence.length > 60 ? `${first.sentence.slice(0, 60)}…` : first.sentence}” {first.model}, {first.name}
-                          </span>
-                        </span>
-                        <ChevronRight className="h-5 w-5 shrink-0 text-[#8E9199]" aria-hidden="true" />
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-              {payload.mode === 'live' && (
-                <a
-                  href={genRankUrl({ questionSlug: payload.position.slug, categoryKey: payload.position.categoryKey })}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex min-h-[44px] items-center gap-1 border-t border-[#DFEAE4] px-4 text-[12px] font-bold text-[#1F6E54]"
-                >
-                  인용한 AI 답변 원문, GenRank.com에서 보기 ({payload.weekStart} 주)
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              )}
-            </section>
-          )}
+          <EliminationInterview
+            payload={payload}
+            candidates={activeCandidates}
+            onInterview={onStartInterview}
+            onOpenResume={onOpenResume}
+          />
           <ul className="divide-y divide-[#DFEAE4] overflow-hidden rounded-2xl border border-[#D2DFD8] bg-white">
             {activeCandidates.map((cand, i) => {
               const isSelected = selectedIds.includes(cand.id);

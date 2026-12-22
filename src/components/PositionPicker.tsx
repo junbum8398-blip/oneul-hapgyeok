@@ -8,7 +8,8 @@ import type { MatchResult } from '@/lib/matcher';
 import { areaPath, positionPath, regionOf } from '@/lib/paths';
 import { isPlainClick } from '@/lib/plain-click';
 import { searchPositions } from '@/lib/position-search';
-import { genRankUrl } from '@/lib/source-text';
+import { runElimination } from '@/lib/interview';
+import { genRankBrandUrl, genRankUrl } from '@/lib/source-text';
 import type { CandidateListPayload, DomainKind, PositionOption } from '@/types/hr';
 
 interface PositionPickerProps {
@@ -66,6 +67,13 @@ function PositionRow({ position, label, hidden = false, onSelect }: PositionRowP
 }
 
 export function PositionPicker({ positions, featured, live = false, onSelectPosition, onOpenFeatured }: PositionPickerProps) {
+  // 첫 화면에서도 탈락 면접 결과를 한 줄로 보여 줍니다.
+  const elim = featured ? runElimination(featured.candidates, featured.position.kind, featured.position.recommendedQuestions) : [];
+  const lastKept = elim.at(-1)?.kept ?? [];
+  const featuredElim =
+    elim.length > 0
+      ? `탈락 면접: 질문 ${elim.length}개로 ${featured!.candidates.length}곳 → ${lastKept.length}곳${lastKept.length === 1 ? ` (${lastKept[0].name})` : ''}`
+      : null;
   const [kind, setKind] = useState<DomainKind>('restaurant');
   const [selectedGroup, setSelectedGroup] = useState<string>('');
   const [showAllGroups, setShowAllGroups] = useState(false);
@@ -162,8 +170,22 @@ export function PositionPicker({ positions, featured, live = false, onSelectPosi
               <div className="text-xs font-extrabold text-[#EEF3F0]">
                 {featured.position.groupLabel} 지원자 {featured.candidates.length}곳 대기 중
               </div>
+              {featuredElim && (
+                <div className="mt-0.5 text-[12px] font-bold text-white">{featuredElim}</div>
+              )}
               <div className="truncate text-[11px] text-[#B7CFC4]">
-                {featured.candidates.slice(0, 2).map((c) => c.name).join(' · ')}
+                {featured.candidates.slice(0, 2).map((c, i) => (
+                  <span key={c.id}>
+                    {i > 0 && ' · '}
+                    {live && c.slug ? (
+                      <a href={genRankBrandUrl(c.slug)} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                        {c.name}
+                      </a>
+                    ) : (
+                      c.name
+                    )}
+                  </span>
+                ))}
                 {featured.candidates.length > 2 && ` 외 ${featured.candidates.length - 2}곳`}
               </div>
               {live && (
