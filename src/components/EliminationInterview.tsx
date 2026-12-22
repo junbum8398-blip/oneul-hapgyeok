@@ -97,6 +97,10 @@ export function EliminationInterview({
   const winner = left === 1 ? remaining[0] : null;
   const leader = leaderDrop(roster, rounds);
   const leaderName = roster.length ? roster.reduce((a, b) => (b.rank < a.rank ? b : a)).name : '';
+  // 직접 고르기 전, 접어 두는 '추천 질문으로 본 결과'. 고르는 재미는 지키고 결과 글은 첫 HTML에 남깁니다.
+  const autoLast = auto.at(-1);
+  const autoWinner = autoLast && autoLast.kept.length === 1 ? roster.find((c) => c.id === autoLast.kept[0].id) : undefined;
+  const autoLeader = leaderDrop(roster, auto);
   function change(next: string[]) {
     touched.current = true;
     setSent(false);
@@ -420,6 +424,44 @@ export function EliminationInterview({
           </a>
         )}
       </div>
+
+      {rounds.length === 0 && auto.length > 0 && (
+        <details className="group mt-2 rounded-xl border border-[#C8CEBC] bg-white/70 px-3">
+          <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 text-[13px] font-extrabold text-[#3F424A]">
+            <span>미리 보기: 추천 질문 {auto.length}개로 본 결과 (고른 뒤에 보세요)</span>
+            <span className="text-[#6B6E76] transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+          </summary>
+          <ol className="flex flex-col gap-2 pb-3">
+            {auto.map((r, i) => (
+              <li key={r.question} className="text-[12px] leading-snug text-[#3F424A]">
+                <p className="font-extrabold text-[#1B1C20]">
+                  Q{i + 1}. {r.question} <span className="text-[#1F6E54]">{r.before}곳 → {r.kept.length}곳</span>
+                </p>
+                <p>남음: {r.kept.map((k) => k.name).join(', ')}</p>
+                {r.dropped.length > 0 && <p className="text-[#6B6E76]">근거 부족 {r.dropped.length}곳: {cut(r.dropped.map((d) => d.name).join(', '), 70)}</p>}
+              </li>
+            ))}
+            {autoWinner && (
+              <li className="text-[12px] leading-snug text-[#3F424A]">
+                <p className="font-extrabold text-[#B83220]">
+                  남은 곳: {autoWinner.name} (종합 {autoWinner.rank}위)
+                </p>
+                {auto.map((r) => {
+                  const ev = r.kept.find((k) => k.id === autoWinner.id);
+                  return ev ? (
+                    <p key={r.question}>
+                      “{cut(ev.sentence, 70)}” <span className="text-[#6B6E76]">{ev.model}</span>
+                    </p>
+                  ) : null;
+                })}
+                {autoLeader && autoLeader.name !== autoWinner.name && (
+                  <p className="text-[#6B6E76]">종합 1위 {autoLeader.name}: Q{autoLeader.index + 1}에서 AI 원문에 근거가 없어 탈락</p>
+                )}
+              </li>
+            )}
+          </ol>
+        </details>
+      )}
     </section>
   );
 }
