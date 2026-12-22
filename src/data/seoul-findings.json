@@ -1,0 +1,541 @@
+{
+ "weekStart": "2026-12-20",
+ "scope": "서울 식당 자리",
+ "rule": "자리마다 추천 질문을 같은 규칙(runElimination)으로 골라, AI 답변 원문에 근거가 없는 곳을 떨어뜨림",
+ "source": "GenRank.com API v2 /questions/{slug}/results",
+ "total": 56,
+ "leaderDropped": 41,
+ "leaderSurvived": 15,
+ "singleWinner": 48,
+ "winnerIsLeader": 11,
+ "winnerRank10": 3,
+ "highlights": [
+  {
+   "slug": "places-dining-chinese--seoul-gangnam",
+   "label": "강남구 중식당",
+   "leader": "초선과여포",
+   "winner": "티엔미미 강남점",
+   "winnerRank": 10
+  },
+  {
+   "slug": "places-dining-western--seoul-jongno",
+   "label": "종로구 양식당",
+   "leader": "콩카세 안국",
+   "winner": "르블란서",
+   "winnerRank": 10
+  },
+  {
+   "slug": "places-dining--seoul-guro",
+   "label": "구로구 맛집",
+   "leader": "라마노피자",
+   "winner": "도림항",
+   "winnerRank": 10
+  }
+ ],
+ "spots": [
+  {
+   "slug": "places-dining--seoul-gangnam",
+   "label": "강남구 맛집",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": false,
+   "winnerRank": 1
+  },
+  {
+   "slug": "places-dining-chinese--seoul-gangnam",
+   "label": "강남구 중식당",
+   "total": 10,
+   "questions": 1,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 10
+  },
+  {
+   "slug": "places-dining-japanese--seoul-gangnam",
+   "label": "강남구 일식당",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 7
+  },
+  {
+   "slug": "places-dining-korean--seoul-gangnam",
+   "label": "강남구 한식당",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 2
+  },
+  {
+   "slug": "places-dining-western--seoul-gangnam",
+   "label": "강남구 양식당",
+   "total": 10,
+   "questions": 1,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 4
+  },
+  {
+   "slug": "places-dining--seoul-gwangjin",
+   "label": "광진구 맛집",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 2
+  },
+  {
+   "slug": "places-dining-chinese--seoul-gwangjin",
+   "label": "광진구 중식당",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 3
+  },
+  {
+   "slug": "places-dining-japanese--seoul-gwangjin",
+   "label": "광진구 일식당",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 8
+  },
+  {
+   "slug": "places-dining-korean--seoul-gwangjin",
+   "label": "광진구 한식당",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": false,
+   "winnerRank": 1
+  },
+  {
+   "slug": "places-dining-western--seoul-gwangjin",
+   "label": "광진구 양식당",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": false,
+   "winnerRank": 1
+  },
+  {
+   "slug": "places-dining--seoul-jung",
+   "label": "중구 맛집",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 9
+  },
+  {
+   "slug": "places-dining-chinese--seoul-jung",
+   "label": "중구 중식당",
+   "total": 10,
+   "questions": 2,
+   "left": 2,
+   "leaderDropped": false,
+   "winnerRank": null
+  },
+  {
+   "slug": "places-dining-japanese--seoul-jung",
+   "label": "중구 일식당",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 3
+  },
+  {
+   "slug": "places-dining-korean--seoul-jung",
+   "label": "중구 한식당",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 4
+  },
+  {
+   "slug": "places-dining-western--seoul-jung",
+   "label": "중구 양식당",
+   "total": 10,
+   "questions": 2,
+   "left": 2,
+   "leaderDropped": true,
+   "winnerRank": null
+  },
+  {
+   "slug": "places-dining--seoul-seongdong",
+   "label": "성동구 맛집",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 3
+  },
+  {
+   "slug": "places-dining-chinese--seoul-seongdong",
+   "label": "성동구 중식당",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 3
+  },
+  {
+   "slug": "places-dining-japanese--seoul-seongdong",
+   "label": "성동구 일식당",
+   "total": 10,
+   "questions": 2,
+   "left": 2,
+   "leaderDropped": false,
+   "winnerRank": null
+  },
+  {
+   "slug": "places-dining-korean--seoul-seongdong",
+   "label": "성동구 한식당",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 8
+  },
+  {
+   "slug": "places-dining-western--seoul-seongdong",
+   "label": "성동구 양식당",
+   "total": 10,
+   "questions": 2,
+   "left": 3,
+   "leaderDropped": false,
+   "winnerRank": null
+  },
+  {
+   "slug": "places-dining--seoul-yongsan",
+   "label": "용산구 맛집",
+   "total": 10,
+   "questions": 2,
+   "left": 2,
+   "leaderDropped": true,
+   "winnerRank": null
+  },
+  {
+   "slug": "places-dining-chinese--seoul-yongsan",
+   "label": "용산구 중식당",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 2
+  },
+  {
+   "slug": "places-dining-japanese--seoul-yongsan",
+   "label": "용산구 일식당",
+   "total": 10,
+   "questions": 2,
+   "left": 2,
+   "leaderDropped": false,
+   "winnerRank": null
+  },
+  {
+   "slug": "places-dining-korean--seoul-yongsan",
+   "label": "용산구 한식당",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": false,
+   "winnerRank": 1
+  },
+  {
+   "slug": "places-dining-western--seoul-yongsan",
+   "label": "용산구 양식당",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 2
+  },
+  {
+   "slug": "places-dining--seoul-jongno",
+   "label": "종로구 맛집",
+   "total": 10,
+   "questions": 3,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 3
+  },
+  {
+   "slug": "places-dining-japanese--seoul-jongno",
+   "label": "종로구 일식당",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 7
+  },
+  {
+   "slug": "places-dining-korean--seoul-jongno",
+   "label": "종로구 한식당",
+   "total": 10,
+   "questions": 3,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 2
+  },
+  {
+   "slug": "places-dining-western--seoul-jongno",
+   "label": "종로구 양식당",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 10
+  },
+  {
+   "slug": "places-dining--seoul-seodaemun",
+   "label": "서대문구 맛집",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 4
+  },
+  {
+   "slug": "places-dining-korean--seoul-seodaemun",
+   "label": "서대문구 한식당",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": false,
+   "winnerRank": 1
+  },
+  {
+   "slug": "places-dining-western--seoul-seodaemun",
+   "label": "서대문구 양식당",
+   "total": 10,
+   "questions": 2,
+   "left": 2,
+   "leaderDropped": true,
+   "winnerRank": null
+  },
+  {
+   "slug": "places-dining--seoul-yeongdeungpo",
+   "label": "영등포구 맛집",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 2
+  },
+  {
+   "slug": "places-dining-chinese--seoul-yeongdeungpo",
+   "label": "영등포구 중식당",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": false,
+   "winnerRank": 1
+  },
+  {
+   "slug": "places-dining-korean--seoul-yeongdeungpo",
+   "label": "영등포구 한식당",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": false,
+   "winnerRank": 1
+  },
+  {
+   "slug": "places-dining--seoul-dongjak",
+   "label": "동작구 맛집",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 3
+  },
+  {
+   "slug": "places-dining-korean--seoul-dongjak",
+   "label": "동작구 한식당",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 2
+  },
+  {
+   "slug": "places-dining--seoul-mapo",
+   "label": "마포구 맛집",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 2
+  },
+  {
+   "slug": "places-dining-korean--seoul-mapo",
+   "label": "마포구 한식당",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 3
+  },
+  {
+   "slug": "places-dining--seoul-nowon",
+   "label": "노원구 맛집",
+   "total": 10,
+   "questions": 1,
+   "left": 3,
+   "leaderDropped": true,
+   "winnerRank": null
+  },
+  {
+   "slug": "places-dining-korean--seoul-nowon",
+   "label": "노원구 한식당",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": false,
+   "winnerRank": 1
+  },
+  {
+   "slug": "places-dining--seoul-songpa",
+   "label": "송파구 맛집",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 4
+  },
+  {
+   "slug": "places-dining-korean--seoul-songpa",
+   "label": "송파구 한식당",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": false,
+   "winnerRank": 1
+  },
+  {
+   "slug": "places-dining--seoul-dobong",
+   "label": "도봉구 맛집",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 2
+  },
+  {
+   "slug": "places-dining--seoul-dongdaemun",
+   "label": "동대문구 맛집",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 5
+  },
+  {
+   "slug": "places-dining--seoul-eunpyeong",
+   "label": "은평구 맛집",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 4
+  },
+  {
+   "slug": "places-dining--seoul-gangbuk",
+   "label": "강북구 맛집",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 5
+  },
+  {
+   "slug": "places-dining--seoul-gangdong",
+   "label": "강동구 맛집",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 2
+  },
+  {
+   "slug": "places-dining--seoul-gangseo",
+   "label": "강서구 맛집",
+   "total": 10,
+   "questions": 3,
+   "left": 1,
+   "leaderDropped": false,
+   "winnerRank": 1
+  },
+  {
+   "slug": "places-dining--seoul-geumcheon",
+   "label": "금천구 맛집",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 8
+  },
+  {
+   "slug": "places-dining--seoul-guro",
+   "label": "구로구 맛집",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 10
+  },
+  {
+   "slug": "places-dining--seoul-gwanak",
+   "label": "관악구 맛집",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 2
+  },
+  {
+   "slug": "places-dining--seoul-jungnang",
+   "label": "중랑구 맛집",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 4
+  },
+  {
+   "slug": "places-dining--seoul-seocho",
+   "label": "서초구 맛집",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": false,
+   "winnerRank": 1
+  },
+  {
+   "slug": "places-dining--seoul-seongbuk",
+   "label": "성북구 맛집",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 6
+  },
+  {
+   "slug": "places-dining--seoul-yangcheon",
+   "label": "양천구 맛집",
+   "total": 10,
+   "questions": 2,
+   "left": 1,
+   "leaderDropped": true,
+   "winnerRank": 4
+  }
+ ]
+}

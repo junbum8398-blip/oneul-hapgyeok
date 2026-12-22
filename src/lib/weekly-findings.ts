@@ -69,3 +69,31 @@ export function summarizeWeek(payloads: Array<CandidateListPayload | null | unde
     leaderDropped,
   };
 }
+
+/** scripts/seoul-findings.mjs가 만든 서울 식당 자리 전수 집계 (src/data/seoul-findings.json) */
+export interface CitywideFindings {
+  weekStart: string;
+  scope: string;
+  total: number;
+  leaderDropped: number;
+  leaderSurvived: number;
+  singleWinner: number;
+  winnerIsLeader: number;
+  winnerRank10: number;
+  highlights: Array<{ slug: string; label: string; leader: string; winner: string; winnerRank: number }>;
+}
+
+/**
+ * 전수 집계를 첫 화면 문장으로 만듭니다. 지금 화면의 측정 주와 다르면 '지난 ○○ 주 집계'로 적어
+ * 다른 주의 숫자가 이번 주 결과처럼 보이지 않게 합니다.
+ */
+export function citywideLine(c: CitywideFindings, currentWeek: string | null) {
+  const pct = Math.round((c.leaderDropped / c.total) * 100);
+  const stale = currentWeek !== null && currentWeek !== c.weekStart;
+  return {
+    pct,
+    stale,
+    weekLabel: stale ? `지난 ${c.weekStart} 주 집계` : `${c.weekStart} 주 집계`,
+    headline: `${c.scope} ${c.total}곳 전부 돌리면 종합 1위가 떨어진 곳 ${c.leaderDropped}곳(${pct}%)`,
+  };
+}

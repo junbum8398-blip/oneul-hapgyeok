@@ -1,6 +1,10 @@
 import { positionPath } from '@/lib/paths';
 import { genRankUrl } from '@/lib/source-text';
-import type { WeeklyFindings } from '@/lib/weekly-findings';
+import seoulFindings from '@/data/seoul-findings.json';
+import { citywideLine, type CitywideFindings, type WeeklyFindings } from '@/lib/weekly-findings';
+
+const CITYWIDE = seoulFindings as CitywideFindings;
+const DOC_URL = 'https://github.com/junbum8398-blip/oneul-hapgyeok/blob/main/docs/seoul-findings.md';
 
 /** 이번 주 여러 자리에 같은 탈락 면접을 돌린 결과. 순위표만으로는 알 수 없는 "1위가 근거로 남는가"를 보여 줍니다. */
 export function WeeklyFindingsCard({ findings }: { findings: WeeklyFindings }) {
@@ -54,9 +58,43 @@ export function WeeklyFindingsCard({ findings }: { findings: WeeklyFindings }) {
         ))}
       </ul>
       </details>
+      <CitywideBlock currentWeek={weekStart} />
       <p className="mt-1 text-[11px] leading-relaxed text-[#5C5F66]">
         {weekStart} 주 측정 · 출처: GenRank.com · 자리마다 추천 질문을 같은 규칙으로 골라 물었어요
       </p>
     </section>
+  );
+}
+
+/** 서울 식당 자리 전부에 같은 규칙을 돌린 결과. 숫자는 scripts/seoul-findings.mjs가 만든 파일에서 읽습니다. */
+function CitywideBlock({ currentWeek }: { currentWeek: string }) {
+  const c = CITYWIDE;
+  if (!c || c.total < 2) return null;
+  const line = citywideLine(c, currentWeek);
+  return (
+    <div className="mt-3 rounded-xl bg-[#EEF1E8] px-3 py-3">
+      <p className="text-[12px] font-bold text-[#5C5F66]">{line.weekLabel} · {c.scope} 전수</p>
+      <p className="mt-0.5 text-[15px] font-extrabold leading-snug text-[#1B1C20]">
+        {line.headline}, 끝까지 남은 곳은 {c.leaderSurvived}곳뿐이에요
+      </p>
+      {c.winnerRank10 > 0 && (
+        <p className="mt-1 text-[13px] leading-snug text-[#3F424A]">종합 10위가 혼자 남은 자리도 {c.winnerRank10}곳 있어요.</p>
+      )}
+      <ul className="mt-1 flex flex-col">
+        {c.highlights.map((h) => (
+          <li key={h.slug}>
+            <a href={positionPath(h.slug)} className="inline-flex min-h-[44px] items-center text-[13px] leading-snug text-[#1B1C20] underline-offset-2 hover:underline">
+              {h.label}: 1위 {h.leader} 탈락 → {h.winnerRank}위 {h.winner}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-1 text-[12px] leading-relaxed text-[#5C5F66]">
+        순위는 여러 AI의 답을 모은 AI 추천 종합 순위예요. 맛이나 품질 순위가 아니에요.{' '}
+        <a href={DOC_URL} target="_blank" rel="noopener" className="font-bold text-[#1F6E54] underline underline-offset-2">
+          자리별 표와 계산 방법
+        </a>
+      </p>
+    </div>
   );
 }

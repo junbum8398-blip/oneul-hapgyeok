@@ -9,7 +9,8 @@
     "start": "next start -p 3000",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "check:mobile": "node scripts/check-mobile.mjs"
+    "check:mobile": "node scripts/check-mobile.mjs",
+    "findings:seoul": "node scripts/seoul-findings.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.511.0",
