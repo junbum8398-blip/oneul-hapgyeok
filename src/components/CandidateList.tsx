@@ -125,7 +125,7 @@ export function CandidateList({
                   >
                     <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#C4D5CC] bg-[#EEF3F0]">
                       {isSelected ? (
-                        <span className="flex h-full w-full items-center justify-center bg-[#D9432F] text-white">
+                        <span className="flex h-full w-full items-center justify-center bg-[#D2402C] text-white">
                           <Check className="h-5 w-5" aria-hidden="true" />
                         </span>
                       ) : (
@@ -207,7 +207,7 @@ export function CandidateList({
             <button
               type="button"
               onClick={handleInterviewClick}
-              className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#D9432F] px-5 text-base font-extrabold text-white shadow-md hover:bg-[#BE3523]"
+              className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#D2402C] px-5 text-base font-extrabold text-white shadow-md hover:bg-[#BE3523]"
             >
               <MessageSquare className="h-5 w-5" aria-hidden="true" />
               {selectedIds.length > 0

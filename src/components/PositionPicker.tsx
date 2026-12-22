@@ -142,6 +142,9 @@ export function PositionPicker({ positions, featured, live = false, onSelectPosi
             <p className="mt-2 text-[13px] leading-relaxed text-[#B7CFC4]">
               친구랑 밥집 하나, 가족이랑 카페 하나 고르는 고민을 면접으로 끝내세요.
             </p>
+            <p className="mt-1.5 text-[12px] leading-relaxed text-[#9DBBAE]">
+              순위는 매주 새로 나와요. 뽑은 곳은 이 기기에 저장해 두고, 다시 오면 순위가 어떻게 바뀌었는지 알려 드려요.
+            </p>
           </div>
           <img
             src="/icons/hero-clipboard.webp"
@@ -181,7 +184,7 @@ export function PositionPicker({ positions, featured, live = false, onSelectPosi
                 e.preventDefault();
                 onOpenFeatured();
               }}
-              className="inline-flex min-h-[38px] shrink-0 items-center rounded-xl bg-[#D9432F] px-3 text-xs font-extrabold text-white hover:bg-[#BE3523]"
+              className="inline-flex min-h-[38px] shrink-0 items-center rounded-xl bg-[#D2402C] px-3 text-xs font-extrabold text-white hover:bg-[#BE3523]"
             >
               바로 면접 →
             </a>

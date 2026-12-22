@@ -177,7 +177,7 @@ export function InterviewRoom({
                 />
                 <span
                   className={`absolute -right-2 -top-1 rounded-full px-1.5 py-0.5 text-[10px] font-black leading-none ${
-                    cand.rank === 1 ? 'bg-[#D9432F] text-white' : 'bg-[#123429] text-[#E5DFD3] border border-white/25'
+                    cand.rank === 1 ? 'bg-[#D2402C] text-white' : 'bg-[#123429] text-[#E5DFD3] border border-white/25'
                   }`}
                 >
                   {cand.rank}위

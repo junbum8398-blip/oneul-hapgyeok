@@ -210,7 +210,7 @@ export function ResumeSheet({
           <button
             type="button"
             onClick={() => setConfirmingHire(true)}
-            className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#D9432F] px-5 text-base font-extrabold text-white shadow-md hover:bg-[#BE3523]"
+            className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#D2402C] px-5 text-base font-extrabold text-white shadow-md hover:bg-[#BE3523]"
           >
             <Stamp className="h-5 w-5" aria-hidden="true" />
             이 지원자로 합격 정하기
@@ -227,7 +227,7 @@ export function ResumeSheet({
               <button
                 type="button"
                 onClick={() => onConfirmHire(candidate, candidate.summaryReason)}
-                className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl bg-[#D9432F] px-3 text-sm font-extrabold text-white hover:bg-[#BE3523]"
+                className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl bg-[#D2402C] px-3 text-sm font-extrabold text-white hover:bg-[#BE3523]"
               >
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                 네, 채용 확정!

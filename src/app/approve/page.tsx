@@ -169,7 +169,7 @@ function ApproveContent() {
                 <button
                   type="button"
                   onClick={() => finalizeDecision(false)}
-                  className="min-h-[48px] rounded-xl bg-[#D9432F] px-3 text-sm font-extrabold text-white hover:bg-[#BE3523]"
+                  className="min-h-[48px] rounded-xl bg-[#D2402C] px-3 text-sm font-extrabold text-white hover:bg-[#BE3523]"
                 >
                   반려 회신 만들기
                 </button>
@@ -212,7 +212,7 @@ function ApproveContent() {
             </button>
             <a
               href={decisionUrl}
-              className="flex min-h-[46px] items-center justify-center rounded-xl bg-[#D9432F] px-3 text-xs font-extrabold text-white hover:bg-[#BE3523]"
+              className="flex min-h-[46px] items-center justify-center rounded-xl bg-[#D2402C] px-3 text-xs font-extrabold text-white hover:bg-[#BE3523]"
             >
               결과 바로 적용하기 →
             </a>
