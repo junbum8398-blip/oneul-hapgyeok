@@ -47,7 +47,7 @@
 | 다른 데이터·기기 기능과 엮기 | 채용 뒤 지도·예약·가격 비교 링크, 기기 캘린더(.ics)에 약속과 다음 주 확인 알림 (`src/lib/calendar.ts`), 기기 공유하기로 조건 링크와 단톡방 공지(장소·시간·조건·이유) 보내기, 결재 링크로 승인·반려 |
 | 다시 올 이유 | 뽑은 곳과 그때 조건을 기기에 저장하고, 다시 오면 순위 변화와 "지난 조건으로 이번 주 다시 뽑기 · 지난번 곳 빼고"를 보여 줌 (`ReturningBanner`, 주소의 `?x=`), 월요일 순위 확인 알림을 캘린더에 넣음 |
 | 페이지마다 제목·설명·공유 그림 | `/`, `/categories`, `/area/[region]`, `/category/[key]`, `/jobs/[slug]`, `/jobs/[slug]/[candidate]`가 각자 제목·설명·대표 주소를 답니다(`metadata`·`generateMetadata`, 공통 모양은 `src/lib/page-meta.ts`). 공유 그림은 지역·종류·자리·지원자 주소마다 `opengraph-image.tsx`로 따로 그립니다 |
-| 데이터별 GenRank.com 링크 | 첫 화면 자리마다 `/ko-kr/c/{분류}/r/{지역}`, 지원자 이름마다 `/ko-kr/e/{브랜드}`, 탈락 면접에는 그 질문의 원문 페이지, 이력서에는 AI 답변 출처 |
+| 데이터별 GenRank.com 링크 | 명단·면접·탈락 면접의 데이터는 그 질문 페이지 `/ko-kr/q/{질문}`, 지원자마다 `/ko-kr/e/{브랜드}` (명단 줄과 최종 합격 후보 카드의 "GenRank" 링크), 지역 순위 `/ko-kr/c/{분류}/r/{지역}`, 전체 종류 화면의 묶음마다 `/ko-kr/c/{분류}`. 링크 옆에 측정 주를 적음 (`src/lib/source-text.ts`) |
 | 빈 결과·느린 응답·오류 | [막혔을 때 화면](#막혔을-때-화면). 주소 끝에 `/?simulateError=empty`, `slow`, `429`, `503`을 붙여 바로 확인 |
 | 휴대폰 완성도 | [디자인](#디자인): 390px와 1280px 화면, 글자 대비 표, 44px 누름 영역 |
 
@@ -98,6 +98,21 @@ AI의 추천은 합격 통지서가 아니라 지원서라고 보았습니다. �
 - 지원자 명단의 `면접 시작` 버튼은 화면 아래에 고정하고 아이폰 홈 막대 영역(`safe-area-inset-bottom`)을 비웁니다.
 - 지원자 10명 중 5명, 지역 수십 곳 중 일부만 먼저 보여 주고 `더 보기`로 펼칩니다.
 - 목록 줄과 주요 버튼은 높이 44px 이상으로 만들어 손가락으로 누르기 쉽게 했습니다.
+
+**휴대폰(390×844)에서 잰 실제 값** (지원자 명단 화면, 브라우저에서 계산된 스타일로 측정)
+
+| 항목 | 값 |
+|---|---|
+| 화면 좌우 여백 | 20px |
+| 카드 안쪽 여백 | 위 14px, 좌우·아래 16px |
+| 덩어리 사이 간격 | 16px |
+| 지원자 한 줄 높이 | 69px (얼굴, 이름, 추천 AI 수·지난주 변화, GenRank 링크, 이력서가 한 줄) |
+| 페이지 제목 | Noto Serif KR 27px, 굵기 900 |
+| 본문 | Noto Sans KR 16px, 줄 간격 24px |
+| 아래 고정 버튼 | 높이 52px, 화면 아래에서 12px 띄움 |
+| 가장 좁은 폭 | 360px에서도 가로로 넘치는 곳 없음 (360·390·430px에서 확인) |
+
+휴대폰 화면 사진: [첫 화면](https://raw.githubusercontent.com/junbum8398-blip/oneul-hapgyeok/main/docs/screens/1-home.png) · [탈락 면접](https://raw.githubusercontent.com/junbum8398-blip/oneul-hapgyeok/main/docs/screens/7-elimination.png) · [지원자 명단](https://raw.githubusercontent.com/junbum8398-blip/oneul-hapgyeok/main/docs/screens/2-candidates.png) · [면접](https://raw.githubusercontent.com/junbum8398-blip/oneul-hapgyeok/main/docs/screens/3-interview.png) · [이력서](https://raw.githubusercontent.com/junbum8398-blip/oneul-hapgyeok/main/docs/screens/4-resume.png) · [채용 완료](https://raw.githubusercontent.com/junbum8398-blip/oneul-hapgyeok/main/docs/screens/6-hired.png)
 
 **글자** (`layout.tsx`, `globals.css`)
 - 제목: Noto Serif KR 20~27px 굵게. 서류와 임명장 느낌을 내는 제목에만 씁니다.

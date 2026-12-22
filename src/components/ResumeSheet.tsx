@@ -180,7 +180,7 @@ export function ResumeSheet({
                   <a
                     href={cit.url}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel="noopener"
                     className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1F6E54] underline underline-offset-2 hover:text-[#144B39]"
                   >
                     <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

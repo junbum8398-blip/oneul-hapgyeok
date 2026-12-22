@@ -1,4 +1,4 @@
-import { DEMO_NOTICE, genRankBrandUrl, genRankUrl, LIVE_NOTICE, PROVISIONAL_NOTICE } from '@/lib/source-text';
+import { DEMO_NOTICE, genRankBrandUrl, genRankCategoryUrl, genRankRegionUrl, genRankUrl, LIVE_NOTICE, PROVISIONAL_NOTICE } from '@/lib/source-text';
 
 interface SourceNoteProps {
   mode: 'live' | 'demo';
@@ -20,11 +20,22 @@ export function SourceNote({ mode, weekStart, questionSlug, categoryKey, publish
       <a
         href={genRankUrl({ questionSlug, categoryKey })}
         target="_blank"
-        rel="noopener noreferrer"
+        rel="noopener"
         className="whitespace-nowrap underline underline-offset-2 hover:text-[#1B1C20]"
       >
         출처: GenRank.com
       </a>
+      {!short && questionSlug && (() => {
+        const wider = genRankRegionUrl(questionSlug) ?? (categoryKey ? genRankCategoryUrl(categoryKey) : null);
+        return wider ? (
+          <>
+            {' · '}
+            <a href={wider} target="_blank" rel="noopener" className="whitespace-nowrap underline underline-offset-2 hover:text-[#1B1C20]">
+              {genRankRegionUrl(questionSlug) ? '지역 순위' : '분류 순위'}
+            </a>
+          </>
+        ) : null;
+      })()}
       {!short && ` · ${LIVE_NOTICE}`}
       {!short && published === false && ` ${PROVISIONAL_NOTICE}`}
     </>
@@ -45,7 +56,7 @@ export function BrandSourceLink({ mode, slug, name, weekStart }: BrandSourceLink
     <a
       href={genRankBrandUrl(slug)}
       target="_blank"
-      rel="noopener noreferrer"
+      rel="noopener"
       aria-label={`${name}의 GenRank.com 페이지 (새 탭)`}
       className="inline-flex min-h-[36px] items-center text-[12px] font-semibold text-[#5C5F66] underline underline-offset-2 hover:text-[#1B1C20]"
     >

@@ -4,6 +4,7 @@ import { connection } from 'next/server';
 import { Fold } from '@/components/Fold';
 import { PageShell, UnavailableNotice } from '@/components/PageShell';
 import { SourceNote } from '@/components/SourceNote';
+import { genRankCategoryUrl } from '@/lib/source-text';
 import { categoryIconImage } from '@/lib/category-icon';
 import { loadPositions } from '@/lib/page-data';
 import { pageMeta } from '@/lib/page-meta';
@@ -28,6 +29,8 @@ interface Group {
   items: Item[];
   caution?: string;
   iconSrc: string;
+  /** 이 묶음의 GenRank.com 분류 페이지 */
+  sourceKey?: string;
 }
 
 const SECTIONS: Array<{ kind: DomainKind; title: string }> = [
@@ -54,6 +57,7 @@ export default async function CategoriesPage() {
         items: [],
         caution: topicOf(p.categoryKey)?.caution,
         iconSrc: p.kind === 'restaurant' ? '/icons/tab-restaurant.webp' : categoryIconImage(p),
+        sourceKey: p.kind === 'restaurant' ? 'places-dining' : (p.groupKey ?? p.categoryKey),
       };
     group.items.push(item);
     groups.set(name, group);
@@ -69,7 +73,7 @@ export default async function CategoriesPage() {
       {SECTIONS.map((section) => (
         <section key={section.kind} className="mb-7">
           <h2 className="mb-2 text-xs font-bold text-[#5C5F66]">{section.title}</h2>
-          {[...groups].filter(([, g]) => g.kind === section.kind).map(([name, { items, caution, iconSrc }]) => (
+          {[...groups].filter(([, g]) => g.kind === section.kind).map(([name, { items, caution, iconSrc, sourceKey }]) => (
             <Fold key={name} label={name} iconSrc={iconSrc}>
               {caution && <p className="mb-3 text-[13px] leading-relaxed text-[#5C5F66]">{caution}</p>}
               <div className="flex flex-wrap gap-2">
@@ -84,6 +88,16 @@ export default async function CategoriesPage() {
                   </Link>
                 ))}
               </div>
+              {mode === 'live' && sourceKey && (
+                <a
+                  href={genRankCategoryUrl(sourceKey)}
+                  target="_blank"
+                  rel="noopener"
+                  className="mt-2 inline-flex min-h-[44px] items-center text-[13px] font-semibold text-[#5C5F66] underline underline-offset-2 hover:text-[#1B1C20]"
+                >
+                  {name} 순위, GenRank.com에서 보기
+                </a>
+              )}
             </Fold>
           ))}
         </section>

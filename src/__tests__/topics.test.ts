@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildExternalActionLinks } from '@/lib/links';
 import { shortenQuestion } from '@/lib/live-positions';
-import { genRankBrandUrl, genRankUrl } from '@/lib/source-text';
+import { genRankBrandUrl, genRankCategoryUrl, genRankRegionUrl, genRankUrl } from '@/lib/source-text';
 import { topicOf } from '@/lib/topics';
 
 describe('그 밖의 종류', () => {
@@ -27,7 +27,10 @@ describe('그 밖의 종류', () => {
   });
 
   it('데이터가 나온 GenRank.com 페이지로 잇는다', () => {
-    expect(genRankUrl({ questionSlug: 'places-dining--seoul-seongdong' })).toBe('https://www.genrank.com/ko-kr/c/places-dining/r/seoul-seongdong');
+    expect(genRankUrl({ questionSlug: 'places-dining--seoul-seongdong' })).toBe('https://www.genrank.com/ko-kr/q/places-dining--seoul-seongdong');
+    expect(genRankRegionUrl('places-dining--seoul-seongdong')).toBe('https://www.genrank.com/ko-kr/c/places-dining/r/seoul-seongdong');
+    expect(genRankRegionUrl('film-korean-best-general')).toBeNull();
+    expect(genRankCategoryUrl('places-dining')).toBe('https://www.genrank.com/ko-kr/c/places-dining');
     expect(genRankUrl({ questionSlug: 'film-korean-best-general' })).toBe('https://www.genrank.com/ko-kr/q/film-korean-best-general');
     expect(genRankUrl({ questionSlug: 'category:products-home', categoryKey: 'products-home' })).toBe('https://www.genrank.com/ko-kr/c/products-home');
     expect(genRankBrandUrl('고우성수-seoul-seongdong')).toContain('/ko-kr/e/');

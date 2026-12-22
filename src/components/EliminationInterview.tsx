@@ -211,19 +211,19 @@ export function EliminationInterview({
             <img src={candidateAvatarSrc(winner, payload.candidates)} alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-xl bg-[#EEF3F0] object-contain" />
             <div className="min-w-0 flex-1">
               <p className="text-[11px] font-black text-[#B8361F]">최종 합격 후보 · 종합 {winner.rank}위</p>
-              <p className="truncate text-base font-extrabold text-[#1B1C20]">{winner.name}</p>
+              <p className="text-base font-extrabold leading-snug text-[#1B1C20]">{winner.name}</p>
+              {payload.mode === 'live' && winner.slug && (
+                <a
+                  href={genRankBrandUrl(winner.slug)}
+                  target="_blank"
+                  rel="noopener"
+                  className="inline-flex min-h-[32px] items-center gap-0.5 text-[12px] font-semibold text-[#5C5F66] underline underline-offset-2"
+                >
+                  GenRank.com 기록
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
+              )}
             </div>
-            {payload.mode === 'live' && winner.slug && (
-              <a
-                href={genRankBrandUrl(winner.slug)}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${winner.name}의 GenRank.com 페이지 (새 탭)`}
-                className="flex h-11 w-9 shrink-0 items-center justify-center text-[#5C5F66]"
-              >
-                <ExternalLink className="h-4 w-4" aria-hidden="true" />
-              </a>
-            )}
           </div>
           <ul className="mt-2 flex flex-col gap-1.5">
             {rounds.map((r) => {
@@ -320,7 +320,7 @@ export function EliminationInterview({
           <a
             href={genRankUrl({ questionSlug: payload.position.slug, categoryKey: payload.position.categoryKey })}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="noopener"
             className="ml-auto flex min-h-[44px] items-center gap-1 text-[12px] font-bold text-[#5C5F66]"
           >
             원문 GenRank.com

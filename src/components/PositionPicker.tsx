@@ -9,7 +9,7 @@ import { areaPath, positionPath, regionOf } from '@/lib/paths';
 import { isPlainClick } from '@/lib/plain-click';
 import { searchPositions } from '@/lib/position-search';
 import { runElimination } from '@/lib/interview';
-import { genRankBrandUrl, genRankUrl } from '@/lib/source-text';
+import { genRankBrandUrl, genRankRegionUrl, genRankUrl } from '@/lib/source-text';
 import type { CandidateListPayload, DomainKind, PositionOption } from '@/types/hr';
 
 interface PositionPickerProps {
@@ -200,7 +200,7 @@ export function PositionPicker({ positions, featured, live = false, onSelectPosi
                   <span key={c.id}>
                     {i > 0 && ' · '}
                     {live && c.slug ? (
-                      <a href={genRankBrandUrl(c.slug)} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                      <a href={genRankBrandUrl(c.slug)} target="_blank" rel="noopener" className="underline underline-offset-2">
                         {c.name}
                       </a>
                     ) : (
@@ -214,10 +214,10 @@ export function PositionPicker({ positions, featured, live = false, onSelectPosi
                 <a
                   href={genRankUrl({ questionSlug: featured.position.slug, categoryKey: featured.position.categoryKey })}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="noopener"
                   className="mt-0.5 inline-block text-[11px] text-[#B7CFC4] underline underline-offset-2"
                 >
-                  GenRank.com 순위 보기
+                  GenRank.com 질문 원문 보기
                 </a>
               )}
             </div>
@@ -481,11 +481,11 @@ export function PositionPicker({ positions, featured, live = false, onSelectPosi
           <a
             href={
               kind === 'restaurant'
-                ? genRankUrl({ questionSlug: visiblePositions[0].slug })
+                ? genRankRegionUrl(visiblePositions[0].slug) ?? genRankUrl({ questionSlug: visiblePositions[0].slug })
                 : genRankUrl({ categoryKey: visiblePositions[0].groupKey ?? visiblePositions[0].categoryKey })
             }
             target="_blank"
-            rel="noopener noreferrer"
+            rel="noopener"
             className="mt-2 inline-flex min-h-[44px] items-center gap-1 text-[13px] font-semibold text-[#5C5F66] underline underline-offset-2 hover:text-[#1B1C20]"
           >
             {kind === 'restaurant' ? `${activeGroup} 맛집의 AI 추천 순위` : `${activeGroup}의 AI 추천 순위`}, GenRank.com에서 보기

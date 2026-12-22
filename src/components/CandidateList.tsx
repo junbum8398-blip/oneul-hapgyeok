@@ -184,12 +184,13 @@ export function CandidateList({
                     <a
                       href={genRankBrandUrl(cand.slug)}
                       target="_blank"
-                      rel="noopener noreferrer"
+                      rel="noopener"
                       aria-label={`${cand.name}의 GenRank.com 페이지 (새 탭)`}
                       title="GenRank.com에서 보기"
-                      className="flex h-11 w-8 shrink-0 items-center justify-center text-[#5C5F66] hover:text-[#1B1C20]"
+                      className="flex h-11 shrink-0 items-center gap-0.5 px-1 text-[11px] font-semibold text-[#5C5F66] underline underline-offset-2 hover:text-[#1B1C20]"
                     >
-                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                      <span className="max-[429px]:sr-only">GenRank</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   )}
                   <a

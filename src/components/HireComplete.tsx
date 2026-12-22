@@ -132,7 +132,7 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
                 key={link.href}
                 href={link.href}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noopener"
                 className="flex min-h-[50px] items-center justify-between bg-white px-4 py-2 hover:bg-[#FFF5F3]"
               >
                 <div>

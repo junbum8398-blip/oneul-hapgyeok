@@ -18,15 +18,21 @@ const SITE = 'https://www.genrank.com/ko-kr';
  */
 export function genRankUrl(source: { questionSlug?: string; categoryKey?: string } = {}): string {
   const { questionSlug, categoryKey } = source;
-  // 지역 자리(places-dining--seoul-seongdong)는 GenRank.com의 지역 순위 페이지로 갑니다.
-  const cut = questionSlug?.lastIndexOf('--') ?? -1;
-  if (questionSlug && cut > 0) {
-    const leaf = questionSlug.slice(0, cut).replace(CATEGORY_SLUG_PREFIX, '');
-    return `${SITE}/c/${encodeURIComponent(leaf)}/r/${encodeURIComponent(questionSlug.slice(cut + 2))}`;
-  }
+  // 명단·면접·탈락 면접의 데이터는 질문 하나의 AI 답변에서 나오므로 그 질문 페이지(/q/)로 갑니다.
   if (questionSlug && !questionSlug.startsWith(CATEGORY_SLUG_PREFIX)) return `${SITE}/q/${encodeURIComponent(questionSlug)}`;
   if (categoryKey) return `${SITE}/c/${encodeURIComponent(categoryKey)}`;
   return SITE;
+}
+
+/** 분류 하나의 GenRank.com 순위 페이지 */
+export const genRankCategoryUrl = (key: string): string => `${SITE}/c/${encodeURIComponent(key)}`;
+
+/** 지역 자리(places-dining--seoul-seongdong)의 지역 순위 페이지(/c/places-dining/r/seoul-seongdong). 지역 자리가 아니면 null */
+export function genRankRegionUrl(questionSlug?: string): string | null {
+  const cut = questionSlug?.lastIndexOf('--') ?? -1;
+  if (!questionSlug || cut <= 0) return null;
+  const leaf = questionSlug.slice(0, cut).replace(CATEGORY_SLUG_PREFIX, '');
+  return `${SITE}/c/${encodeURIComponent(leaf)}/r/${encodeURIComponent(questionSlug.slice(cut + 2))}`;
 }
 
 /** 가게나 제품 하나의 GenRank.com 페이지 */
