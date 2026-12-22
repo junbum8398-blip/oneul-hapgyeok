@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import { Noto_Sans_KR, Noto_Serif_KR } from 'next/font/google';
-import { Splash } from '@/components/Splash';
 import { SITE_URL } from '@/lib/paths';
 import { SCREENS_OG } from '@/lib/page-meta';
 import './globals.css';
@@ -48,7 +47,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="min-h-screen antialiased selection:bg-[#D9432F]/20 selection:text-[#1B1C20]">
-        <Splash />
         {children}
       </body>
     </html>

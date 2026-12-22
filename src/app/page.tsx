@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { HiringApp } from '@/components/HiringApp';
+import { Splash } from '@/components/Splash';
 import { loadCandidatePayload, loadPositions } from '@/lib/page-data';
 import { pageMeta, SCREENS_OG } from '@/lib/page-meta';
 import { summarizeWeek } from '@/lib/weekly-findings';
@@ -43,5 +44,11 @@ export default async function HomePage() {
           )
         )
       : null;
-  return <HiringApp home={home} featured={featured} findings={findings} />;
+  // 입장 화면은 첫 화면(/)에서만. 링크로 바로 들어온 자리·지원자 화면은 가리지 않습니다.
+  return (
+    <>
+      <Splash />
+      <HiringApp home={home} featured={featured} findings={findings} />
+    </>
+  );
 }

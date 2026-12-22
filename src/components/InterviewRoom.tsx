@@ -125,6 +125,7 @@ export function InterviewRoom({
         return;
       }
 
+      // 답변은 가장 최근 질문 하나만 보여 줍니다. 새로 물으면 이전 답은 사라져 화면이 쌓이지 않습니다.
       setTurns((prev) => [
         {
           id: `${Date.now()}-${prev.length}`,
@@ -132,7 +133,6 @@ export function InterviewRoom({
           isCustom,
           answers: data.answers,
         },
-        ...prev,
       ]);
 
       if (isCustom) {
@@ -396,7 +396,7 @@ export function InterviewRoom({
         )}
       </div>
 
-      {/* 동시 답변 비교 타임라인 */}
+      {/* 가장 최근 질문의 동시 답변 */}
       {turns.length > 0 && (
         <div className="flex flex-col gap-4">
           {turns.map((turn) => (

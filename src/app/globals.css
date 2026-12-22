@@ -239,7 +239,7 @@ main a[class*='rounded']:active {
   justify-content: center;
   overflow: hidden;
   background: radial-gradient(ellipse at 50% 0%, var(--stage-glow) 0%, var(--stage-deep) 72%);
-  animation: splashOut 0.35s ease-in 1.45s forwards;
+  animation: splashOut 0.3s ease-in 0.95s forwards;
   cursor: pointer;
 }
 .no-splash .splash,
@@ -265,7 +265,7 @@ main a[class*='rounded']:active {
   transform: translateX(-50%) rotate(14deg);
   transform-origin: 50% 0;
   background: conic-gradient(from 165deg at 50% 0%, transparent 0deg, rgba(242, 201, 125, 0.3) 12deg, rgba(242, 201, 125, 0.3) 26deg, transparent 38deg);
-  animation: splashBeam 0.7s cubic-bezier(0.32, 0.72, 0, 1) 0.1s forwards;
+  animation: splashBeam 0.5s cubic-bezier(0.32, 0.72, 0, 1) 0.05s forwards;
 }
 @keyframes splashBeam {
   to {
@@ -286,7 +286,7 @@ main a[class*='rounded']:active {
   filter: grayscale(0.6);
 }
 .splash-seat-main {
-  animation: splashLit 0.4s ease-out 0.6s forwards;
+  animation: splashLit 0.3s ease-out 0.4s forwards;
 }
 @keyframes splashLit {
   to {
@@ -311,12 +311,12 @@ main a[class*='rounded']:active {
   font-weight: 900;
   color: #ff8a7a;
   opacity: 0;
-  animation: stampPop 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.95s forwards;
+  animation: stampPop 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.6s forwards;
 }
 .splash-title,
 .splash-sub {
   opacity: 0;
-  animation: splashIn 0.45s cubic-bezier(0.32, 0.72, 0, 1) 0.35s forwards;
+  animation: splashIn 0.35s cubic-bezier(0.32, 0.72, 0, 1) 0.2s forwards;
 }
 @keyframes splashIn {
   from {
@@ -331,7 +331,7 @@ main a[class*='rounded']:active {
 @media (prefers-reduced-motion: reduce) {
   /* 움직임 없이 마지막 모습만 짧게 보여 줍니다 */
   .splash {
-    animation-delay: 0.8s !important;
+    animation-delay: 0.6s !important;
   }
   .splash-beam {
     transform: translateX(-50%);
