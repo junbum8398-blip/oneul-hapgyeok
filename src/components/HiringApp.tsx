@@ -257,10 +257,7 @@ export function HiringApp({ home, featured, findings, payload, initialCandidate,
   const shown = step === 'position' || !candidatePayload ? home : candidatePayload;
 
   return (
-    // 지원자 명단은 PC(1024px 이상)에서 탈락 면접과 명단을 2단으로 놓으려고 폭을 넓힙니다. 나머지 단계는 휴대폰 한 장 폭.
-    <div
-      className={`paper-sheet mx-auto flex min-h-screen max-w-[520px] flex-col shadow-xl ${step === 'candidates' ? 'lg:max-w-[1040px]' : ''}`}
-    >
+    <div className="paper-sheet mx-auto flex min-h-screen max-w-[520px] flex-col shadow-xl">
       <HeaderStamp
         mode={shown?.mode}
         weekStart={shown?.weekStart}

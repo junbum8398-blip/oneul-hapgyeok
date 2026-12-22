@@ -104,7 +104,7 @@ export function ResumeSheet({
               />
             </div>
             <div className="min-w-0">
-              <span className="text-xs font-extrabold tracking-widest text-[#D9432F]">
+              <span className="text-xs font-extrabold tracking-widest text-[#B83220]">
                 지원자 이력서
               </span>
               <h1 className="font-editorial mt-0.5 text-2xl font-black text-[#1B1C20]">

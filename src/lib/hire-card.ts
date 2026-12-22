@@ -11,8 +11,8 @@ export const CARD_H = 1350;
 
 const INK = '#1B1C20';
 const SUB = '#5C5F66';
-const GREEN = '#123429';
-const RED = '#D2402C';
+const GREEN = '#162920';
+const RED = '#C93524';
 
 function cssFont(varName: string, fallback: string): string {
   const v = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
@@ -59,11 +59,11 @@ export async function drawHireCard(record: HireRecord): Promise<HTMLCanvasElemen
   ctx.textBaseline = 'top';
 
   // 바탕과 서류 한 장
-  ctx.fillStyle = '#DFEAE4';
+  ctx.fillStyle = '#D5DACB';
   ctx.fillRect(0, 0, CARD_W, CARD_H);
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = '#FAFBF7';
   ctx.fillRect(60, 60, CARD_W - 120, CARD_H - 120);
-  ctx.strokeStyle = '#C4D5CC';
+  ctx.strokeStyle = '#C8CEBC';
   ctx.lineWidth = 2;
   ctx.strokeRect(60, 60, CARD_W - 120, CARD_H - 120);
 
@@ -103,7 +103,7 @@ export async function drawHireCard(record: HireRecord): Promise<HTMLCanvasElemen
   ctx.fillText(`종합 ${record.rankAtHire}위 · ${record.weekStart} 주 측정`, x, y + 6);
   y += 90;
 
-  ctx.strokeStyle = '#DFEAE4';
+  ctx.strokeStyle = '#D5DACB';
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(x, y);

@@ -90,7 +90,7 @@ function ApproveContent() {
       </header>
 
       <article className="rounded-2xl border-2 border-[#1B1C20] bg-white p-5 shadow-sm">
-        <span className="text-xs font-extrabold text-[#D9432F]">채용 결재 요청서</span>
+        <span className="text-xs font-extrabold text-[#B83220]">채용 결재 요청서</span>
         <h1 className="font-editorial mt-1 text-2xl font-black text-[#1B1C20]">
           {req.candidateName}
         </h1>

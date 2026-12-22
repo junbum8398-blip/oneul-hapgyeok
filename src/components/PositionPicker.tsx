@@ -374,7 +374,7 @@ export function PositionPicker({ positions, featured, findings, live = false, on
                   className="flex min-h-[44px] items-center justify-between rounded-xl border border-[#C8CEBC] bg-white px-3 py-2 text-left text-sm font-bold text-[#1B1C20] hover:border-[#D9432F]"
                 >
                   <span>{sug.title}</span>
-                  <span className="text-xs font-bold text-[#D9432F]">이 자리로 보기 →</span>
+                  <span className="text-xs font-bold text-[#B83220]">이 자리로 보기 →</span>
                 </button>
               ))}
             </div>
