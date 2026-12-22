@@ -8,7 +8,13 @@ import { pageMeta } from '@/lib/page-meta';
 import { decodeParam, positionPath } from '@/lib/paths';
 import { sourceLine } from '@/lib/source-text';
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = {
+  params: Promise<{ slug: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+};
+
+const list = (v: string | string[] | undefined): string[] =>
+  (Array.isArray(v) ? v : v ? [v] : []).map((s) => s.slice(0, 80)).slice(0, 6);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = decodeParam((await params).slug);
@@ -25,8 +31,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default async function JobPage({ params }: Props) {
+export default async function JobPage({ params, searchParams }: Props) {
   const slug = decodeParam((await params).slug);
+  const sp = (await searchParams) ?? {};
+  // 탈락 면접 조건(?q=)과 뺄 지원자(?x=). 같은 주소면 언제 열어도 같은 결과가 나옵니다.
+  const conditions = { questions: list(sp.q), excluded: list(sp.x) };
   if (slug.startsWith(CATEGORY_SLUG_PREFIX)) redirect(positionPath(slug));
   let payload;
   try {
@@ -39,5 +48,5 @@ export default async function JobPage({ params }: Props) {
       </PageShell>
     );
   }
-  return <HiringApp key={slug} payload={payload} />;
+  return <HiringApp key={slug} payload={payload} conditions={conditions} />;
 }

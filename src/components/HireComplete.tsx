@@ -63,7 +63,13 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
   }
 
   async function handleShare() {
-    const text = `[오늘의 합격]\n자리: ${record.groupLabel} ${record.situationLabel}\n최종 선정: ${record.candidateName} (${record.rankAtHire}위)\n이유: ${record.reason}\n${
+    const at = isPlace && when ? new Date(when) : null;
+    const timeLine =
+      at && !Number.isNaN(at.getTime())
+        ? `약속: ${at.toLocaleString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' })}\n`
+        : '';
+    const conditionLine = record.conditions?.length ? `조건: ${record.conditions.map((q) => q.replace(/\?$/, '')).join(', ')}\n` : '';
+    const text = `[오늘의 합격]\n자리: ${record.groupLabel} ${record.situationLabel}\n최종 선정: ${record.candidateName} (${record.rankAtHire}위)\n${timeLine}${conditionLine}이유: ${record.reason}\n${
       record.mode === 'demo'
         ? '체험용으로 지어낸 예시입니다.'
         : `출처: GenRank.com (${record.weekStart} 주차 AI 답변으로 직접 계산한 순위) ${genRankUrl({ questionSlug: record.positionSlug, categoryKey: record.categoryKey })}`
@@ -186,7 +192,7 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
           className="flex min-h-[50px] items-center justify-center gap-1.5 rounded-2xl bg-[#1B1C20] px-4 text-sm font-extrabold text-white hover:bg-[#32343C]"
         >
           {shared ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
-          {shared ? '결과 복사됨!' : '결과 공유하기'}
+          {shared ? '공지 복사됨!' : '단톡방 공지 보내기'}
         </button>
 
         <button

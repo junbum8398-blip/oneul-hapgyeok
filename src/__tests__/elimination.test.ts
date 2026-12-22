@@ -56,3 +56,42 @@ describe('탈락 면접', () => {
     expect(runElimination(roster.slice(3), 'restaurant')).toEqual([]);
   });
 });
+
+import { applyQuestions, leaderDrop, withoutQuestion } from '@/lib/interview';
+
+describe('조건을 주소로 받아 다시 계산', () => {
+  const [a, b, c, d] = demo;
+  const roster = [
+    say(a, '대표 메뉴는 파스타입니다. 예약 필수이며 웨이팅이 깁니다. 1인 2만 원대 가격입니다.'),
+    say(b, '대표 메뉴는 피자입니다. 웨이팅이 있을 수 있어요.', 'GPT'),
+    say(c, '대표 메뉴는 리조또입니다. 분위기가 조용합니다.'),
+    say(d, '대표 메뉴는 스테이크입니다.'),
+  ];
+  const wait = eliminationChoices(roster, 'restaurant').find((r) => r.question.includes('웨이팅'))!.question;
+  const price = eliminationChoices(roster, 'restaurant').find((r) => r.question.includes('가격'))!.question;
+
+  it('같은 조건이면 언제 열어도 같은 결과가 나온다', () => {
+    const one = applyQuestions(roster, 'restaurant', [wait, price]);
+    const two = applyQuestions(roster, 'restaurant', [wait, price]);
+    expect(one.remaining.map((x) => x.name)).toEqual([a.name]);
+    expect(two).toEqual(one);
+  });
+
+  it('없는 질문, 같은 질문 두 번, 아무도 못 가르는 질문은 건너뛴다', () => {
+    const r = applyQuestions(roster, 'restaurant', ['사장님 MBTI?', wait, wait, '대표 메뉴가 뭔가요?']);
+    expect(r.rounds.map((x) => x.question)).toEqual([wait]);
+    expect(r.skipped).toEqual(['사장님 MBTI?', wait, '대표 메뉴가 뭔가요?']);
+  });
+
+  it('한 질문을 빼면 누가 남는지 다시 계산한다', () => {
+    expect(withoutQuestion(roster, 'restaurant', [wait, price], price).map((x) => x.name)).toEqual([a.name, b.name]);
+  });
+
+  it('순위 1위가 떨어진 질문을 찾는다', () => {
+    const r = applyQuestions([roster[1], roster[0], roster[2]], 'restaurant', [price]);
+    const lead = [roster[0], roster[1], roster[2]].reduce((x, y) => (y.rank < x.rank ? y : x));
+    const drop = leaderDrop([roster[0], roster[1], roster[2]], r.rounds);
+    if (lead.id === a.id) expect(drop).toBeNull();
+    else expect(drop?.question).toBe(price);
+  });
+});

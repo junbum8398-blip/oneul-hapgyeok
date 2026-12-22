@@ -412,3 +412,54 @@ export function runElimination(
   }
   return rounds;
 }
+
+/**
+ * 정해 둔 질문을 차례로 적용합니다 (주소로 받은 조건, 같이 갈 사람이 붙인 조건).
+ * 모두 떨어뜨리거나 아무도 떨어뜨리지 않는 질문은 건너뛰고 skipped에 남깁니다.
+ */
+export function applyQuestions(
+  roster: CandidateProfile[],
+  kind: DomainKind,
+  questions: string[]
+): { rounds: EliminationRound[]; remaining: CandidateProfile[]; skipped: string[] } {
+  const rounds: EliminationRound[] = [];
+  const skipped: string[] = [];
+  let remaining = roster;
+  for (const q of questions) {
+    if (remaining.length <= 1) {
+      skipped.push(q);
+      continue;
+    }
+    const row = buildEvidenceBoard(remaining, kind, [q], Infinity).find((r) => r.question === q);
+    if (!row || rounds.some((r) => r.question === q)) {
+      skipped.push(q);
+      continue;
+    }
+    const round = eliminate(remaining, row);
+    rounds.push(round);
+    const keptIds = new Set(round.kept.map((h) => h.id));
+    remaining = remaining.filter((c) => keptIds.has(c.id));
+  }
+  return { rounds, remaining, skipped };
+}
+
+/** 이 질문 하나를 빼고 나머지 질문만 적용하면 누가 남는지 (어떤 질문이 선택을 바꿨는지 보여 줍니다) */
+export function withoutQuestion(
+  roster: CandidateProfile[],
+  kind: DomainKind,
+  questions: string[],
+  drop: string
+): CandidateProfile[] {
+  return applyQuestions(roster, kind, questions.filter((q) => q !== drop)).remaining;
+}
+
+/** 종합 순위 1위가 어느 질문에서 근거 부족으로 떨어졌는지. 끝까지 남았으면 null */
+export function leaderDrop(
+  roster: CandidateProfile[],
+  rounds: EliminationRound[]
+): { name: string; question: string; index: number } | null {
+  if (roster.length === 0) return null;
+  const leader = roster.reduce((a, b) => (b.rank < a.rank ? b : a));
+  const index = rounds.findIndex((r) => r.dropped.some((d) => d.id === leader.id));
+  return index < 0 ? null : { name: leader.name, question: rounds[index].question, index };
+}

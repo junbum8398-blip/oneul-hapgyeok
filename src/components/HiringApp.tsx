@@ -37,10 +37,12 @@ interface HiringAppProps {
   /** 자리 주소로 열 때. initialCandidate가 있으면 이력서부터 보여 줍니다. */
   payload?: CandidateListPayload;
   initialCandidate?: CandidateProfile;
+  /** 주소로 받은 탈락 면접 조건 */
+  conditions?: { questions: string[]; excluded: string[] };
 }
 
 /** 채용 과정 전체. 첫 화면, 자리, 이력서 주소가 같은 화면을 서로 다른 단계에서 시작합니다. */
-export function HiringApp({ home, featured, payload, initialCandidate }: HiringAppProps) {
+export function HiringApp({ home, featured, payload, initialCandidate, conditions }: HiringAppProps) {
   const router = useRouter();
   const [opening, startOpening] = useTransition();
   const firstStep: Step = initialCandidate ? 'resume' : payload ? 'candidates' : 'position';
@@ -53,6 +55,7 @@ export function HiringApp({ home, featured, payload, initialCandidate }: HiringA
 
   const [interviewees, setInterviewees] = useState<CandidateProfile[]>([]);
   const [firstQuestion, setFirstQuestion] = useState<string | undefined>(undefined);
+  const [chosenQuestions, setChosenQuestions] = useState<string[]>([]);
   const [activeResume, setActiveResume] = useState<CandidateProfile | null>(initialCandidate ?? null);
   const [hiredRecord, setHiredRecord] = useState<HireRecord | null>(null);
 
@@ -229,6 +232,7 @@ export function HiringApp({ home, featured, payload, initialCandidate }: HiringA
       reason,
       mode: candidatePayload.mode,
       categoryKey: candidatePayload.position.categoryKey,
+      ...(chosenQuestions.length ? { conditions: chosenQuestions } : {}),
     };
     setSavedRecords(saveHireRecord(record));
     setHiredRecord(record);
@@ -306,6 +310,8 @@ export function HiringApp({ home, featured, payload, initialCandidate }: HiringA
             payload={candidatePayload}
             rejectedIds={rejectedIds}
             rejectionNotice={rejectionNotice}
+            conditions={conditions}
+            onQuestionsChange={setChosenQuestions}
             onBack={handleResetHome}
             onStartInterview={(picked, question) => {
               setInterviewees(picked);

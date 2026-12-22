@@ -306,4 +306,6 @@ export interface HireRecord {
   reason: string;
   mode: 'live' | 'demo';
   categoryKey?: string;
+  /** 뽑을 때 쓴 탈락 면접 조건. 다음에 같은 조건으로 다시 뽑을 때 씁니다. */
+  conditions?: string[];
 }

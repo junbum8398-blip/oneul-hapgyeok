@@ -1,5 +1,6 @@
 'use client';
 
+import { positionPath } from '@/lib/paths';
 import type { HireRecord } from '@/types/hr';
 
 interface ReturningBannerProps {
@@ -37,6 +38,17 @@ export function ReturningBanner({
           </button>
         </div>
       </div>
+      {record.conditions && record.conditions.length > 0 && !record.isDemoSample && (
+        <a
+          href={`${positionPath(record.positionSlug)}?${new URLSearchParams([
+            ...record.conditions.map((q) => ['q', q] as [string, string]),
+            ['x', record.candidateId],
+          ]).toString()}`}
+          className="mt-1 flex min-h-[44px] items-center text-[13px] font-extrabold text-[#1F6E54]"
+        >
+          지난 조건({record.conditions.length}개)으로 이번 주 다시 뽑기 · {record.candidateName} 빼고 →
+        </a>
+      )}
     </section>
   );
 }

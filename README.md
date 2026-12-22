@@ -24,6 +24,9 @@
 
 지원자 명단을 열면 10곳 전체에 질문을 던집니다. **AI 답변 원문에 그 질문의 근거가 없는 곳은 그 자리에서 불합격**이고, 한 곳이 남을 때까지 묻습니다. 남은 곳에는 왜 남았는지 AI 원문 문장이 증거로 붙습니다. "내 질문으로 직접 해 보기"를 누르면 질문마다 "→ 3곳 남음"을 미리 보고 직접 고를 수 있습니다. 첫 화면에도 "탈락 면접: 질문 2개로 10곳 → 1곳"이 한 줄로 나옵니다.
 
+- **어떤 질문이 선택을 바꿨나:** 질문마다 "이 질문을 빼면 → 3곳 남음"을 다시 계산해 보여 주고, 종합 순위 1위가 몇 번째 질문에서 근거 부족으로 떨어졌는지 알려 줍니다. 근거가 없는 곳은 "부적합"이 아니라 "근거 부족"으로 적습니다.
+- **같이 갈 사람과 조건 모으기:** 고른 조건은 주소에 남습니다 (`/jobs/places-dining--seoul-seongdong?q=예약이나 웨이팅은 어떤가요?&q=분위기는 어떤가요?`). "같이 갈 사람에게 조건 보내기"로 링크를 보내면, 받은 사람이 자기 조건을 하나 붙여 다시 보냅니다. 로그인도 저장소도 없이, 같은 주소는 새로고침해도 같은 결과를 서버에서 다시 계산해 보여 줍니다. 이번 주 자료로 가를 수 없는 조건은 건너뛰었다고 알립니다. "마지막 조건 빼기"로 되돌릴 수 있습니다.
+
 2026-12-20 주 실제 GenRank.com 데이터로 돌린 결과 (첫 HTML에 그대로 들어 있습니다):
 
 | 자리 | 질문 | 남은 수 | 최종 합격 후보와 근거 |
@@ -39,9 +42,10 @@
 
 | 조건 | 어디서 |
 |---|---|
+| 다른 추천 앱과 다른 결과 | 순위 1위를 권하지 않고, 같이 갈 사람들이 붙인 조건에 모두 근거가 있는 곳을 남김. 조건이 바뀌면 남는 곳이 바뀌고, 왜 바뀌었는지 보여 줌 |
 | 흔한 형식이 아님 | 목록·차트·AI 간 비교가 아니라, 질문할 때마다 후보가 떨어지는 탈락 면접 → 면접 → 이력서 → 결재 → 채용 흐름 |
-| 다른 데이터·기기 기능과 엮기 | 채용 뒤 지도·예약·가격 비교 링크, 기기 캘린더(.ics)에 약속과 다음 주 확인 알림 (`src/lib/calendar.ts`), 결재 링크로 같이 갈 사람과 승인·반려 |
-| 다시 올 이유 | 뽑은 곳을 기기에 저장하고 다시 오면 순위 변화를 알림 (`ReturningBanner`), 월요일 순위 확인 알림을 캘린더에 넣음 |
+| 다른 데이터·기기 기능과 엮기 | 채용 뒤 지도·예약·가격 비교 링크, 기기 캘린더(.ics)에 약속과 다음 주 확인 알림 (`src/lib/calendar.ts`), 기기 공유하기로 조건 링크와 단톡방 공지(장소·시간·조건·이유) 보내기, 결재 링크로 승인·반려 |
+| 다시 올 이유 | 뽑은 곳과 그때 조건을 기기에 저장하고, 다시 오면 순위 변화와 "지난 조건으로 이번 주 다시 뽑기 · 지난번 곳 빼고"를 보여 줌 (`ReturningBanner`, 주소의 `?x=`), 월요일 순위 확인 알림을 캘린더에 넣음 |
 | 페이지마다 제목·설명·공유 그림 | `/`, `/categories`, `/area/[region]`, `/category/[key]`, `/jobs/[slug]`, `/jobs/[slug]/[candidate]`가 각자 제목·설명·대표 주소를 답니다(`metadata`·`generateMetadata`, 공통 모양은 `src/lib/page-meta.ts`). 공유 그림은 지역·종류·자리·지원자 주소마다 `opengraph-image.tsx`로 따로 그립니다 |
 | 데이터별 GenRank.com 링크 | 첫 화면 자리마다 `/ko-kr/c/{분류}/r/{지역}`, 지원자 이름마다 `/ko-kr/e/{브랜드}`, 탈락 면접에는 그 질문의 원문 페이지, 이력서에는 AI 답변 출처 |
 | 빈 결과·느린 응답·오류 | [막혔을 때 화면](#막혔을-때-화면). 주소 끝에 `/?simulateError=empty`, `slow`, `429`, `503`을 붙여 바로 확인 |
@@ -182,14 +186,16 @@ src/
 
 공식 문서(`https://www.genrank.com/data/api`, OpenAPI v2.11.2)를 기준으로 서버 사이드(`src/lib/genrank-client.ts`)에서만 호출합니다. 모든 요청에 `Authorization: Bearer <GENRANK_API_KEY>` 헤더와 `language=ko`를 포함합니다.
 
-| 엔드포인트 | 쓰임새 |
-|---|---|
-| `GET /api/v2/runs` (`scope=national`, `regional`) | 전국·지역 조사의 최신 완료 주차 확인 |
-| `GET /api/v2/regions` | 실제 측정된 지역과 `(leaf, region)` 쌍, 임시 순위 여부(`published`) 조회 |
-| `GET /api/v2/categories` | 분류 이름과 상하 관계 조회 (식당, 물건과 함께 영화, 놀러 갈 곳, 동네 가게, 앱 등 12묶음을 사용. 인물, 회사, 동물, 지식, 가상자산은 제외) |
-| `GET /api/v2/categories/{key}/questions` | 물건 종류 안의 실제 질문 목록 (예: 청소기 → 로봇청소기 / 무선청소기 / 침구 청소기) |
-| `GET /api/v2/questions/{slug}/results` | AI별 답변 원문(`response_text`), 추천 대상·순서(`entities`), 참고 출처(`citations`) |
-| `GET /api/v2/questions/{slug}/results?week=` | 지난 두 주의 답변 전체. 순위 변화를 이번 주와 같은 규칙으로 계산 |
+모든 요청은 `GET https://www.genrank.com/api/v2` 아래 경로이고, `fetchGenRank()`(`src/lib/genrank-client.ts`)가 서버에서만 보냅니다. 키는 헤더로만 보내고 화면·주소·기록에 남기지 않습니다.
+
+| 메서드와 경로 | 넣는 값 | 쓰는 응답 필드 | 화면에서 쓰는 곳 | 함수 | 저장 |
+|---|---|---|---|---|---|
+| `GET /api/v2/runs` | `scope=national` 또는 `regional`, `weeks=4`, `language=ko` | 최신 완료 `week_start` | 화면 위 "○○ 주 측정", 저장 이름 | `getLatestWeekStart` | 1시간, 결과가 나왔으면 다음 일요일까지 |
+| `GET /api/v2/regions` | `language=ko` | `regions[].id`, 이름, `(leaf, region)` 쌍, `published` | 지역 고르기, 임시 순위 안내 | `getLiveRegions` | 하루 (주차가 바뀌면 새로) |
+| `GET /api/v2/categories` | `limit=1000`, `q`(검색), `language=ko` | `key`, 이름, 상위 분류 | ☰ 전체 종류, 검색, 물건 종류 | `getLiveCategories` | 하루 |
+| `GET /api/v2/categories/{key}/questions` | `limit=200`, `language=ko` | 질문 `slug`, 질문 글 | 물건 종류 안의 쓰임새 고르기 | `getLiveCategoryQuestions` | 하루 |
+| `GET /api/v2/questions/{slug}/results` | `week`(이번 주), `region_id`(지역 질문), `language=ko` | `responses[].model_id`, `response_text`, `entities[]`(`id`, `slug`, `name`, `rank`), `citations[]`, `week_start` | 지원자 명단, 탈락 면접 근거, 면접 답, 이력서 원문·출처 | `getLiveQuestionResults` | 30일 (끝난 주차는 바뀌지 않음) |
+| `GET /api/v2/questions/{slug}/results` | `week`(지난 두 주), `region_id` | 위와 같음 | 지난주 대비 순위 변화, 주차별 순위 | `getPastQuestionResults` | 30일 |
 
 `/questions/{slug}/history`는 상위 10곳만 담고 있어 순위를 다시 매기면 실제와 달라지므로 쓰지 않습니다.
 
