@@ -178,9 +178,13 @@ export function InterviewRoom({
         지원자 명단으로
       </button>
 
-      {/* 다크 3인 착석 합동 면접 스테이지 */}
-      <div className="mb-5 rounded-3xl bg-[#123429] px-4 py-4 text-[#EEF3F0] shadow-md">
-        <div className="flex items-center justify-between gap-2">
+      {/* 다크 3인 착석 합동 면접 스테이지 (스포트라이트 + 발언 마이크 파형) */}
+      <div className="stage-spotlight relative mb-5 overflow-hidden rounded-3xl px-4 py-4 text-[#E2E6DA] shadow-md">
+        <div
+          aria-hidden="true"
+          className="spotlight-beam pointer-events-none absolute -top-2 left-1/2 h-64 w-56 -translate-x-1/2"
+        />
+        <div className="relative z-10 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <img
               src="/icons/hero-mic.webp"
@@ -190,7 +194,7 @@ export function InterviewRoom({
               className="h-7 w-7 shrink-0 object-contain"
               aria-hidden="true"
             />
-            <h1 className="font-editorial text-xl font-black leading-snug tracking-tight text-[#EEF3F0]">
+            <h1 className="font-editorial text-xl font-black leading-snug tracking-tight text-[#E2E6DA]">
               {blindMode && !revealedCand ? '블라인드 채용 면접' : '무엇부터 물어볼까요?'}
             </h1>
           </div>
@@ -205,7 +209,7 @@ export function InterviewRoom({
               aria-pressed={blindMode}
               className={`inline-flex min-h-[34px] items-center gap-1 rounded-full px-3 py-1 text-[11px] font-extrabold transition-colors ${
                 blindMode
-                  ? 'bg-[#D2402C] text-white'
+                  ? 'bg-[#C93524] text-white'
                   : 'bg-white/10 text-[#E5DFD3] hover:bg-white/20'
               }`}
             >
@@ -244,7 +248,7 @@ export function InterviewRoom({
               <button
                 type="button"
                 onClick={() => onOpenResume(revealedCand)}
-                className="min-h-[40px] rounded-xl bg-[#D2402C] px-3.5 text-xs font-extrabold text-white hover:bg-[#BE3523]"
+                className="min-h-[40px] rounded-xl bg-[#C93524] px-3.5 text-xs font-extrabold text-white hover:bg-[#BE3523]"
               >
                 이력서 보고 합격하기
               </button>
@@ -289,25 +293,33 @@ export function InterviewRoom({
                     alt=""
                     width={48}
                     height={48}
-                    className={`h-12 w-12 object-contain ${isMasked ? 'brightness-0 invert opacity-75' : ''}`}
+                    className={`h-12 w-12 object-contain ${isMasked ? 'brightness-0 invert opacity-75' : 'animate-float-idle'}`}
                     aria-hidden="true"
                   />
                   <span
                     className={`absolute -right-2 -top-1 rounded-full px-1.5 py-0.5 text-[10px] font-black leading-none ${
                       !isMasked && cand.rank === 1
-                        ? 'bg-[#D2402C] text-white'
-                        : 'bg-[#123429] text-[#E5DFD3] border border-white/25'
+                        ? 'bg-[#C93524] text-white'
+                        : 'bg-[#162920] text-[#E5DFD3] border border-white/25'
                     }`}
                   >
                     {isMasked ? '?' : `${cand.rank}위`}
                   </span>
                 </div>
-                <span className="mt-1.5 w-full truncate text-xs font-extrabold text-[#EEF3F0]">
+                <span className="mt-1.5 w-full truncate text-xs font-extrabold text-[#E2E6DA]">
                   {isMasked ? aliasOf(cand.id) : cand.name}
                 </span>
-                <span className="mt-0.5 text-[10px] font-semibold text-[#9DBBAE]">
-                  {isMasked ? '봉투 개봉·뽑기' : '이력서 보기'}
-                </span>
+                {isLoading ? (
+                  <span className="mt-1 flex h-3.5 items-center gap-0.5" aria-label="답변 준비 중">
+                    <i className="mic-bar" />
+                    <i className="mic-bar" />
+                    <i className="mic-bar" />
+                  </span>
+                ) : (
+                  <span className="mt-0.5 text-[10px] font-semibold text-[#9DBBAE]">
+                    {isMasked ? '봉투 개봉·뽑기' : '이력서 보기'}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -323,7 +335,7 @@ export function InterviewRoom({
               type="button"
               disabled={isLoading}
               onClick={() => askQuestion(q, false)}
-              className="min-h-[42px] rounded-full border border-[#C4D5CC] bg-white px-3.5 py-1.5 text-sm font-bold text-[#1B1C20] hover:border-[#D9432F] hover:bg-[#FFF5F3] hover:text-[#B83220] disabled:opacity-50"
+              className="min-h-[42px] rounded-full border border-[#BCC4AE] bg-white px-3.5 py-1.5 text-sm font-bold text-[#1B1C20] hover:border-[#D9432F] hover:bg-[#FFF5F3] hover:text-[#B83220] disabled:opacity-50"
             >
               {q}
             </button>
@@ -352,7 +364,7 @@ export function InterviewRoom({
               maxLength={MAX_CUSTOM_QUESTION_LENGTH}
               disabled={isLoading || customUsed >= MAX_CUSTOM_QUESTIONS_PER_SESSION}
               placeholder={customUsed >= MAX_CUSTOM_QUESTIONS_PER_SESSION ? '직접 질문을 다 썼어요' : `직접 묻기 (${MAX_CUSTOM_QUESTIONS_PER_SESSION - customUsed}번 남음)`}
-              className="min-h-[48px] min-w-0 flex-1 rounded-xl border border-[#C0D2C8] bg-white px-3.5 text-sm text-[#1B1C20] placeholder:text-[#8E9199] disabled:opacity-50"
+              className="min-h-[48px] min-w-0 flex-1 rounded-xl border border-[#BCC4AE] bg-white px-3.5 text-sm text-[#1B1C20] placeholder:text-[#8E9199] disabled:opacity-50"
             />
             <button
               type="submit"
@@ -386,13 +398,13 @@ export function InterviewRoom({
           {turns.map((turn) => (
             <div
               key={turn.id}
-              className="rounded-2xl border border-[#D2DFD8] bg-white p-4 shadow-sm animate-fade-up"
+              className="rounded-2xl border border-[#C8CEBC] bg-white p-4 shadow-sm animate-fade-up"
             >
               <h2 className="text-base font-extrabold text-[#1B1C20]">
                 <span className="mr-1.5 font-editorial font-black text-[#A52B1B]" aria-hidden="true">Q.</span>
                 {turn.question}
               </h2>
-              <div className="divide-y divide-[#DFEAE4]">
+              <div className="divide-y divide-[#D5DACB]">
                 {(blindMode && !revealedCand
                   ? [...turn.answers].sort((a, b) => a.candidateId.localeCompare(b.candidateId))
                   : turn.answers

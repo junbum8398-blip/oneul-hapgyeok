@@ -139,7 +139,7 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
           <div className="text-xs font-extrabold text-[#5C5F66] mb-2.5">
             바로 가기
           </div>
-          <div className="divide-y divide-[#DFEAE4] overflow-hidden rounded-2xl border border-[#D2DFD8]">
+          <div className="divide-y divide-[#D5DACB] overflow-hidden rounded-2xl border border-[#C8CEBC]">
             {links.map((link) => (
               <a
                 key={link.href}
@@ -169,7 +169,7 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
                   type="datetime-local"
                   value={when}
                   onChange={(e) => setWhen(e.target.value)}
-                  className="min-h-[48px] min-w-0 flex-1 rounded-xl border border-[#C4D5CC] bg-white px-2 text-[13px] text-[#1B1C20]"
+                  className="min-h-[48px] min-w-0 flex-1 rounded-xl border border-[#BCC4AE] bg-white px-2 text-[13px] text-[#1B1C20]"
                 />
                 <button
                   type="button"
@@ -184,7 +184,7 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
             <button
               type="button"
               onClick={saveRecheck}
-              className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border border-[#C0D2C8] bg-white px-4 text-sm font-extrabold text-[#1B1C20] hover:bg-[#EEF3F0]"
+              className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border border-[#BCC4AE] bg-white px-4 text-sm font-extrabold text-[#1B1C20] hover:bg-[#E2E6DA]"
             >
               <CalendarPlus className="h-4 w-4" aria-hidden="true" />
               다음 주 순위 확인 알림{countdown ? ` (${dDay(countdown.days)})` : ''}
@@ -193,7 +193,7 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
           </div>
         </div>
 
-        <p className="mt-5 border-t border-[#DFEAE4] pt-3 text-[12px] text-[#5C5F66]">
+        <p className="mt-5 border-t border-[#D5DACB] pt-3 text-[12px] text-[#5C5F66]">
           <SourceNote mode={record.mode} weekStart={record.weekStart} questionSlug={record.positionSlug} categoryKey={record.categoryKey} short />
         </p>
       </article>
@@ -202,7 +202,7 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
         type="button"
         onClick={handleCard}
         disabled={card === 'busy'}
-        className="mt-5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#D2402C] px-4 text-[15px] font-extrabold text-white hover:bg-[#BE3523] disabled:opacity-60"
+        className="mt-5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#C93524] px-4 text-[15px] font-extrabold text-white hover:bg-[#BE3523] disabled:opacity-60"
       >
         {card === 'shared' || card === 'saved' ? <Check className="h-4 w-4" aria-hidden="true" /> : <ImageDown className="h-4 w-4" aria-hidden="true" />}
         {card === 'busy'
@@ -230,7 +230,7 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
         <button
           type="button"
           onClick={onGoHome}
-          className="flex min-h-[50px] items-center justify-center gap-1.5 rounded-2xl border border-[#C0D2C8] bg-white px-4 text-sm font-extrabold text-[#1B1C20] hover:bg-[#EEF3F0]"
+          className="flex min-h-[50px] items-center justify-center gap-1.5 rounded-2xl border border-[#BCC4AE] bg-white px-4 text-sm font-extrabold text-[#1B1C20] hover:bg-[#E2E6DA]"
         >
           <Home className="h-4 w-4" aria-hidden="true" />
           처음으로

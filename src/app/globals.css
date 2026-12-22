@@ -6,15 +6,17 @@
 }
 
 :root {
-  --bg-desk: #DFEAE4;
-  --bg-paper: #EEF3F0;
-  --bg-card: #FFFFFF;
-  --ink: #16241F;
-  --ink-muted: #52665E;
-  --border-paper: #D2DFD8;
-  --stamp-red: #D9432F;
+  --bg-desk: #D5DACB;
+  --bg-paper: #E2E6DA;
+  --bg-card: #FAFBF7;
+  --stage-deep: #162920;
+  --stage-glow: #254234;
+  --ink: #1B2219;
+  --ink-muted: #525C4D;
+  --border-paper: #C8CEBC;
+  --stamp-red: #C93524;
   --stamp-green: #1F6E54;
-  --stamp-gold: #B88424;
+  --stamp-gold: #F2C97D;
 }
 
 body {
@@ -100,6 +102,126 @@ main a[class*='rounded']:active {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* 면접 무대 방사형 스포트라이트 배경 (보라·파랑 그라데이션 배제, 따뜻한 딥 올리브 무대 조명) */
+.stage-spotlight {
+  background: radial-gradient(ellipse at 50% 0%, var(--stage-glow) 0%, var(--stage-deep) 76%);
+}
+
+/* 합격자 좌석 위로 떨어지는 따뜻한 골드 스포트라이트 빛줄기 */
+.spotlight-beam {
+  background: conic-gradient(
+    from 165deg at 50% 0%,
+    transparent 0deg,
+    rgba(242, 201, 125, 0.28) 13deg,
+    rgba(242, 201, 125, 0.28) 25deg,
+    transparent 38deg
+  );
+}
+
+/* 3D 지원자 캐릭터 미세 호흡 모션 */
+@keyframes floatIdle {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.animate-float-idle {
+  animation: floatIdle 3.2s ease-in-out infinite;
+}
+
+/* 탈락 좌석 '근거 부족' 사선 고무 스탬프 착지 */
+@keyframes outStampPop {
+  0% {
+    opacity: 0;
+    transform: scale(1.85) rotate(-18deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-9deg);
+  }
+}
+
+.animate-out-stamp {
+  animation: outStampPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 발언 마이크 파형 3줄 애니메이션 */
+@keyframes micWave {
+  0%, 100% {
+    height: 4px;
+  }
+  50% {
+    height: 12px;
+  }
+}
+
+.mic-bar {
+  width: 3px;
+  height: 4px;
+  border-radius: 999px;
+  background-color: var(--stamp-gold);
+  animation: micWave 0.55s ease-in-out infinite;
+}
+
+.mic-bar:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.mic-bar:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+/* 실제 고무 도장 버튼 눌림 + 은은한 하이라이트 스침 */
+@keyframes btnShimmer {
+  0%, 82%, 100% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  96% {
+    transform: translateX(260%) skewX(-18deg);
+  }
+}
+
+.btn-stamp {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 0 #8E2317, 0 8px 18px rgba(27, 34, 25, 0.16);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.2s ease;
+}
+
+.btn-stamp::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  animation: btnShimmer 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.btn-stamp:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #8E2317, 0 3px 8px rgba(27, 34, 25, 0.14);
+}
+
+/* 대기번호표 숫자 전환 팝 */
+@keyframes slotPop {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slot-pop {
+  animation: slotPop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .no-scrollbar {

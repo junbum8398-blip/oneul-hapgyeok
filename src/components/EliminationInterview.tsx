@@ -138,49 +138,124 @@ export function EliminationInterview({
   }
 
 
+  // 스포트라이트 무대 3석 구성: 합격자 중앙 + 마지막 라운드 탈락자(또는 상위 탈락자) 양옆
+  const stageSeats = useMemo(() => {
+    if (!winner || rounds.length === 0) return [];
+    const lastDroppedIds = rounds.at(-1)?.dropped.map((d) => d.id) ?? [];
+    const droppedCands = roster.filter((c) => lastDroppedIds.includes(c.id) && c.id !== winner.id);
+    const fallbackDropped = roster.filter((c) => c.id !== winner.id && !droppedCands.some((d) => d.id === c.id));
+    const sides = [...droppedCands, ...fallbackDropped].slice(0, 2);
+    if (sides.length === 0) return [{ cand: winner, isWin: true }];
+    if (sides.length === 1) return [{ cand: sides[0], isWin: false }, { cand: winner, isWin: true }];
+    return [
+      { cand: sides[0], isWin: false },
+      { cand: winner, isWin: true },
+      { cand: sides[1], isWin: false },
+    ];
+  }, [winner, rounds, roster]);
+
   return (
-    <section aria-labelledby="elimination" className="mb-4 overflow-hidden rounded-2xl border border-[#D2DFD8] bg-white">
-      <div className="bg-[#123429] px-4 pb-4 pt-3.5 text-white">
-        <p className="text-[12px] font-bold text-[#9DBBAE]">
-          {fromLink && manualQs ? '받은 조건으로 다시 계산했어요' : '탈락 면접 · AI 답변 원문에 근거가 없으면 탈락'}
-        </p>
-        <h2 id="elimination" className="mt-1 font-editorial text-[21px] font-black leading-snug">
-          {rounds.length === 0 ? `${total}곳 중 누가 남을까요?` : `질문 ${rounds.length}개로 ${total}곳 → ${left}곳`}
-        </h2>
-        {winner && rounds.length > 0 && (
-          <p className="mt-1 text-[13px] leading-relaxed text-[#C9DCD2]">
-            {questions.map((q) => `"${bare(q)}"`).join(', ')}에 {rounds.length > 1 ? '모두 ' : ''}근거가 있는 곳은 {winner.name}뿐이에요.
+    <section aria-labelledby="elimination" className="mb-4 overflow-hidden rounded-2xl border border-[#C8CEBC] bg-[#FAFBF7]">
+      <div className="stage-spotlight relative overflow-hidden px-4 pb-4 pt-3.5 text-white">
+        {winner && (
+          <div
+            aria-hidden="true"
+            className="spotlight-beam pointer-events-none absolute -top-2 left-1/2 h-64 w-52 -translate-x-1/2"
+          />
+        )}
+        <div className="relative z-10">
+          <p className="text-[12px] font-bold text-[#9DBBAE]">
+            {fromLink && manualQs ? '받은 조건으로 다시 계산했어요' : '탈락 면접 · AI 답변 원문에 근거가 없으면 탈락'}
           </p>
-        )}
-        {rounds.length > 0 && (
-          <p className="mt-1 text-[13px] font-bold leading-relaxed text-white">
-            {leader
-              ? `순위 1위 ${eunNeun(leader.name)} Q${leader.index + 1}에서 근거 부족으로 떨어졌어요.`
-              : winner
-                ? `순위 1위 ${iGa(winner.name)} 끝까지 남았어요.`
-                : `순위 1위 ${leaderName}도 아직 남아 있어요.`}
-          </p>
-        )}
-        {fromLink && linkWeek && linkWeek !== payload.weekStart && (
-          <p role="status" className="mt-2 rounded-lg bg-white/10 px-2.5 py-1.5 text-[12px] leading-relaxed text-[#F4E9C8]">
-            이 링크는 {linkWeek} 주 자료로 만든 조건이에요. 지금은 {payload.weekStart} 주 자료로 다시 계산했어요.
-            {linkWinner && (winner?.name !== linkWinner
-              ? ` 그때 남은 곳: ${linkWinner} → 지금: ${winner ? winner.name : `${left}곳`}.`
-              : ` 그때와 같은 ${iGa(linkWinner)} 남았어요.`)}
-          </p>
-        )}
-        {excluded.length > 0 && (
-          <p className="mt-1 text-[12px] text-[#9DBBAE]">지난번에 뽑은 {excluded.map((c) => c.name).join(', ')}는 빼고 뽑았어요.</p>
-        )}
-        {evidenceGap && (
-          <p className="mt-2 rounded-xl bg-black/20 px-3 py-2 text-[12px] leading-relaxed text-[#DCE8E1]">
-            <span className="font-extrabold text-[#FF9B8C]">조건별 근거 · </span>
-            {evidenceGap.summary}
-          </p>
-        )}
+          <h2
+            id="elimination"
+            key={`${rounds.length}-${left}`}
+            className="animate-slot-pop mt-1 font-editorial text-[21px] font-black leading-snug"
+          >
+            {rounds.length === 0 ? `${total}곳 중 누가 남을까요?` : `질문 ${rounds.length}개로 ${total}곳 → ${left}곳`}
+          </h2>
+          {winner && rounds.length > 0 && (
+            <p className="mt-1 text-[13px] leading-relaxed text-[#C9DCD2]">
+              {questions.map((q) => `"${bare(q)}"`).join(', ')}에 {rounds.length > 1 ? '모두 ' : ''}근거가 있는 곳은 {winner.name}뿐이에요.
+            </p>
+          )}
+          {rounds.length > 0 && (
+            <p className="mt-1 text-[13px] font-bold leading-relaxed text-white">
+              {leader
+                ? `순위 1위 ${eunNeun(leader.name)} Q${leader.index + 1}에서 근거 부족으로 떨어졌어요.`
+                : winner
+                  ? `순위 1위 ${iGa(winner.name)} 끝까지 남았어요.`
+                  : `순위 1위 ${leaderName}도 아직 남아 있어요.`}
+            </p>
+          )}
+          {stageSeats.length > 1 && (
+            <div className={`mt-3.5 grid gap-2 ${stageSeats.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+              {stageSeats.map(({ cand, isWin }) => (
+                <div
+                  key={cand.id}
+                  className={`relative flex flex-col items-center rounded-2xl px-2 py-2.5 text-center transition-all ${
+                    isWin
+                      ? 'border-2 border-[#F2C97D] bg-white/15 shadow-[0_8px_24px_rgba(242,201,125,0.22)]'
+                      : 'border border-white/10 bg-black/25 opacity-55 grayscale'
+                  }`}
+                >
+                  {!isWin && (
+                    <span className="animate-out-stamp absolute top-6 rounded border border-[#FF8A7A] bg-[#1D0C0A]/85 px-1.5 py-0.5 text-[9px] font-black tracking-wide text-[#FF9C8F]">
+                      근거 부족
+                    </span>
+                  )}
+                  <img
+                    src={candidateAvatarSrc(cand, payload.candidates)}
+                    alt=""
+                    width={46}
+                    height={46}
+                    className={`h-11 w-11 object-contain ${isWin ? 'animate-float-idle' : ''}`}
+                    aria-hidden="true"
+                  />
+                  <span className="mt-1 w-full truncate text-[11px] font-extrabold text-white">{cand.name}</span>
+                  <span
+                    className={`mt-1 rounded-full px-2 py-0.5 text-[10px] font-black ${
+                      isWin ? 'bg-[#C93524] text-white' : 'bg-black/40 text-[#C9DCD2]'
+                    }`}
+                  >
+                    {isWin ? '단독 합격' : '탈락'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+          {fromLink && linkWeek && linkWeek !== payload.weekStart && (
+            <p role="status" className="mt-2 rounded-lg bg-white/10 px-2.5 py-1.5 text-[12px] leading-relaxed text-[#F4E9C8]">
+              이 링크는 {linkWeek} 주 자료로 만든 조건이에요. 지금은 {payload.weekStart} 주 자료로 다시 계산했어요.
+              {linkWinner && (winner?.name !== linkWinner
+                ? ` 그때 남은 곳: ${linkWinner} → 지금: ${winner ? winner.name : `${left}곳`}.`
+                : ` 그때와 같은 ${iGa(linkWinner)} 남았어요.`)}
+            </p>
+          )}
+          {excluded.length > 0 && (
+            <p className="mt-1 text-[12px] text-[#9DBBAE]">지난번에 뽑은 {excluded.map((c) => c.name).join(', ')}는 빼고 뽑았어요.</p>
+          )}
+          {evidenceGap && (
+            <p className="mt-2 rounded-xl bg-black/20 px-3 py-2 text-[12px] leading-relaxed text-[#DCE8E1]">
+              <span className="font-extrabold text-[#FF9B8C]">조건별 근거 · </span>
+              {evidenceGap.summary}
+            </p>
+          )}
+        </div>
       </div>
 
-      <ol className="divide-y divide-[#DFEAE4] px-4">
+      {/* 채용 전형 3단계 미니 스텝 바 */}
+      {rounds.length > 0 && (
+        <div className="flex items-center justify-between gap-2 border-b border-[#C8CEBC] bg-[#FAFBF7] px-4 py-2 text-[11px] font-extrabold text-[#525C4D]">
+          <span className="text-[#162920]">1 서류 {total}곳</span>
+          <span className="h-[1.5px] flex-1 bg-[#C8CEBC]" aria-hidden="true" />
+          <span className="text-[#162920]">2 면접 {rounds[0].kept.length}곳</span>
+          <span className="h-[1.5px] flex-1 bg-[#C8CEBC]" aria-hidden="true" />
+          <span className="text-[#C93524]">3 {winner ? '합격 1곳' : `남음 ${left}곳`}</span>
+        </div>
+      )}
+
+      <ol className="divide-y divide-[#D5DACB] px-4">
         {rounds.map((r, i) => {
           const alt = rounds.length > 1 ? withoutQuestion(roster, kind, questions, r.question) : null;
           return (
@@ -196,10 +271,10 @@ export function EliminationInterview({
                 남음: {r.kept.map((k) => k.name).join(', ')}
               </p>
               <p className="mt-0.5 flex items-start gap-1.5 text-[12px] text-[#6B6E76]">
-                <span className="mt-px shrink-0 rounded border border-[#D2402C] px-1 text-[10px] font-black leading-tight text-[#B8361F]">
+                <span className="mt-px shrink-0 rounded border border-[#C93524] px-1 text-[10px] font-black leading-tight text-[#B8361F]">
                   근거 부족 {r.dropped.length}
                 </span>
-                <span className="line-through decoration-[#D2402C]/50">{cut(r.dropped.map((d) => d.name).join(', '), 70)}</span>
+                <span className="line-through decoration-[#C93524]/50">{cut(r.dropped.map((d) => d.name).join(', '), 70)}</span>
               </p>
               {alt && (
                 <p className="mt-1 text-[12px] text-[#5C5F66]">
@@ -218,9 +293,9 @@ export function EliminationInterview({
       )}
 
       {winner ? (
-        <div className="mx-4 mb-4 rounded-xl border-2 border-[#123429] p-3">
+        <div className="mx-4 mb-4 rounded-xl border-2 border-[#162920] p-3">
           <div className="flex items-center gap-3">
-            <img src={candidateAvatarSrc(winner, payload.candidates)} alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-xl bg-[#EEF3F0] object-contain" />
+            <img src={candidateAvatarSrc(winner, payload.candidates)} alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-xl bg-[#E2E6DA] object-contain" />
             <div className="min-w-0 flex-1">
               <p className="text-[11px] font-black text-[#B8361F]">최종 합격 후보 · 종합 {winner.rank}위</p>
               <p className="text-base font-extrabold leading-snug text-[#1B1C20]">{winner.name}</p>
@@ -251,14 +326,14 @@ export function EliminationInterview({
             <button
               type="button"
               onClick={() => onOpenResume(winner)}
-              className="min-h-[44px] rounded-xl bg-[#D2402C] text-sm font-extrabold text-white hover:bg-[#BE3523]"
+              className="btn-stamp min-h-[44px] rounded-xl bg-[#C93524] text-sm font-extrabold text-white hover:bg-[#B02B1C]"
             >
               이력서 보고 합격
             </button>
             <button
               type="button"
               onClick={() => onInterview([winner], questions[0])}
-              className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-[#C0D2C8] text-sm font-extrabold text-[#1B1C20]"
+              className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-[#BCC4AE] text-sm font-extrabold text-[#1B1C20]"
             >
               <MessageSquare className="h-4 w-4" aria-hidden="true" />더 물어보기
             </button>
@@ -272,7 +347,7 @@ export function EliminationInterview({
             <button
               type="button"
               onClick={() => onInterview(remaining.slice(0, 3), questions.at(-1))}
-              className="mt-2 min-h-[44px] w-full rounded-xl bg-[#D2402C] text-sm font-extrabold text-white"
+              className="mt-2 min-h-[44px] w-full rounded-xl bg-[#C93524] text-sm font-extrabold text-white"
             >
               남은 {Math.min(3, left)}곳과 면접 보기
             </button>
@@ -281,7 +356,7 @@ export function EliminationInterview({
       )}
 
       {manualQs && !winner && choices.length > 0 && (
-        <div className="border-t border-[#DFEAE4] px-4 py-3">
+        <div className="border-t border-[#D5DACB] px-4 py-3">
           <p className="text-[12px] font-bold text-[#5C5F66]">조건을 하나 고르세요 ({left}곳 남음)</p>
           <div className="mt-2 flex flex-col gap-1.5">
             {choices.slice(0, 5).map((c) => (
@@ -289,7 +364,7 @@ export function EliminationInterview({
                 key={c.question}
                 type="button"
                 onClick={() => ask(c.question)}
-                className="flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-[#C4D5CC] px-3 text-left text-sm font-bold text-[#1B1C20] hover:bg-[#EEF3F0]"
+                className="flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-[#BCC4AE] px-3 text-left text-sm font-bold text-[#1B1C20] hover:bg-[#E2E6DA]"
               >
                 <span className="min-w-0">{c.question}</span>
                 <span className="shrink-0 text-[12px] font-extrabold text-[#1F6E54]">→ {c.hits.length}곳 남음</span>
@@ -299,7 +374,7 @@ export function EliminationInterview({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-x-4 border-t border-[#DFEAE4] px-4">
+      <div className="flex flex-wrap items-center gap-x-4 border-t border-[#D5DACB] px-4">
         {manualQs && rounds.length > 0 && (
           <button
             type="button"

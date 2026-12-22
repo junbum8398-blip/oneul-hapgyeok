@@ -26,7 +26,7 @@ export function UnavailableNotice({ message, onRetry, onHome }: UnavailableNotic
               type="button"
               disabled={retrying}
               onClick={onRetry ?? (() => startRetry(() => router.refresh()))}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#D2402C] px-3.5 text-xs font-bold text-white hover:bg-[#BE3523] disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#C93524] px-3.5 text-xs font-bold text-white hover:bg-[#BE3523] disabled:opacity-60"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               {retrying ? '다시 여는 중' : '다시 시도'}

@@ -7,7 +7,7 @@ export function WaitingRoom({ payload, onOpen }: { payload: CandidateListPayload
   const { position, candidates } = payload;
   if (candidates.length === 0) return null;
   return (
-    <section className="mt-9 border-t border-[#D2DFD8] pt-6" aria-labelledby="waiting-room">
+    <section className="mt-9 border-t border-[#C8CEBC] pt-6" aria-labelledby="waiting-room">
       <h2 id="waiting-room" className="font-editorial text-lg font-black leading-snug tracking-tight text-[#1B1C20]">
         {position.groupLabel}에서는 지금 {candidates.length}곳이 면접을 기다려요
       </h2>
@@ -33,7 +33,7 @@ export function WaitingRoom({ payload, onOpen }: { payload: CandidateListPayload
 /** 누가 언제 쓰는지, 지금까지의 방법과 무엇이 다른지, 왜 면접인지 */
 export function WhyInterview() {
   return (
-    <section className="mt-9 border-t border-[#D2DFD8] pt-6 text-[15px] leading-relaxed text-[#1B1C20]" aria-labelledby="why-interview">
+    <section className="mt-9 border-t border-[#C8CEBC] pt-6 text-[15px] leading-relaxed text-[#1B1C20]" aria-labelledby="why-interview">
       <h2 id="why-interview" className="font-editorial text-lg font-black leading-snug tracking-tight">
         왜 면접을 보나요?
       </h2>

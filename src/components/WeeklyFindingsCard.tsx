@@ -7,7 +7,7 @@ export function WeeklyFindingsCard({ findings }: { findings: WeeklyFindings }) {
   const { spots, leaderSurvived, leaderDropped, weekStart } = findings;
   const n = spots.length;
   return (
-    <section aria-labelledby="weekly-findings" className="mt-8 rounded-2xl border border-[#C4D5CC] bg-white px-4 py-4">
+    <section aria-labelledby="weekly-findings" className="mt-8 rounded-2xl border border-[#BCC4AE] bg-white px-4 py-4">
       <p className="text-xs font-bold text-[#5C5F66]">이번 주 {n}개 자리에 같은 탈락 면접을 돌렸더니</p>
       <h2 id="weekly-findings" className="font-editorial mt-1 text-[20px] font-black leading-snug text-[#1B1C20]">
         {leaderSurvived === 0

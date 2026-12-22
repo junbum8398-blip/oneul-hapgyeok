@@ -102,7 +102,7 @@ export function CandidateList({
 
       {/* 지원자가 없는 경우 */}
       {activeCandidates.length === 0 ? (
-        <div role="status" className="rounded-2xl border border-[#D2DFD8] bg-white p-6 text-center">
+        <div role="status" className="rounded-2xl border border-[#C8CEBC] bg-white p-6 text-center">
           {payload.candidates.length === 0 ? (
             <>
               <p className="text-base font-bold text-[#1B1C20]">이번 주 이 자리에는 지원자가 없어요.</p>
@@ -141,7 +141,7 @@ export function CandidateList({
           />
           </div>
           <div>
-          <ul className="divide-y divide-[#DFEAE4] overflow-hidden rounded-2xl border border-[#D2DFD8] bg-white">
+          <ul className="divide-y divide-[#D5DACB] overflow-hidden rounded-2xl border border-[#C8CEBC] bg-white">
             {activeCandidates.map((cand, i) => {
               const isSelected = selectedIds.includes(cand.id);
               return (
@@ -156,9 +156,9 @@ export function CandidateList({
                     aria-pressed={isSelected}
                     className="flex min-w-0 flex-1 items-center gap-3 py-3 text-left disabled:opacity-50"
                   >
-                    <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#C4D5CC] bg-[#EEF3F0]">
+                    <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#BCC4AE] bg-[#E2E6DA]">
                       {isSelected ? (
-                        <span className="flex h-full w-full items-center justify-center bg-[#D2402C] text-white">
+                        <span className="flex h-full w-full items-center justify-center bg-[#C93524] text-white">
                           <Check className="h-5 w-5" aria-hidden="true" />
                         </span>
                       ) : (
@@ -171,7 +171,7 @@ export function CandidateList({
                             className="h-10 w-10 object-contain"
                             aria-hidden="true"
                           />
-                          <span className="absolute bottom-0 right-0 rounded-tl-md bg-[#123429] px-1 text-[10px] font-black leading-tight text-white">
+                          <span className="absolute bottom-0 right-0 rounded-tl-md bg-[#162920] px-1 text-[10px] font-black leading-tight text-white">
                             {cand.rank}
                           </span>
                         </>
@@ -237,12 +237,12 @@ export function CandidateList({
 
       {/* 하단 고정 면접 시작 바. 움직이는 요소 안에 두면 화면에 고정되지 않아 밖에 둡니다. */}
       {activeCandidates.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#D2DFD8] bg-[#EEF3F0] px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+        <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#C8CEBC] bg-[#E2E6DA] px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
           <div className="mx-auto max-w-[480px]">
             <button
               type="button"
               onClick={handleInterviewClick}
-              className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#D2402C] px-5 text-base font-extrabold text-white shadow-md hover:bg-[#BE3523]"
+              className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#C93524] px-5 text-base font-extrabold text-white shadow-md hover:bg-[#BE3523]"
             >
               <MessageSquare className="h-5 w-5" aria-hidden="true" />
               {selectedIds.length > 0

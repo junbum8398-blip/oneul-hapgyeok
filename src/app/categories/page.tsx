@@ -82,7 +82,7 @@ export default async function CategoriesPage() {
                     key={item.href}
                     href={item.href}
                     prefetch={false}
-                    className="inline-flex min-h-[44px] items-center rounded-full border border-[#C4D5CC] bg-white px-4 text-sm font-bold text-[#3F424A] hover:bg-[#E2ECE7]"
+                    className="inline-flex min-h-[44px] items-center rounded-full border border-[#BCC4AE] bg-white px-4 text-sm font-bold text-[#3F424A] hover:bg-[#E2ECE7]"
                   >
                     {item.label}
                   </Link>

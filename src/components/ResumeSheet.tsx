@@ -93,7 +93,7 @@ export function ResumeSheet({
       <article className="rounded-2xl border-2 border-[#1B1C20] bg-white px-5 pt-5 pb-1">
         <div className="flex items-start justify-between gap-3 border-b-2 border-[#1B1C20] pb-4">
           <div className="flex items-start gap-3 min-w-0">
-            <div className="flex h-[76px] w-[66px] shrink-0 items-end justify-center overflow-hidden rounded-xl border-2 border-[#C4D5CC] bg-[#EEF3F0] pt-1">
+            <div className="flex h-[76px] w-[66px] shrink-0 items-end justify-center overflow-hidden rounded-xl border-2 border-[#BCC4AE] bg-[#E2E6DA] pt-1">
               <img
                 src={candidateAvatarSrc(candidate, payload.candidates)}
                 alt=""
@@ -132,7 +132,7 @@ export function ResumeSheet({
             {candidate.recommendedBy.map((item) => (
               <span
                 key={item.modelId}
-                className="rounded-lg border border-[#C4D5CC] bg-[#EEF3F0] px-2.5 py-1 text-xs font-bold text-[#1B1C20]"
+                className="rounded-lg border border-[#BCC4AE] bg-[#E2E6DA] px-2.5 py-1 text-xs font-bold text-[#1B1C20]"
               >
                 {item.modelName} ({item.position}순위)
               </span>
@@ -210,7 +210,7 @@ export function ResumeSheet({
           <button
             type="button"
             onClick={() => setConfirmingHire(true)}
-            className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#D2402C] px-5 text-base font-extrabold text-white shadow-md hover:bg-[#BE3523]"
+            className="btn-stamp flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#C93524] px-5 text-base font-extrabold text-white hover:bg-[#B02B1C]"
           >
             <Stamp className="h-5 w-5" aria-hidden="true" />
             이 지원자로 합격 정하기
@@ -227,7 +227,7 @@ export function ResumeSheet({
               <button
                 type="button"
                 onClick={() => onConfirmHire(candidate, candidate.summaryReason)}
-                className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl bg-[#D2402C] px-3 text-sm font-extrabold text-white hover:bg-[#BE3523]"
+                className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl bg-[#C93524] px-3 text-sm font-extrabold text-white hover:bg-[#BE3523]"
               >
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                 네, 채용 확정!
@@ -235,7 +235,7 @@ export function ResumeSheet({
               <button
                 type="button"
                 onClick={() => setConfirmingHire(false)}
-                className="flex min-h-[48px] items-center justify-center rounded-xl border border-[#C0D2C8] bg-white px-3 text-sm font-bold text-[#1B1C20] hover:bg-[#EEF3F0]"
+                className="flex min-h-[48px] items-center justify-center rounded-xl border border-[#BCC4AE] bg-white px-3 text-sm font-bold text-[#1B1C20] hover:bg-[#E2E6DA]"
               >
                 취소할래요
               </button>
@@ -270,7 +270,7 @@ export function ResumeSheet({
                 readOnly
                 aria-label="생성된 결재 요청 링크"
                 value={approvalUrl}
-                className="min-h-[42px] w-full rounded-xl border border-[#C0D2C8] bg-white px-3 text-xs text-[#1B1C20]"
+                className="min-h-[42px] w-full rounded-xl border border-[#BCC4AE] bg-white px-3 text-xs text-[#1B1C20]"
               />
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -283,7 +283,7 @@ export function ResumeSheet({
                 </button>
                 <a
                   href={approvalUrl}
-                  className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-[#1B1C20] bg-white px-3 text-xs font-bold text-[#1B1C20] hover:bg-[#EEF3F0]"
+                  className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-[#1B1C20] bg-white px-3 text-xs font-bold text-[#1B1C20] hover:bg-[#E2E6DA]"
                 >
                   결재 화면 미리보기 →
                 </a>
