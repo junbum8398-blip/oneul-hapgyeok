@@ -70,9 +70,14 @@ export function PositionPicker({ positions, featured, live = false, onSelectPosi
   // 첫 화면에서도 탈락 면접 결과를 한 줄로 보여 줍니다.
   const elim = featured ? runElimination(featured.candidates, featured.position.kind, featured.position.recommendedQuestions) : [];
   const lastKept = elim.at(-1)?.kept ?? [];
+  const winnerProfile = lastKept.length === 1 ? featured?.candidates.find((c) => c.id === lastKept[0].id) : undefined;
   const featuredElim =
     elim.length > 0
-      ? `탈락 면접: 질문 ${elim.length}개로 ${featured!.candidates.length}곳 → ${lastKept.length}곳${lastKept.length === 1 ? ` (${lastKept[0].name})` : ''}`
+      ? {
+          headline: `질문 ${elim.length}개로 ${featured!.candidates.length}곳 → ${lastKept.length}곳`,
+          winner: winnerProfile?.name ?? null,
+          winnerRank: winnerProfile?.rank ?? null,
+        }
       : null;
   const [kind, setKind] = useState<DomainKind>('restaurant');
   const [selectedGroup, setSelectedGroup] = useState<string>('');
@@ -148,7 +153,7 @@ export function PositionPicker({ positions, featured, live = false, onSelectPosi
               <span className="text-[#FF6B57]">면접 보고</span> 한 곳만 뽑으세요
             </h1>
             <p className="mt-2 text-[13px] leading-relaxed text-[#B7CFC4]">
-              친구랑 밥집 하나, 가족이랑 카페 하나 고르는 고민을 면접으로 끝내세요.
+              단톡방에서 오늘 저녁 장소를 정해야 하는데 "아무거나"만 올라올 때, 같이 갈 사람들의 조건으로 후보를 떨어뜨려 한 곳만 남기세요.
             </p>
             <p className="mt-1.5 text-[12px] leading-relaxed text-[#9DBBAE]">
               순위는 매주 새로 나와요. 뽑은 곳은 이 기기에 저장해 두고, 다시 오면 순위가 어떻게 바뀌었는지 알려 드려요.
@@ -165,16 +170,33 @@ export function PositionPicker({ positions, featured, live = false, onSelectPosi
         </div>
 
         {featured && featured.candidates.length > 0 && onOpenFeatured && (
-          <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-white/15 bg-white/[0.07] px-3.5 py-2.5">
+          <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-white/15 bg-white/[0.07] px-3.5 py-3">
             <div className="min-w-0">
-              <div className="text-xs font-extrabold text-[#EEF3F0]">
-                {featured.position.groupLabel} 지원자 {featured.candidates.length}곳 대기 중
+              <div className="text-xs font-extrabold text-[#9DBBAE]">
+                {featured.position.groupLabel} {featured.position.situationLabel} · 탈락 면접 미리 보기
               </div>
-              {featuredElim && (
-                <div className="mt-0.5 text-[12px] font-bold text-white">{featuredElim}</div>
+              {featuredElim ? (
+                <>
+                  <div className="mt-1 font-editorial text-[19px] font-black leading-snug text-white">{featuredElim.headline}</div>
+                  <ol className="mt-1.5 flex flex-col gap-0.5 text-[12px] leading-snug text-[#C9DCD2]">
+                    {elim.map((r, i) => (
+                      <li key={r.question}>
+                        Q{i + 1}. {r.question} <span className="font-extrabold text-white">{r.before}→{r.kept.length}</span>
+                      </li>
+                    ))}
+                  </ol>
+                  {featuredElim.winner && (
+                    <div className="mt-1.5 text-[13px] font-extrabold text-white">
+                      남은 곳: {featuredElim.winner}{' '}
+                      <span className="font-bold text-[#9DBBAE]">(종합 {featuredElim.winnerRank}위)</span>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="text-xs font-extrabold text-[#EEF3F0]">지원자 {featured.candidates.length}곳 대기 중</div>
               )}
-              <div className="truncate text-[11px] text-[#B7CFC4]">
-                {featured.candidates.slice(0, 2).map((c, i) => (
+              <div className="mt-1.5 truncate text-[11px] text-[#B7CFC4]">
+                지원자 {featured.candidates.slice(0, 2).map((c, i) => (
                   <span key={c.id}>
                     {i > 0 && ' · '}
                     {live && c.slug ? (
@@ -206,7 +228,7 @@ export function PositionPicker({ positions, featured, live = false, onSelectPosi
                 e.preventDefault();
                 onOpenFeatured();
               }}
-              className="inline-flex min-h-[38px] shrink-0 items-center rounded-xl bg-[#D2402C] px-3 text-xs font-extrabold text-white hover:bg-[#BE3523]"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#D2402C] px-3 text-sm font-extrabold text-white hover:bg-[#BE3523]"
             >
               바로 면접 →
             </a>

@@ -35,7 +35,9 @@ export default async function JobPage({ params, searchParams }: Props) {
   const slug = decodeParam((await params).slug);
   const sp = (await searchParams) ?? {};
   // 탈락 면접 조건(?q=)과 뺄 지원자(?x=). 같은 주소면 언제 열어도 같은 결과가 나옵니다.
-  const conditions = { questions: list(sp.q), excluded: list(sp.x) };
+  const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.slice(0, 40) || undefined;
+  // 링크를 만든 주(?w=)와 그때 남은 곳(?r=). 주차가 바뀌면 달라진 결과를 알려 줍니다.
+  const conditions = { questions: list(sp.q), excluded: list(sp.x), week: one(sp.w), winner: one(sp.r) };
   if (slug.startsWith(CATEGORY_SLUG_PREFIX)) redirect(positionPath(slug));
   let payload;
   try {

@@ -17,7 +17,7 @@ interface CandidateListProps {
   payload: CandidateListPayload;
   rejectedIds: string[];
   rejectionNotice: string | null;
-  conditions?: { questions: string[]; excluded: string[] };
+  conditions?: { questions: string[]; excluded: string[]; week?: string; winner?: string };
   onQuestionsChange?: (questions: string[]) => void;
   onBack: () => void;
   /** question이 있으면 면접실에서 그 질문을 바로 묻습니다. */
@@ -131,6 +131,8 @@ export function CandidateList({
             candidates={activeCandidates}
             initialQuestions={conditions?.questions}
             excludedIds={conditions?.excluded}
+            linkWeek={conditions?.week}
+            linkWinner={conditions?.winner}
             onQuestionsChange={onQuestionsChange}
             onInterview={onStartInterview}
             onOpenResume={onOpenResume}

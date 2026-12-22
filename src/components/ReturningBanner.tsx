@@ -43,6 +43,8 @@ export function ReturningBanner({
           href={`${positionPath(record.positionSlug)}?${new URLSearchParams([
             ...record.conditions.map((q) => ['q', q] as [string, string]),
             ['x', record.candidateId],
+            ['w', record.weekStart],
+            ['r', record.candidateName],
           ]).toString()}`}
           className="mt-1 flex min-h-[44px] items-center text-[13px] font-extrabold text-[#1F6E54]"
         >

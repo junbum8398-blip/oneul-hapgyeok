@@ -38,7 +38,7 @@ interface HiringAppProps {
   payload?: CandidateListPayload;
   initialCandidate?: CandidateProfile;
   /** 주소로 받은 탈락 면접 조건 */
-  conditions?: { questions: string[]; excluded: string[] };
+  conditions?: { questions: string[]; excluded: string[]; week?: string; winner?: string };
 }
 
 /** 채용 과정 전체. 첫 화면, 자리, 이력서 주소가 같은 화면을 서로 다른 단계에서 시작합니다. */

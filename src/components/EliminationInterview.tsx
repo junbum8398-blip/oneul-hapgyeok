@@ -22,6 +22,9 @@ interface Props {
   initialQuestions?: string[];
   /** 주소(?x=)로 뺀 지원자. 지난번에 뽑은 곳을 빼고 다시 뽑을 때 씁니다. */
   excludedIds?: string[];
+  /** 링크를 만든 주와 그때 남은 곳 */
+  linkWeek?: string;
+  linkWinner?: string;
   onQuestionsChange?: (questions: string[]) => void;
   onInterview: (picked: CandidateProfile[], question?: string) => void;
   onOpenResume: (candidate: CandidateProfile) => void;
@@ -38,11 +41,13 @@ const eunNeun = (name: string) => {
   return code >= 0 && code <= 11171 && code % 28 === 0 ? `${name}는` : code >= 0 && code <= 11171 ? `${name}은` : `${name}은(는)`;
 };
 
-/** 조건을 주소에 남겨, 새로고침하거나 보내도 같은 결과가 나오게 합니다. */
-function conditionUrl(questions: string[], excluded: string[]): string {
+/** 조건을 주소에 남겨, 새로고침하거나 보내도 같은 결과가 나오게 합니다. 만든 주와 그때 남은 곳도 함께 남깁니다. */
+function conditionUrl(questions: string[], excluded: string[], week?: string, winner?: string | null): string {
   const qs = new URLSearchParams();
   for (const q of questions) qs.append('q', q);
   for (const x of excluded) qs.append('x', x);
+  if (questions.length && week) qs.set('w', week);
+  if (questions.length && winner) qs.set('r', winner);
   const s = qs.toString();
   return `${window.location.pathname}${s ? `?${s}` : ''}`;
 }
@@ -56,6 +61,8 @@ export function EliminationInterview({
   candidates,
   initialQuestions = [],
   excludedIds = [],
+  linkWeek,
+  linkWinner,
   onQuestionsChange,
   onInterview,
   onOpenResume,
@@ -82,7 +89,8 @@ export function EliminationInterview({
   useEffect(() => {
     onQuestionsChange?.(questions);
     if (!touched.current) return;
-    window.history.replaceState(window.history.state, '', conditionUrl(manualQs ?? [], excludedIds));
+    const won = remaining.length === 1 ? remaining[0].name : null;
+    window.history.replaceState(window.history.state, '', conditionUrl(manualQs ?? [], excludedIds, payload.weekStart, won));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [questions.join('|')]);
 
@@ -113,7 +121,7 @@ export function EliminationInterview({
   }
 
   async function sendConditions() {
-    const url = `${window.location.origin}${conditionUrl(questions, excludedIds)}`;
+    const url = `${window.location.origin}${conditionUrl(questions, excludedIds, payload.weekStart, winner?.name)}`;
     const text = `[오늘의 합격] ${payload.position.groupLabel} 고르는 중이야. 내 조건: ${questions.map(bare).join(', ') || '아직 없음'}. 링크 열어서 네 조건도 하나 붙여서 다시 보내 줘.`;
     try {
       if (navigator.share) await navigator.share({ title: '오늘의 합격 조건', text, url });
@@ -145,6 +153,14 @@ export function EliminationInterview({
               : winner
                 ? `순위 1위 ${iGa(winner.name)} 끝까지 남았어요.`
                 : `순위 1위 ${leaderName}도 아직 남아 있어요.`}
+          </p>
+        )}
+        {fromLink && linkWeek && linkWeek !== payload.weekStart && (
+          <p role="status" className="mt-2 rounded-lg bg-white/10 px-2.5 py-1.5 text-[12px] leading-relaxed text-[#F4E9C8]">
+            이 링크는 {linkWeek} 주 자료로 만든 조건이에요. 지금은 {payload.weekStart} 주 자료로 다시 계산했어요.
+            {linkWinner && (winner?.name !== linkWinner
+              ? ` 그때 남은 곳: ${linkWinner} → 지금: ${winner ? winner.name : `${left}곳`}.`
+              : ` 그때와 같은 ${iGa(linkWinner)} 남았어요.`)}
           </p>
         )}
         {excluded.length > 0 && (
