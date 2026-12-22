@@ -180,10 +180,14 @@ export function InterviewRoom({
 
       {/* 다크 3인 착석 합동 면접 스테이지 (스포트라이트 + 발언 마이크 파형) */}
       <div className="stage-spotlight relative mb-5 overflow-hidden rounded-3xl px-4 py-4 text-[#E2E6DA] shadow-md">
-        <div
-          aria-hidden="true"
-          className="spotlight-beam pointer-events-none absolute -top-2 left-1/2 h-64 w-56 -translate-x-1/2"
-        />
+        {/* 빛줄기는 봉투를 열어 뽑은 지원자 좌석 위에만 떨어집니다 */}
+        {revealedCand && activeSeats.length > 0 && (
+          <div
+            aria-hidden="true"
+            style={{ left: `${((Math.max(0, activeSeats.findIndex((c) => c.id === revealedCand.id)) + 0.5) / activeSeats.length) * 100}%` }}
+            className="spotlight-beam pointer-events-none absolute -top-2 h-64 w-40 -translate-x-1/2 transition-[left] duration-500"
+          />
+        )}
         <div className="relative z-10 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <img

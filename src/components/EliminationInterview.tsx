@@ -157,10 +157,12 @@ export function EliminationInterview({
   return (
     <section aria-labelledby="elimination" className="mb-4 overflow-hidden rounded-2xl border border-[#C8CEBC] bg-[#FAFBF7]">
       <div className="stage-spotlight relative overflow-hidden px-4 pb-4 pt-3.5 text-white">
-        {winner && (
+        {/* 빛줄기는 남은 곳의 좌석 위에만 떨어집니다 (좌석이 없으면 빛도 없음) */}
+        {stageSeats.length > 0 && (
           <div
             aria-hidden="true"
-            className="spotlight-beam pointer-events-none absolute -top-2 left-1/2 h-64 w-52 -translate-x-1/2"
+            style={{ left: `${((stageSeats.findIndex((s) => s.isWin) + 0.5) / stageSeats.length) * 100}%` }}
+            className="spotlight-beam pointer-events-none absolute -top-2 h-64 w-52 -translate-x-1/2 transition-[left] duration-500"
           />
         )}
         <div className="relative z-10">

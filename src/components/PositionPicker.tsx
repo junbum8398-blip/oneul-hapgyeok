@@ -152,10 +152,6 @@ export function PositionPicker({ positions, featured, findings, live = false, on
     <section className="animate-fade-up">
       {/* 다크 면접 대기실 히어로 보드 (스포트라이트 조명) */}
       <div className="stage-spotlight relative mb-6 overflow-hidden rounded-3xl px-5 py-5 text-[#E2E6DA] shadow-md">
-        <div
-          aria-hidden="true"
-          className="spotlight-beam pointer-events-none absolute -top-2 left-1/2 h-64 w-60 -translate-x-1/2"
-        />
         <div className="relative z-10 flex items-center justify-between gap-3">
           <div>
             <h1 className="font-editorial text-[24px] font-black leading-snug tracking-tight text-[#E2E6DA]">
