@@ -2,6 +2,10 @@
 
 # 오늘의 합격
 
+<img src="public/og-screens.png" width="600" alt="실제 휴대폰 화면 두 장: 탈락 면접에서 성동구 맛집 10곳이 질문 2개로 1곳(소문난성수감자탕)만 남고, 첫 화면 미리 보기에 AI 원문 근거가 보인다. 출처: GenRank.com 2026-12-20 주">
+
+실제 휴대폰 화면 원본: https://raw.githubusercontent.com/junbum8398-blip/oneul-hapgyeok/main/public/og-screens.png
+
 여러 AI가 추천한 식당, 물건, 영화, 놀러 갈 곳을 **지원자**로 불러 면접 보고, 딱 한 곳을 뽑는 모바일 우선 웹 서비스입니다.
 
 - 써 보기: https://oneul-hapgyeok.vercel.app
