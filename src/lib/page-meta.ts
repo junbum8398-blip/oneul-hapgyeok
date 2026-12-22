@@ -8,7 +8,7 @@ export const SCREENS_OG: OgImage = {
   url: '/og-screens.png',
   width: 1200,
   height: 630,
-  alt: '실제 휴대폰 화면 두 장: 탈락 면접에서 성동구 맛집 10곳이 질문 2개로 1곳(소문난성수감자탕)만 남고, 첫 화면 미리 보기에 AI 원문 근거가 보인다. 출처: GenRank.com 2026-12-20 주',
+  alt: '실제 휴대폰 화면 두 장: 탈락 면접에서 성동구 맛집 10곳이 조건 2개로 1곳(소문난성수감자탕, 종합 3위)만 남고 그 좌석에 스포트라이트가 켜졌으며, 종합 1위 고우성수는 근거 부족으로 탈락. 오른쪽은 짧아진 첫 화면. 출처: GenRank.com 2026-12-20 주',
 };
 
 export function pageMeta(title: string, description: string, path: string, images?: OgImage[]): Metadata {

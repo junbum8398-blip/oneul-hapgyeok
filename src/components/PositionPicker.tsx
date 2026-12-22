@@ -162,15 +162,14 @@ export function PositionPicker({ positions, featured, findings, live = false, on
             <p className="mt-2 text-[13px] leading-relaxed text-[#B7CFC4]">
               단톡방에서 오늘 저녁 장소를 정해야 하는데 "아무거나"만 올라올 때, 같이 갈 사람들의 조건으로 후보를 떨어뜨려 한 곳만 남기세요.
             </p>
-            <p className="mt-1.5 text-[12px] leading-relaxed text-[#9DBBAE]">
-              순위는 매주 새로 나와요.{' '}
-              {countdown && (
+            {countdown && (
+              <p className="mt-1.5 text-[12px] leading-relaxed text-[#9DBBAE]">
+                순위는 매주 새로 나와요 ·{' '}
                 <span className="font-extrabold text-white">
-                  다음 순위 {countdown.next.slice(5).replace('-', '/')}(일) · {dDay(countdown.days)}.{' '}
+                  다음 순위 {countdown.next.slice(5).replace('-', '/')}(일) {dDay(countdown.days)}
                 </span>
-              )}
-              뽑은 곳은 이 기기에 저장해 두고, 다시 오면 순위가 어떻게 바뀌었는지 알려 드려요.
-            </p>
+              </p>
+            )}
           </div>
           <img
             src="/icons/hero-clipboard.webp"
@@ -183,15 +182,37 @@ export function PositionPicker({ positions, featured, findings, live = false, on
         </div>
 
         {featured && featured.candidates.length > 0 && onOpenFeatured && (
-          <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-white/15 bg-white/[0.07] px-3.5 py-3">
-            <div className="min-w-0">
-              <div className="text-xs font-extrabold text-[#9DBBAE]">
-                {featured.position.groupLabel} {featured.position.situationLabel} · 탈락 면접 미리 보기
+          <div className="mt-4 rounded-2xl border border-white/15 bg-white/[0.07] px-3.5 py-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-xs font-extrabold text-[#9DBBAE]">
+                  {featured.position.groupLabel} {featured.position.situationLabel}
+                </div>
+                <div className="mt-0.5 font-editorial text-[17px] font-black leading-snug text-white whitespace-nowrap">
+                  {featuredElim ? featuredElim.headline : `지원자 ${featured.candidates.length}곳 대기 중`}
+                </div>
               </div>
+              <a
+                href={positionPath(featured.position.slug)}
+                onClick={(e) => {
+                  if (!isPlainClick(e)) return;
+                  e.preventDefault();
+                  onOpenFeatured();
+                }}
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl bg-[#C93524] px-3.5 text-sm font-extrabold text-white hover:bg-[#BE3523]"
+              >
+                바로 면접 →
+              </a>
+            </div>
+            {/* 미리 보기 내용은 접어 둡니다. 닫혀 있어도 첫 HTML에는 들어 있습니다. */}
+            <details className="group">
+              <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between text-[12px] font-extrabold text-[#C9DCD2] [&::-webkit-details-marker]:hidden">
+                어떻게 1곳이 남았는지 미리 보기
+                <span aria-hidden="true" className="text-base font-medium group-open:rotate-45">+</span>
+              </summary>
               {featuredElim ? (
                 <>
-                  <div className="mt-1 font-editorial text-[19px] font-black leading-snug text-white">{featuredElim.headline}</div>
-                  <ol className="mt-1.5 flex flex-col gap-0.5 text-[12px] leading-snug text-[#C9DCD2]">
+                  <ol className="flex flex-col gap-0.5 text-[12px] leading-snug text-[#C9DCD2]">
                     {elim.map((r, i) => (
                       <li key={r.question}>
                         Q{i + 1}. {r.question} <span className="font-extrabold text-white">{r.before}→{r.kept.length}</span>
@@ -222,9 +243,7 @@ export function PositionPicker({ positions, featured, findings, live = false, on
                     </div>
                   )}
                 </>
-              ) : (
-                <div className="text-xs font-extrabold text-[#E2E6DA]">지원자 {featured.candidates.length}곳 대기 중</div>
-              )}
+              ) : null}
               <div className="mt-1.5 truncate text-[11px] text-[#B7CFC4]">
                 지원자 {featured.candidates.slice(0, 2).map((c, i) => (
                   <span key={c.id}>
@@ -250,18 +269,7 @@ export function PositionPicker({ positions, featured, findings, live = false, on
                   GenRank.com 질문 원문 보기
                 </a>
               )}
-            </div>
-            <a
-              href={positionPath(featured.position.slug)}
-              onClick={(e) => {
-                if (!isPlainClick(e)) return;
-                e.preventDefault();
-                onOpenFeatured();
-              }}
-              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#C93524] px-3 text-sm font-extrabold text-white hover:bg-[#BE3523]"
-            >
-              바로 면접 →
-            </a>
+            </details>
           </div>
         )}
       </div>
