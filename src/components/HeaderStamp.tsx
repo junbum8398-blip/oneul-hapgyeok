@@ -28,7 +28,7 @@ export function HeaderStamp({ mode, weekStart, stale, questionSlug, onResetHome 
             e.preventDefault();
             onResetHome();
           }}
-          className="flex items-center gap-2 text-left rounded-lg py-1 hover:opacity-80"
+          className="flex min-h-[44px] items-center gap-2 rounded-lg text-left hover:opacity-80"
           aria-label="오늘의 합격 처음으로 돌아가기"
         >
           <BadgeIcon className="h-8 w-8" />

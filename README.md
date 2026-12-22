@@ -26,8 +26,8 @@
 | 휴대폰(기본) | 한 칸, 서류 한 장 최대 520px (`src/components/PageShell.tsx:13`), 좌우 여백 20px, 아래 고정 버튼 52px + 아이폰 홈 막대 여백 (`CandidateList.tsx` `safe-area-inset-bottom`) |
 | 430px 미만 | 명단 줄의 "GenRank" 글자를 숨기고 아이콘만 남겨 한 줄 유지 (`CandidateList.tsx` `max-[429px]:sr-only`) |
 | PC 1024px 이상 | 지원자 명단 화면이 1040px로 넓어지고 2단: 왼쪽 탈락 면접, 오른쪽 지원자 명단 (`src/components/HiringApp.tsx:262` `lg:max-w-[1040px]`, `CandidateList.tsx:128` `lg:grid-cols-2`). 실측 칸 폭: 1024px에서 480px×2, 1280px에서 488px×2 |
-| 가로 넘침 실측 | `document.documentElement.scrollWidth`가 화면 폭과 같음: 360/390/430/1024/1280px 모두 360/390/430/1024/1280 (첫 화면, 지원자 명단, 전체 종류, 지원자 이력서 4개 화면) |
-| 누름 영역 | 주요 버튼과 목록 줄 높이 44px 이상 (`min-h-[44px]` 27곳), 지원자 한 줄 69px |
+| 자동 검사 | [`docs/mobile-check.md`](docs/mobile-check.md): `scripts/check-mobile.mjs`(`npm run check:mobile`)가 헤드리스 Chrome으로 320/360/390/430/1024/1280px마다 5개 화면을 열어 잰 결과. 가로 넘침 없음(scrollWidth = 화면 폭), 글자 잘림·화면 밖 0곳, 버튼·입력칸·단독 링크 높이 44px 이상, 첫 화면 → 명단 → 면접 → 이력서 → 합격 → 합격 통지서 그림(1080×1350)까지 실제로 눌러 통과. 처음 돌렸을 때 44px 미만이던 링크·버튼 10종류(뒤로 가기 40px, GenRank 링크 32~36px 등)를 고치고 다시 돌려 모두 통과 |
+| 누름 영역 | 버튼·입력칸·단독 링크 모두 높이 44px 이상 (자동 검사로 확인), 지원자 한 줄 69px. 문장 속 글자 링크(출처 등)는 WCAG 2.5.8 예외 |
 | 움직임 | 화면 바뀔 때 0.45초 올라옴, 누르면 0.97배, '동작 줄이기' 켜면 모두 끔 (`globals.css` `prefers-reduced-motion`) |
 | 흔한 AI 모양 안 씀 | 보라·파랑 그라데이션, 이모지 아이콘, 왼쪽 색 띠 카드, 유리 효과 없음. 빨강은 합격 도장과 다음 단계 버튼에만 |
 

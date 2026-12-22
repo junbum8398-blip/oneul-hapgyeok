@@ -74,7 +74,7 @@ export function CandidateList({
       <button
         type="button"
         onClick={onBack}
-        className="mb-3 inline-flex min-h-[40px] items-center gap-1 text-sm font-bold text-[#5C5F66] hover:text-[#1B1C20]"
+        className="mb-3 inline-flex min-h-[44px] items-center gap-1 text-sm font-bold text-[#5C5F66] hover:text-[#1B1C20]"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         다른 자리 고르기

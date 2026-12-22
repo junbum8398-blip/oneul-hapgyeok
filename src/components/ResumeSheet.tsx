@@ -83,7 +83,7 @@ export function ResumeSheet({
       <button
         type="button"
         onClick={onBack}
-        className="mb-3 inline-flex min-h-[40px] items-center gap-1 text-sm font-bold text-[#5C5F66] hover:text-[#1B1C20]"
+        className="mb-3 inline-flex min-h-[44px] items-center gap-1 text-sm font-bold text-[#5C5F66] hover:text-[#1B1C20]"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         이전 화면으로
@@ -181,7 +181,7 @@ export function ResumeSheet({
                     href={cit.url}
                     target="_blank"
                     rel="noopener"
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1F6E54] underline underline-offset-2 hover:text-[#144B39]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#1F6E54] underline underline-offset-2 hover:text-[#144B39]"
                   >
                     <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span className="break-all">{cit.title ?? cit.domain ?? cit.url}</span>

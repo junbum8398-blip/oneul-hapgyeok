@@ -245,7 +245,7 @@ export function PositionPicker({ positions, featured, findings, live = false, on
                   href={genRankUrl({ questionSlug: featured.position.slug, categoryKey: featured.position.categoryKey })}
                   target="_blank"
                   rel="noopener"
-                  className="mt-0.5 inline-block text-[11px] text-[#B7CFC4] underline underline-offset-2"
+                  className="inline-flex min-h-[44px] items-center text-[11px] text-[#B7CFC4] underline underline-offset-2"
                 >
                   GenRank.com 질문 원문 보기
                 </a>

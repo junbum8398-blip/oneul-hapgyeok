@@ -229,7 +229,7 @@ export function EliminationInterview({
                   href={genRankBrandUrl(winner.slug)}
                   target="_blank"
                   rel="noopener"
-                  className="inline-flex min-h-[32px] items-center gap-0.5 text-[12px] font-semibold text-[#5C5F66] underline underline-offset-2"
+                  className="inline-flex min-h-[44px] items-center gap-0.5 text-[12px] font-semibold text-[#5C5F66] underline underline-offset-2"
                 >
                   GenRank.com 기록
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />

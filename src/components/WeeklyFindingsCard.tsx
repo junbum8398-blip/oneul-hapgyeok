@@ -20,9 +20,9 @@ export function WeeklyFindingsCard({ findings }: { findings: WeeklyFindings }) {
       </p>
       <ul className="mt-3 flex flex-col divide-y divide-[#E2ECE7]">
         {spots.map((s) => (
-          <li key={s.slug} className="py-2.5">
-            <div className="flex items-baseline justify-between gap-2">
-              <a href={positionPath(s.slug)} className="text-[14px] font-extrabold text-[#1B1C20] underline-offset-2 hover:underline">
+          <li key={s.slug} className="pb-2">
+            <div className="flex items-center justify-between gap-2">
+              <a href={positionPath(s.slug)} className="inline-flex min-h-[44px] items-center text-[14px] font-extrabold text-[#1B1C20] underline-offset-2 hover:underline">
                 {s.label}
               </a>
               <span className="shrink-0 text-[13px] font-extrabold text-[#1F6E54]">
