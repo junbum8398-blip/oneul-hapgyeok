@@ -27,6 +27,8 @@ interface InterviewRoomProps {
   candidates: CandidateProfile[];
   /** 명단의 면접 결과표에서 고른 질문. 들어오자마자 묻습니다. */
   firstQuestion?: string;
+  /** 명단의 '블라인드' 버튼으로 들어오면 이름과 순위를 가린 채 시작합니다. */
+  startBlind?: boolean;
   onFirstAsked?: () => void;
   onBack: () => void;
   onOpenResume: (candidate: CandidateProfile) => void;
@@ -50,6 +52,7 @@ export function InterviewRoom({
   payload,
   candidates,
   firstQuestion,
+  startBlind = false,
   onFirstAsked,
   onBack,
   onOpenResume,
@@ -60,7 +63,7 @@ export function InterviewRoom({
   const [customUsed, setCustomUsed] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [blindMode, setBlindMode] = useState(false);
+  const [blindMode, setBlindMode] = useState(startBlind);
   const [revealedId, setRevealedId] = useState<string | null>(null);
   const [blindShared, setBlindShared] = useState(false);
 

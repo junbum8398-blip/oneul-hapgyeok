@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowLeft, Check, ExternalLink, MessageSquare } from 'lucide-react';
+import { ArrowLeft, Check, ExternalLink, EyeOff, MessageSquare } from 'lucide-react';
 import { Fold } from '@/components/Fold';
 import { MoreButton } from '@/components/MoreButton';
 import { SourceNote } from '@/components/SourceNote';
@@ -21,7 +21,7 @@ interface CandidateListProps {
   onQuestionsChange?: (questions: string[]) => void;
   onBack: () => void;
   /** question이 있으면 면접실에서 그 질문을 바로 묻습니다. */
-  onStartInterview: (selected: CandidateProfile[], question?: string) => void;
+  onStartInterview: (selected: CandidateProfile[], question?: string, blind?: boolean) => void;
   onOpenResume: (candidate: CandidateProfile) => void;
 }
 
@@ -59,13 +59,9 @@ export function CandidateList({
     });
   }
 
-  function handleInterviewClick() {
-    if (selectedIds.length > 0) {
-      const picked = activeCandidates.filter((c) => selectedIds.includes(c.id));
-      onStartInterview(picked);
-    } else {
-      onStartInterview(activeCandidates.slice(0, 3));
-    }
+  function handleInterviewClick(blind = false) {
+    const picked = selectedIds.length > 0 ? activeCandidates.filter((c) => selectedIds.includes(c.id)) : activeCandidates.slice(0, 3);
+    onStartInterview(picked, undefined, blind);
   }
 
   return (
@@ -233,13 +229,22 @@ export function CandidateList({
       {/* 하단 고정 면접 시작 바. 움직이는 요소 안에 두면 화면에 고정되지 않아 밖에 둡니다. */}
       {activeCandidates.length > 0 && (
         <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#C8CEBC] bg-[#E2E6DA] px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-          <div className="mx-auto max-w-[480px]">
+          <div className="mx-auto flex max-w-[480px] gap-2">
             <button
               type="button"
-              onClick={handleInterviewClick}
-              className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#C93524] px-5 text-base font-extrabold text-white shadow-md hover:bg-[#BE3523]"
+              onClick={() => handleInterviewClick(true)}
+              aria-label="이름과 순위를 가리고 블라인드로 면접 보기"
+              className="flex min-h-[52px] shrink-0 flex-col items-center justify-center rounded-2xl border border-[#162920] bg-white px-2.5 text-[#162920] hover:bg-[#EEF1E8]"
             >
-              <MessageSquare className="h-5 w-5" aria-hidden="true" />
+              <EyeOff className="h-4 w-4" aria-hidden="true" />
+              <span className="text-[12px] font-extrabold leading-tight">블라인드</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleInterviewClick()}
+              className="flex min-h-[52px] min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#C93524] px-3 text-[15px] font-extrabold min-[360px]:text-base text-white shadow-md hover:bg-[#BE3523]"
+            >
+              <MessageSquare className="h-5 w-5 shrink-0 max-[359px]:hidden" aria-hidden="true" />
               {selectedIds.length > 0
                 ? `선택한 ${selectedIds.length}명 면접 시작하기`
                 : `1~${Math.min(3, activeCandidates.length)}위 바로 면접 시작하기`}

@@ -57,6 +57,7 @@ export function HiringApp({ home, featured, findings, payload, initialCandidate,
   const [errorState, setErrorState] = useState<{ message: string; retrySlug?: string } | null>(null);
 
   const [interviewees, setInterviewees] = useState<CandidateProfile[]>([]);
+  const [startBlind, setStartBlind] = useState(false);
   const [firstQuestion, setFirstQuestion] = useState<string | undefined>(undefined);
   const [chosenQuestions, setChosenQuestions] = useState<string[]>([]);
   const [activeResume, setActiveResume] = useState<CandidateProfile | null>(initialCandidate ?? null);
@@ -317,9 +318,10 @@ export function HiringApp({ home, featured, findings, payload, initialCandidate,
             conditions={conditions}
             onQuestionsChange={setChosenQuestions}
             onBack={handleResetHome}
-            onStartInterview={(picked, question) => {
+            onStartInterview={(picked, question, blind) => {
               setInterviewees(picked);
               setFirstQuestion(question);
+              setStartBlind(Boolean(blind));
               go('interview');
             }}
             onOpenResume={openResume('candidates')}
@@ -332,6 +334,7 @@ export function HiringApp({ home, featured, findings, payload, initialCandidate,
             payload={candidatePayload}
             candidates={interviewees}
             firstQuestion={firstQuestion}
+            startBlind={startBlind}
             onFirstAsked={() => setFirstQuestion(undefined)}
             onBack={() => go('candidates')}
             onOpenResume={openResume('interview')}

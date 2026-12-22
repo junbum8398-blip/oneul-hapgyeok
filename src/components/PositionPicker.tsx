@@ -96,7 +96,10 @@ export function PositionPicker({ positions, featured, findings, live = false, on
   const [isMatching, setIsMatching] = useState(false);
 
   const filteredByKind = positions.filter((p) => p.kind === kind);
-  const groups = [...new Set(filteredByKind.map((p) => p.groupLabel))];
+  // 위 미리 보기와 같은 지역(예: 성동구)을 첫 칩으로 두고 처음부터 골라 둡니다.
+  const featuredGroup = featured && featured.position.kind === kind ? featured.position.groupLabel : '';
+  const allGroups = [...new Set(filteredByKind.map((p) => p.groupLabel))];
+  const groups = allGroups.includes(featuredGroup) ? [featuredGroup, ...allGroups.filter((g) => g !== featuredGroup)] : allGroups;
   const activeGroup = selectedGroup && groups.includes(selectedGroup) ? selectedGroup : groups[0] ?? '';
   const shownGroups = showAllGroups ? groups : groups.slice(0, GROUP_LIMIT);
   const visiblePositions = activeGroup
