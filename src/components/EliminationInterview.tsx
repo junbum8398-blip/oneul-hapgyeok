@@ -9,7 +9,6 @@ import {
   eliminationChoices,
   leaderDrop,
   runElimination,
-  summarizeEvidenceGaps,
   withoutQuestion,
   type EliminationRound,
 } from '@/lib/interview';
@@ -54,8 +53,8 @@ function conditionUrl(questions: string[], excluded: string[], week?: string, wi
 }
 
 /**
- * 탈락 면접: 질문마다 AI 답변 원문에 근거가 없는 곳은 "근거 부족"으로 빠집니다.
- * 처음에는 미리 돌린 결과를, 주소에 조건이 있으면 그 조건의 결과를 보여 줍니다(서버에서도 같은 결과).
+ * 탈락 면접: 사용자가 조건(질문)을 누를 때마다 AI 답변 원문에 근거가 없는 곳이 "근거 부족"으로 빠집니다.
+ * 처음에는 아무도 떨어지지 않은 10곳에서 시작합니다. 주소에 조건이 있으면 그 조건의 결과를 보여 줍니다(서버에서도 같은 결과).
  */
 export function EliminationInterview({
   payload,
@@ -74,14 +73,10 @@ export function EliminationInterview({
   const fromLink = initialQuestions.length > 0;
 
   const auto = useMemo(() => runElimination(roster, kind, recommendedQuestions), [roster, kind, recommendedQuestions]);
-  const [manualQs, setManualQs] = useState<string[] | null>(fromLink ? initialQuestions : null);
+  const [manualQs, setManualQs] = useState<string[]>(fromLink ? initialQuestions : []);
   const [sent, setSent] = useState(false);
 
-  const result = useMemo(() => {
-    if (manualQs) return applyQuestions(roster, kind, manualQs);
-    const keptIds = new Set(auto.at(-1)?.kept.map((k) => k.id) ?? roster.map((c) => c.id));
-    return { rounds: auto, remaining: roster.filter((c) => keptIds.has(c.id)), skipped: [] as string[] };
-  }, [manualQs, roster, kind, auto]);
+  const result = useMemo(() => applyQuestions(roster, kind, manualQs), [manualQs, roster, kind]);
   const { rounds, remaining } = result;
   const questions = rounds.map((r) => r.question);
 
@@ -91,27 +86,18 @@ export function EliminationInterview({
     onQuestionsChange?.(questions);
     if (!touched.current) return;
     const won = remaining.length === 1 ? remaining[0].name : null;
-    window.history.replaceState(window.history.state, '', conditionUrl(manualQs ?? [], excludedIds, payload.weekStart, won));
+    window.history.replaceState(window.history.state, '', conditionUrl(manualQs, excludedIds, payload.weekStart, won));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [questions.join('|')]);
 
-  const choices = manualQs
-    ? eliminationChoices(remaining, kind, recommendedQuestions, questions).sort((a, b) => b.hits.length - a.hits.length)
-    : [];
-
-  if (auto.length === 0 && !fromLink) return null;
+  const choices = eliminationChoices(remaining, kind, recommendedQuestions, questions).sort((a, b) => b.hits.length - a.hits.length);
 
   const total = roster.length;
   const left = remaining.length;
   const winner = left === 1 ? remaining[0] : null;
   const leader = leaderDrop(roster, rounds);
   const leaderName = roster.length ? roster.reduce((a, b) => (b.rank < a.rank ? b : a)).name : '';
-  const evidenceGap = useMemo(
-    () => summarizeEvidenceGaps(roster, kind, recommendedQuestions),
-    [roster, kind, recommendedQuestions]
-  );
-
-  function change(next: string[] | null) {
+  function change(next: string[]) {
     touched.current = true;
     setSent(false);
     setManualQs(next);
@@ -154,6 +140,9 @@ export function EliminationInterview({
     ];
   }, [winner, rounds, roster]);
 
+  // 가를 질문이 하나도 없는 자리(자료가 적은 주)에서는 탈락 면접을 숨깁니다. 모든 훅 다음에 둡니다.
+  if (auto.length === 0 && !fromLink) return null;
+
   return (
     <section aria-labelledby="elimination" className="mb-4 overflow-hidden rounded-2xl border border-[#C8CEBC] bg-[#FAFBF7]">
       <div className="stage-spotlight relative overflow-hidden px-4 pb-4 pt-3.5 text-white">
@@ -167,7 +156,7 @@ export function EliminationInterview({
         )}
         <div className="relative z-10">
           <p className="text-[12px] font-bold text-[#9DBBAE]">
-            {fromLink && manualQs ? '받은 조건으로 다시 계산했어요' : '탈락 면접 · AI 답변 원문에 근거가 없으면 탈락'}
+            {fromLink && rounds.length > 0 ? '받은 조건으로 다시 계산했어요' : '탈락 면접 · AI 답변 원문에 근거가 없으면 탈락'}
           </p>
           <h2
             id="elimination"
@@ -176,6 +165,11 @@ export function EliminationInterview({
           >
             {rounds.length === 0 ? `${total}곳 중 누가 남을까요?` : `질문 ${rounds.length}개로 ${total}곳 → ${left}곳`}
           </h2>
+          {rounds.length === 0 && (
+            <p className="mt-1 text-[13px] leading-relaxed text-[#C9DCD2]">
+              같이 갈 사람들이 신경 쓰는 조건을 눌러 보세요. AI 답변 원문에 그 조건의 근거가 없는 곳은 떨어져요.
+            </p>
+          )}
           {winner && rounds.length > 0 && (
             <p className="mt-1 text-[13px] leading-relaxed text-[#C9DCD2]">
               {questions.map((q) => `"${bare(q)}"`).join(', ')}에 {rounds.length > 1 ? '모두 ' : ''}근거가 있는 곳은 {winner.name}뿐이에요.
@@ -236,12 +230,6 @@ export function EliminationInterview({
           )}
           {excluded.length > 0 && (
             <p className="mt-1 text-[12px] text-[#9DBBAE]">지난번에 뽑은 {excluded.map((c) => c.name).join(', ')}는 빼고 뽑았어요.</p>
-          )}
-          {evidenceGap && (
-            <p className="mt-2 rounded-xl bg-black/20 px-3 py-2 text-[12px] leading-relaxed text-[#DCE8E1]">
-              <span className="font-extrabold text-[#FF9B8C]">조건별 근거 · </span>
-              {evidenceGap.summary}
-            </p>
           )}
         </div>
       </div>
@@ -357,11 +345,13 @@ export function EliminationInterview({
         )
       )}
 
-      {manualQs && !winner && choices.length > 0 && (
-        <div className="border-t border-[#D5DACB] px-4 py-3">
-          <p className="text-[12px] font-bold text-[#5C5F66]">조건을 하나 고르세요 ({left}곳 남음)</p>
+      {!winner && choices.length > 0 && (
+        <div className={`px-4 py-3 ${rounds.length > 0 ? 'border-t border-[#D5DACB]' : ''}`}>
+          <p className="text-[12px] font-bold text-[#5C5F66]">
+            {rounds.length === 0 ? `조건을 하나 고르세요 (지금 ${left}곳)` : `다음 조건을 고르세요 (${left}곳 남음)`}
+          </p>
           <div className="mt-2 flex flex-col gap-1.5">
-            {choices.slice(0, 5).map((c) => (
+            {choices.slice(0, 4).map((c) => (
               <button
                 key={c.question}
                 type="button"
@@ -377,7 +367,7 @@ export function EliminationInterview({
       )}
 
       <div className="flex flex-wrap items-center gap-x-4 border-t border-[#D5DACB] px-4">
-        {manualQs && rounds.length > 0 && (
+        {rounds.length > 0 && (
           <button
             type="button"
             onClick={() => change(manualQs.filter((q) => q !== questions.at(-1)))}
@@ -387,14 +377,27 @@ export function EliminationInterview({
             마지막 조건 빼기
           </button>
         )}
-        <button
-          type="button"
-          onClick={() => change(manualQs ? null : [])}
-          className="flex min-h-[44px] items-center gap-1 text-[13px] font-extrabold text-[#1F6E54]"
-        >
-          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-          {manualQs ? '처음 결과로' : '내 조건으로 직접 해 보기'}
-        </button>
+        {rounds.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => change([])}
+            className="flex min-h-[44px] items-center gap-1 text-[13px] font-extrabold text-[#1F6E54]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            처음부터 다시
+          </button>
+        ) : (
+          auto.length > 0 && (
+            <button
+              type="button"
+              onClick={() => change(auto.map((r) => r.question))}
+              className="flex min-h-[44px] items-center gap-1 text-[13px] font-extrabold text-[#1F6E54]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              고르기 어렵다면: 추천 질문 {auto.length}개로 바로 보기
+            </button>
+          )
+        )}
         {rounds.length > 0 && (
           <button
             type="button"

@@ -18,7 +18,13 @@ export function WeeklyFindingsCard({ findings }: { findings: WeeklyFindings }) {
         나머지 {leaderDropped}곳에서는 1위의 AI 답변 원문에 질문의 근거가 없어 중간에 떨어졌어요. 순위가 높다고 내 조건에 맞는다는
         근거가 있는 건 아니에요.
       </p>
-      <ul className="mt-3 flex flex-col divide-y divide-[#E2ECE7]">
+      {/* 자리별 결과는 접어 둡니다. 닫혀 있어도 HTML에는 들어 있습니다. */}
+      <details className="group mt-2">
+        <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between text-[13px] font-extrabold text-[#1F6E54] [&::-webkit-details-marker]:hidden">
+          자리별 결과 {n}개 보기
+          <span aria-hidden="true" className="text-lg font-medium text-[#5C5F66] group-open:rotate-45">+</span>
+        </summary>
+      <ul className="flex flex-col divide-y divide-[#E2ECE7]">
         {spots.map((s) => (
           <li key={s.slug} className="pb-2">
             <div className="flex items-center justify-between gap-2">
@@ -47,7 +53,8 @@ export function WeeklyFindingsCard({ findings }: { findings: WeeklyFindings }) {
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-[11px] leading-relaxed text-[#5C5F66]">
+      </details>
+      <p className="mt-1 text-[11px] leading-relaxed text-[#5C5F66]">
         {weekStart} 주 측정 · 출처: GenRank.com · 자리마다 추천 질문을 같은 규칙으로 골라 물었어요
       </p>
     </section>
