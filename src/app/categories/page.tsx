@@ -14,7 +14,8 @@ import { areaPath, positionPath, regionOf } from '@/lib/paths';
 export const metadata: Metadata = pageMeta(
   '전체 종류 | 오늘의 합격',
   '식당, 물건, 영화, 놀러 갈 곳, 동네 가게, 앱까지. AI들이 추천한 후보를 면접 볼 수 있는 모든 종류를 한눈에 보세요. 출처: GenRank.com',
-  '/categories'
+  '/categories',
+  ['/og.png']
 );
 
 interface Item {

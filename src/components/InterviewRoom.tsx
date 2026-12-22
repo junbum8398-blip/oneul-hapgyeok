@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Loader2,
@@ -19,6 +19,9 @@ import type { InterviewAnswer, CandidateListPayload, CandidateProfile, Interview
 interface InterviewRoomProps {
   payload: CandidateListPayload;
   candidates: CandidateProfile[];
+  /** 명단의 면접 결과표에서 고른 질문. 들어오자마자 묻습니다. */
+  firstQuestion?: string;
+  onFirstAsked?: () => void;
   onBack: () => void;
   onOpenResume: (candidate: CandidateProfile) => void;
 }
@@ -38,6 +41,8 @@ function basisText({ sourceKind, evidenceModels }: InterviewAnswer): string {
 export function InterviewRoom({
   payload,
   candidates,
+  firstQuestion,
+  onFirstAsked,
   onBack,
   onOpenResume,
 }: InterviewRoomProps) {
@@ -98,6 +103,16 @@ export function InterviewRoom({
       setIsLoading(false);
     }
   }
+
+  const asked = useRef(false);
+  useEffect(() => {
+    if (!firstQuestion || asked.current) return;
+    asked.current = true;
+    askQuestion(firstQuestion, false);
+    onFirstAsked?.();
+    // 들어올 때 한 번만 묻습니다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firstQuestion]);
 
   function handleCustomSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -266,9 +281,12 @@ export function InterviewRoom({
           {turns.map((turn) => (
             <div
               key={turn.id}
-              className="rounded-2xl border border-[#D2DFD8] border-l-4 border-l-[#D9432F] bg-white p-4 shadow-sm animate-fade-up"
+              className="rounded-2xl border border-[#D2DFD8] bg-white p-4 shadow-sm animate-fade-up"
             >
-              <h2 className="text-base font-extrabold text-[#1B1C20]">{turn.question}</h2>
+              <h2 className="text-base font-extrabold text-[#1B1C20]">
+                <span className="mr-1.5 font-editorial font-black text-[#A52B1B]" aria-hidden="true">Q.</span>
+                {turn.question}
+              </h2>
               <div className="divide-y divide-[#DFEAE4]">
                 {turn.answers.map((ans) => {
                   const candObj = candidates.find((c) => c.id === ans.candidateId);

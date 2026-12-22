@@ -52,6 +52,7 @@ export function HiringApp({ home, featured, payload, initialCandidate }: HiringA
   const [errorState, setErrorState] = useState<{ message: string; retrySlug?: string } | null>(null);
 
   const [interviewees, setInterviewees] = useState<CandidateProfile[]>([]);
+  const [firstQuestion, setFirstQuestion] = useState<string | undefined>(undefined);
   const [activeResume, setActiveResume] = useState<CandidateProfile | null>(initialCandidate ?? null);
   const [hiredRecord, setHiredRecord] = useState<HireRecord | null>(null);
 
@@ -305,8 +306,9 @@ export function HiringApp({ home, featured, payload, initialCandidate }: HiringA
             rejectedIds={rejectedIds}
             rejectionNotice={rejectionNotice}
             onBack={handleResetHome}
-            onStartInterview={(picked) => {
+            onStartInterview={(picked, question) => {
               setInterviewees(picked);
+              setFirstQuestion(question);
               go('interview');
             }}
             onOpenResume={openResume('candidates')}
@@ -318,6 +320,8 @@ export function HiringApp({ home, featured, payload, initialCandidate }: HiringA
           <InterviewRoom
             payload={candidatePayload}
             candidates={interviewees}
+            firstQuestion={firstQuestion}
+            onFirstAsked={() => setFirstQuestion(undefined)}
             onBack={() => go('candidates')}
             onOpenResume={openResume('interview')}
           />

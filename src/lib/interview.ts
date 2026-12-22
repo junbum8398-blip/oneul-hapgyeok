@@ -315,3 +315,40 @@ export function recommendQuestions(
     .sort((a, b) => b.answerable - a.answerable)
     .slice(0, max);
 }
+
+export interface EvidenceRow {
+  question: string;
+  /** 명단 전체 지원자 수 */
+  total: number;
+  /** AI 답변 원문에 이 질문의 답이 있는 지원자 (순위 순) */
+  hits: Array<{ id: string; name: string; sentence: string; model: string }>;
+}
+
+/**
+ * 면접 결과표: 명단 전체를 한꺼번에 면접 본 결과입니다.
+ * 질문마다 AI 답변 원문에 실제로 답이 있는 지원자만 고릅니다. 모두가 답하는 질문보다
+ * 몇 곳만 답하는 질문(주차, 예약, 혼밥 …)이 고르는 데 도움이 되므로 그런 질문을 앞에 둡니다.
+ * GenRank.com의 순위표만으로는 알 수 없는, 원문을 질문별로 다시 읽어야 나오는 사실입니다.
+ */
+export function buildEvidenceBoard(
+  candidates: CandidateProfile[],
+  kind: DomainKind,
+  preferred: string[] = [],
+  max = 3
+): EvidenceRow[] {
+  const total = candidates.length;
+  if (total < 2) return [];
+  return [...new Set([...preferred, ...QUESTION_POOL[kind]])]
+    .filter((question) => !WHY_RECOMMENDED_PATTERNS.some((rx) => rx.test(question)) && !isRankQuestion(question))
+    .map((question) => ({
+      question,
+      total,
+      hits: candidates.flatMap((c) => {
+        const ev = findGroundedEvidence(c, question);
+        return ev ? [{ id: c.id, name: c.name, sentence: stripLabel(ev.sentence).replace(/^(은|는|이|가|을|를|도)\s+/, ''), model: ev.models[0] ?? '' }] : [];
+      }),
+    }))
+    .filter((row) => row.hits.length > 0 && row.hits.length < total)
+    .sort((a, b) => a.hits.length - b.hits.length)
+    .slice(0, max);
+}

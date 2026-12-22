@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowLeft, Check, ExternalLink, MessageSquare } from 'lucide-react';
+import { ArrowLeft, Check, ChevronRight, ExternalLink, FileSearch, MessageSquare } from 'lucide-react';
 import { Fold } from '@/components/Fold';
 import { MoreButton } from '@/components/MoreButton';
 import { SourceNote } from '@/components/SourceNote';
 import { candidateAvatarSrc } from '@/lib/candidate-avatar';
+import { buildEvidenceBoard } from '@/lib/interview';
 import { candidatePath } from '@/lib/paths';
 import { isPlainClick } from '@/lib/plain-click';
 import { genRankBrandUrl, PROVISIONAL_NOTICE } from '@/lib/source-text';
@@ -17,7 +18,8 @@ interface CandidateListProps {
   rejectedIds: string[];
   rejectionNotice: string | null;
   onBack: () => void;
-  onStartInterview: (selected: CandidateProfile[]) => void;
+  /** question이 있으면 면접실에서 그 질문을 바로 묻습니다. */
+  onStartInterview: (selected: CandidateProfile[], question?: string) => void;
   onOpenResume: (candidate: CandidateProfile) => void;
 }
 
@@ -43,6 +45,8 @@ export function CandidateList({
 
   const caution = topicOf(payload.position.categoryKey)?.caution;
   const activeCandidates = payload.candidates.filter((c) => !rejectedIds.includes(c.id));
+  // 명단 전체를 원문으로 미리 면접 본 결과. 화면을 처음 그릴 때 서버에서도 같은 결과가 나옵니다.
+  const board = buildEvidenceBoard(activeCandidates, payload.position.kind, payload.position.recommendedQuestions);
 
   function toggleCandidate(id: string) {
     setSelectedIds((prev) => {
@@ -181,6 +185,52 @@ export function CandidateList({
           </ul>
           {activeCandidates.length > SHOWN_FIRST && (
             <MoreButton open={showAll} onToggle={() => setShowAll((v) => !v)} more={`${activeCandidates.length - SHOWN_FIRST}명 더 보기`} />
+          )}
+          {board.length > 0 && (
+            <section aria-labelledby="evidence-board" className="mt-5 rounded-2xl border border-[#D2DFD8] bg-white px-4 pb-2 pt-4">
+              <h2 id="evidence-board" className="flex items-center gap-1.5 text-[15px] font-extrabold text-[#1B1C20]">
+                <FileSearch className="h-4 w-4 text-[#1F6E54]" aria-hidden="true" />
+                {activeCandidates.length}곳 미리 면접 본 결과
+              </h2>
+              <p className="mt-1 text-[13px] leading-relaxed text-[#5C5F66]">
+                AI 답변 원문에 이 질문의 답이 실제로 있는 곳만 골랐어요. 누르면 그곳들과 바로 면접을 봐요.
+              </p>
+              <ul className="mt-2 divide-y divide-[#DFEAE4]">
+                {board.map((row) => {
+                  const first = row.hits[0];
+                  return (
+                    <li key={row.question}>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onStartInterview(
+                            activeCandidates.filter((c) => row.hits.slice(0, 3).some((h) => h.id === c.id)),
+                            row.question
+                          )
+                        }
+                        className="flex w-full items-center gap-2 py-3 text-left"
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-extrabold text-[#1B1C20]">
+                            {row.question}{' '}
+                            <span className="font-bold text-[#1F6E54]">
+                              {row.total}곳 중 {row.hits.length}곳만 답 있음
+                            </span>
+                          </span>
+                          <span className="mt-0.5 block truncate text-[13px] text-[#3F424A]">
+                            {row.hits.map((h) => h.name).join(', ')}
+                          </span>
+                          <span className="mt-0.5 block text-[12px] leading-snug text-[#5C5F66]">
+                            “{first.sentence.length > 60 ? `${first.sentence.slice(0, 60)}…` : first.sentence}” {first.model}, {first.name}
+                          </span>
+                        </span>
+                        <ChevronRight className="h-5 w-5 shrink-0 text-[#8E9199]" aria-hidden="true" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
           )}
           <div className="mt-3">
             <Fold label={payload.mode === 'demo' ? '지어낸 예시 순서예요' : '맛·품질 순위가 아니에요. 순서 계산법 보기'}>
