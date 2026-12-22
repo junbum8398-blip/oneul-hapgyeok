@@ -18,6 +18,12 @@ const SITE = 'https://www.genrank.com/ko-kr';
  */
 export function genRankUrl(source: { questionSlug?: string; categoryKey?: string } = {}): string {
   const { questionSlug, categoryKey } = source;
+  // 지역 자리(places-dining--seoul-seongdong)는 GenRank.com의 지역 순위 페이지로 갑니다.
+  const cut = questionSlug?.lastIndexOf('--') ?? -1;
+  if (questionSlug && cut > 0) {
+    const leaf = questionSlug.slice(0, cut).replace(CATEGORY_SLUG_PREFIX, '');
+    return `${SITE}/c/${encodeURIComponent(leaf)}/r/${encodeURIComponent(questionSlug.slice(cut + 2))}`;
+  }
   if (questionSlug && !questionSlug.startsWith(CATEGORY_SLUG_PREFIX)) return `${SITE}/q/${encodeURIComponent(questionSlug)}`;
   if (categoryKey) return `${SITE}/c/${encodeURIComponent(categoryKey)}`;
   return SITE;

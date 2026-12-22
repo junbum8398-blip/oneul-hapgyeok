@@ -290,6 +290,7 @@ export function HiringApp({ home, featured, payload, initialCandidate }: HiringA
             <PositionPicker
               positions={home.positions}
               featured={featured}
+              live={home.mode === 'live'}
               onSelectPosition={(pos) => openPosition(pos.slug)}
               onOpenFeatured={featured ? () => openPosition(featured.position.slug) : undefined}
             />

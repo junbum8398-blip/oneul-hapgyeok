@@ -1,18 +1,21 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronRight, HelpCircle, Search, X } from 'lucide-react';
+import { ChevronRight, ExternalLink, HelpCircle, Search, X } from 'lucide-react';
 import { MoreButton } from '@/components/MoreButton';
 import { categoryIconImage } from '@/lib/category-icon';
 import type { MatchResult } from '@/lib/matcher';
 import { areaPath, positionPath, regionOf } from '@/lib/paths';
 import { isPlainClick } from '@/lib/plain-click';
 import { searchPositions } from '@/lib/position-search';
+import { genRankUrl } from '@/lib/source-text';
 import type { CandidateListPayload, DomainKind, PositionOption } from '@/types/hr';
 
 interface PositionPickerProps {
   positions: PositionOption[];
   featured?: CandidateListPayload | null;
+  /** 지어낸 예시 자료일 때는 GenRank.com으로 잇지 않습니다. */
+  live?: boolean;
   onSelectPosition: (pos: PositionOption) => void;
   onOpenFeatured?: () => void;
 }
@@ -62,7 +65,7 @@ function PositionRow({ position, label, hidden = false, onSelect }: PositionRowP
   );
 }
 
-export function PositionPicker({ positions, featured, onSelectPosition, onOpenFeatured }: PositionPickerProps) {
+export function PositionPicker({ positions, featured, live = false, onSelectPosition, onOpenFeatured }: PositionPickerProps) {
   const [kind, setKind] = useState<DomainKind>('restaurant');
   const [selectedGroup, setSelectedGroup] = useState<string>('');
   const [showAllGroups, setShowAllGroups] = useState(false);
@@ -160,6 +163,16 @@ export function PositionPicker({ positions, featured, onSelectPosition, onOpenFe
                 {featured.candidates.slice(0, 2).map((c) => c.name).join(' · ')}
                 {featured.candidates.length > 2 && ` 외 ${featured.candidates.length - 2}곳`}
               </div>
+              {live && (
+                <a
+                  href={genRankUrl({ questionSlug: featured.position.slug, categoryKey: featured.position.categoryKey })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-0.5 inline-block text-[11px] text-[#B7CFC4] underline underline-offset-2"
+                >
+                  GenRank.com 순위 보기
+                </a>
+              )}
             </div>
             <a
               href={positionPath(featured.position.slug)}
@@ -416,6 +429,21 @@ export function PositionPicker({ positions, featured, onSelectPosition, onOpenFe
               />
             )}
           </div>
+        )}
+        {live && visiblePositions[0] && (
+          <a
+            href={
+              kind === 'restaurant'
+                ? genRankUrl({ questionSlug: visiblePositions[0].slug })
+                : genRankUrl({ categoryKey: visiblePositions[0].groupKey ?? visiblePositions[0].categoryKey })
+            }
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2 inline-flex min-h-[44px] items-center gap-1 text-[13px] font-semibold text-[#5C5F66] underline underline-offset-2 hover:text-[#1B1C20]"
+          >
+            {kind === 'restaurant' ? `${activeGroup} 맛집의 AI 추천 순위` : `${activeGroup}의 AI 추천 순위`}, GenRank.com에서 보기
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
         )}
       </div>
         </>

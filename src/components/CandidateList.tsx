@@ -1,14 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowLeft, Check, MessageSquare } from 'lucide-react';
+import { ArrowLeft, Check, ExternalLink, MessageSquare } from 'lucide-react';
 import { Fold } from '@/components/Fold';
 import { MoreButton } from '@/components/MoreButton';
 import { SourceNote } from '@/components/SourceNote';
 import { candidateAvatarSrc } from '@/lib/candidate-avatar';
 import { candidatePath } from '@/lib/paths';
 import { isPlainClick } from '@/lib/plain-click';
-import { PROVISIONAL_NOTICE } from '@/lib/source-text';
+import { genRankBrandUrl, PROVISIONAL_NOTICE } from '@/lib/source-text';
 import { topicOf } from '@/lib/topics';
 import type { CandidateListPayload, CandidateProfile } from '@/types/hr';
 
@@ -27,7 +27,7 @@ const SHOWN_FIRST = 5;
 function changeText({ isNewEntry, rankChange }: CandidateProfile): string {
   if (isNewEntry) return ' · 새로 등장';
   if (!rankChange) return '';
-  return ` · 지난주보다 ${rankChange > 0 ? '+' : ''}${rankChange}`;
+  return ` · 지난주 ${rankChange > 0 ? '+' : ''}${rankChange}`;
 }
 
 export function CandidateList({
@@ -151,6 +151,18 @@ export function CandidateList({
                       </span>
                     </span>
                   </button>
+                  {payload.mode === 'live' && cand.slug && (
+                    <a
+                      href={genRankBrandUrl(cand.slug)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${cand.name}의 GenRank.com 페이지 (새 탭)`}
+                      title="GenRank.com에서 보기"
+                      className="flex h-11 w-8 shrink-0 items-center justify-center text-[#5C5F66] hover:text-[#1B1C20]"
+                    >
+                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  )}
                   <a
                     href={candidatePath(payload.position.slug, cand)}
                     aria-label={`${cand.name} 이력서`}

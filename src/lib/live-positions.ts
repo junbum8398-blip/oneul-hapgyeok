@@ -124,6 +124,7 @@ export function buildCategoryPosition(slug: string, categoryKey: string, index: 
     keywords: [label, ...(category ? [category.name_en, category.key] : [])],
     recommendedQuestions: topic?.questions ?? PRODUCT_QUESTIONS,
     ...(category ? { categoryKey: category.key } : {}),
+    ...(!topic && field ? { groupKey: field.key } : {}),
   };
 }
 

@@ -146,22 +146,36 @@ AI마다 답변 모양(제목, 겹친 목록, 표, 한 줄 요약)이 달라 문
 
 ## 막혔을 때 화면
 
-| 상황 | 화면 |
-|---|---|
-| 응답이 늦음 | 불러오는 중 표시, 4초가 지나면 늦는 이유 안내 |
-| 분당·하루·한 달 한도 초과 | 언제 다시 되는지 알려 주고 `다시 시도`, `처음으로` 제공 (`/?simulateError=429`로 확인) |
-| GenRank.com 장애 | 저장해 둔 결과를 보여 주고 `저장해 둔 자료` 표시, 없으면 안내와 `다시 시도` (`/?simulateError=503`으로 확인) |
-| 지원자가 없거나 사라진 자리 | 이유와 함께 다른 자리로 가는 길 안내 |
-| AI 답변에 없는 질문 | 없다고 밝히고 가장 가까운 내용을 알려 줌. 가격, 주차, 영업시간 등은 짐작하지 않고 확인을 권함 |
+| 상황 | 화면 | 코드 |
+|---|---|---|
+| 응답이 늦음 | 불러오는 중 표시, 4초가 지나면 늦는 이유 안내 | `src/components/LoadingPanel.tsx` |
+| 분당·하루·한 달 한도 초과 | 언제 다시 되는지 알려 주고 `다시 시도`, `처음으로` 제공 (`/?simulateError=429`로 확인) | `src/lib/genrank-client.ts`, `src/components/UnavailableNotice.tsx` |
+| GenRank.com 장애 | 저장해 둔 결과를 보여 주고 `저장해 둔 자료` 표시, 없으면 안내와 `다시 시도` (`/?simulateError=503`으로 확인) | `src/app/api/candidates/route.ts`, `src/components/HiringApp.tsx` |
+| 지원자가 없거나 사라진 자리 | 이유와 함께 다른 자리로 가는 길 안내 | `src/components/CandidateList.tsx` |
+| 검색 결과가 없음 | 비슷한 자리를 찾아 제안하고, 지역을 함께 적으라고 안내 | `src/components/PositionPicker.tsx` |
+| AI 답변에 없는 질문 | 없다고 밝히고 가장 가까운 내용을 알려 줌. 가격, 주차, 영업시간 등은 짐작하지 않고 확인을 권함 | `src/lib/interview.ts`, `src/lib/ai-answer.ts` |
+| 키가 없음 | 지어낸 예시 자료로 모든 화면이 돌아가고, 위쪽에 `예시 데이터`를 표시 | `src/lib/page-data.ts` |
 
 ## 실행 방법
 
-```bash
-npm install
-npm run dev
-```
+Node.js 20 이상이 필요합니다.
 
-브라우저에서 `http://localhost:3000` 을 엽니다.
+1. 저장소를 받습니다.
+   ```bash
+   git clone https://github.com/junbum8398-blip/oneul-hapgyeok.git
+   cd oneul-hapgyeok
+   npm install
+   ```
+2. 키 파일을 만듭니다. 키가 없어도 예시 데이터로 모든 화면을 써 볼 수 있습니다.
+   ```bash
+   cp .env.example .env.local
+   ```
+   `.env.local`의 `GENRANK_API_KEY=` 뒤에 [GenRank.com에서 받은 API 키](https://www.genrank.com/api-key)를 넣습니다.
+3. 실행합니다.
+   ```bash
+   npm run dev
+   ```
+4. 브라우저에서 `http://localhost:3000` 을 열고, 오른쪽 위에 `출처: GenRank.com`이 보이면 실제 데이터로 돌아가는 것입니다.
 
 ### 테스트 및 프로덕션 빌드
 ```bash

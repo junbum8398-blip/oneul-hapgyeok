@@ -182,6 +182,8 @@ export interface PositionOption {
   published?: boolean;
   /** 사람들이 이 지역을 부르는 이름들 (성동구 → 성수, 왕십리) */
   places?: string[];
+  /** 물건 분야(예: products-home)의 GenRank 분류 키 */
+  groupKey?: string;
   /** 지역별로도 측정한 종류라면 그 지역 주소들 (예: 미용실 → seoul-seongdong) */
   regions?: string[];
 }
