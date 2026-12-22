@@ -8,7 +8,7 @@ import type { MatchResult } from '@/lib/matcher';
 import { areaPath, positionPath, regionOf } from '@/lib/paths';
 import { isPlainClick } from '@/lib/plain-click';
 import { searchPositions } from '@/lib/position-search';
-import { runElimination } from '@/lib/interview';
+import { leaderDrop, runElimination } from '@/lib/interview';
 import { genRankBrandUrl, genRankRegionUrl, genRankUrl } from '@/lib/source-text';
 import type { CandidateListPayload, DomainKind, PositionOption } from '@/types/hr';
 
@@ -70,6 +70,8 @@ export function PositionPicker({ positions, featured, live = false, onSelectPosi
   // 첫 화면에서도 탈락 면접 결과를 한 줄로 보여 줍니다.
   const elim = featured ? runElimination(featured.candidates, featured.position.kind, featured.position.recommendedQuestions) : [];
   const lastKept = elim.at(-1)?.kept ?? [];
+  const leader = featured ? leaderDrop(featured.candidates, elim) : null;
+  const short = (t: string, n: number) => (t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t);
   const winnerProfile = lastKept.length === 1 ? featured?.candidates.find((c) => c.id === lastKept[0].id) : undefined;
   const featuredElim =
     elim.length > 0
@@ -189,6 +191,23 @@ export function PositionPicker({ positions, featured, live = false, onSelectPosi
                     <div className="mt-1.5 text-[13px] font-extrabold text-white">
                       남은 곳: {featuredElim.winner}{' '}
                       <span className="font-bold text-[#9DBBAE]">(종합 {featuredElim.winnerRank}위)</span>
+                    </div>
+                  )}
+                  {featuredElim.winner && (
+                    <ul className="mt-1 flex flex-col gap-0.5 text-[12px] leading-snug text-[#DCE8E1]">
+                      {elim.map((r, i) => {
+                        const ev = r.kept.find((k) => k.id === lastKept[0]?.id);
+                        return ev ? (
+                          <li key={r.question}>
+                            Q{i + 1} 근거 “{short(ev.sentence, 44)}” <span className="text-[#9DBBAE]">{ev.model}</span>
+                          </li>
+                        ) : null;
+                      })}
+                    </ul>
+                  )}
+                  {leader && (
+                    <div className="mt-1 text-[12px] font-bold text-[#F4E9C8]">
+                      종합 1위 {leader.name}: Q{leader.index + 1}에서 AI 원문에 근거가 없어 탈락
                     </div>
                   )}
                 </>
