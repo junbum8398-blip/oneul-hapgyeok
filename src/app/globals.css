@@ -228,3 +228,122 @@ main a[class*='rounded']:active {
 .no-scrollbar {
   scrollbar-width: none;
 }
+
+/* ── 처음 열 때 면접장 입장 화면 (Splash.tsx) ── */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 0%, var(--stage-glow) 0%, var(--stage-deep) 72%);
+  animation: splashOut 0.35s ease-in 1.45s forwards;
+  cursor: pointer;
+}
+.no-splash .splash,
+.splash.splash-done {
+  display: none;
+}
+@keyframes splashOut {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+/* 조명이 왼쪽 좌석에서 가운데 좌석으로 옮겨 와 멈춤 */
+.splash-beam {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 260px;
+  height: 80vh;
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+  transform: translateX(-50%) rotate(14deg);
+  transform-origin: 50% 0;
+  background: conic-gradient(from 165deg at 50% 0%, transparent 0deg, rgba(242, 201, 125, 0.3) 12deg, rgba(242, 201, 125, 0.3) 26deg, transparent 38deg);
+  animation: splashBeam 0.7s cubic-bezier(0.32, 0.72, 0, 1) 0.1s forwards;
+}
+@keyframes splashBeam {
+  to {
+    transform: translateX(-50%) rotate(0deg);
+  }
+}
+.splash-plate {
+  border: 1px solid rgba(242, 201, 125, 0.45);
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #f2c97d;
+}
+.splash-seat {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+}
+.splash-seat-main {
+  animation: splashLit 0.4s ease-out 0.6s forwards;
+}
+@keyframes splashLit {
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+.splash-stamp {
+  position: absolute;
+  right: -22px;
+  top: -8px;
+  display: flex;
+  height: 52px;
+  width: 52px;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #e0533f;
+  border-radius: 9999px;
+  background: rgba(201, 53, 36, 0.18);
+  font-family: var(--font-serif-kr), serif;
+  font-size: 15px;
+  font-weight: 900;
+  color: #ff8a7a;
+  opacity: 0;
+  animation: stampPop 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.95s forwards;
+}
+.splash-title,
+.splash-sub {
+  opacity: 0;
+  animation: splashIn 0.45s cubic-bezier(0.32, 0.72, 0, 1) 0.35s forwards;
+}
+@keyframes splashIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* 움직임 없이 마지막 모습만 짧게 보여 줍니다 */
+  .splash {
+    animation-delay: 0.8s !important;
+  }
+  .splash-beam {
+    transform: translateX(-50%);
+  }
+  .splash-seat-main,
+  .splash-stamp,
+  .splash-title,
+  .splash-sub {
+    opacity: 1;
+    filter: none;
+  }
+  .splash-stamp {
+    transform: rotate(-7deg);
+  }
+}
