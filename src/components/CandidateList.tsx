@@ -6,6 +6,7 @@ import { Fold } from '@/components/Fold';
 import { MoreButton } from '@/components/MoreButton';
 import { SourceNote } from '@/components/SourceNote';
 import { candidateAvatarSrc } from '@/lib/candidate-avatar';
+import { buildFindings } from '@/lib/findings';
 import { buildEvidenceBoard } from '@/lib/interview';
 import { candidatePath } from '@/lib/paths';
 import { isPlainClick } from '@/lib/plain-click';
@@ -46,6 +47,7 @@ export function CandidateList({
   const caution = topicOf(payload.position.categoryKey)?.caution;
   const activeCandidates = payload.candidates.filter((c) => !rejectedIds.includes(c.id));
   // 명단 전체를 원문으로 미리 면접 본 결과. 화면을 처음 그릴 때 서버에서도 같은 결과가 나옵니다.
+  const findings = buildFindings(activeCandidates);
   const board = buildEvidenceBoard(activeCandidates, payload.position.kind, payload.position.recommendedQuestions);
 
   function toggleCandidate(id: string) {
@@ -99,9 +101,20 @@ export function CandidateList({
 
       {/* 지원자가 없는 경우 */}
       {activeCandidates.length === 0 ? (
-        <div className="rounded-2xl border border-[#D2DFD8] bg-white p-6 text-center">
-          <p className="text-base font-bold text-[#1B1C20]">남은 지원자가 없어요.</p>
-          <p className="mt-1 text-sm text-[#5C5F66]">다른 자리를 선택해 다시 채용을 진행해 보세요.</p>
+        <div role="status" className="rounded-2xl border border-[#D2DFD8] bg-white p-6 text-center">
+          {payload.candidates.length === 0 ? (
+            <>
+              <p className="text-base font-bold text-[#1B1C20]">이번 주 이 자리에는 지원자가 없어요.</p>
+              <p className="mt-1 text-sm text-[#5C5F66]">
+                {payload.weekStart} 주 AI 답변에서 추천된 곳을 찾지 못했어요. 비슷한 다른 자리를 골라 보세요.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="text-base font-bold text-[#1B1C20]">남은 지원자가 없어요.</p>
+              <p className="mt-1 text-sm text-[#5C5F66]">다른 자리를 선택해 다시 채용을 진행해 보세요.</p>
+            </>
+          )}
           <button
             type="button"
             onClick={onBack}
@@ -112,6 +125,69 @@ export function CandidateList({
         </div>
       ) : (
         <>
+          {findings && (
+            <section aria-labelledby="findings" className="mb-4 rounded-2xl bg-[#123429] px-4 py-4 text-white">
+              <p className="text-[12px] font-bold text-[#9DBBAE]">이번 주 발견</p>
+              <h2 id="findings" className="mt-1 font-editorial text-[20px] font-black leading-snug">{findings.headline}</h2>
+              <ul className="mt-3 flex flex-col gap-1 text-[13px] leading-snug">
+                {findings.firstPicks.map((p) => (
+                  <li key={p.model} className="flex gap-2">
+                    <span className="w-[9.5rem] shrink-0 truncate text-[#9DBBAE]">{p.model} 1위</span>
+                    <span className="min-w-0 truncate font-bold">{p.name}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-[12px] leading-relaxed text-[#C9DCD2]">
+                AI {findings.totalAi}곳 모두 꼽은 곳 {findings.consensus}곳, 한 AI만 꼽은 곳 {findings.solo}곳. 한 AI만 꼽은 곳은 이력서에서 이유를 먼저 확인해 보세요.
+              </p>
+            </section>
+          )}
+          {board.length > 0 && (
+            <section aria-labelledby="evidence-board" className="mb-4 rounded-2xl border border-[#D2DFD8] bg-white px-4 pb-2 pt-4">
+              <h2 id="evidence-board" className="flex items-center gap-1.5 text-[15px] font-extrabold text-[#1B1C20]">
+                <FileSearch className="h-4 w-4 text-[#1F6E54]" aria-hidden="true" />
+                {activeCandidates.length}곳 미리 면접 본 결과
+              </h2>
+              <p className="mt-1 text-[13px] leading-relaxed text-[#5C5F66]">
+                AI 답변 원문에 이 질문의 답이 실제로 있는 곳만 골랐어요. 누르면 그곳들과 바로 면접을 봐요.
+              </p>
+              <ul className="mt-2 divide-y divide-[#DFEAE4]">
+                {board.map((row) => {
+                  const first = row.hits[0];
+                  return (
+                    <li key={row.question}>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onStartInterview(
+                            activeCandidates.filter((c) => row.hits.slice(0, 3).some((h) => h.id === c.id)),
+                            row.question
+                          )
+                        }
+                        className="flex w-full items-center gap-2 py-3 text-left"
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-extrabold text-[#1B1C20]">
+                            {row.question}{' '}
+                            <span className="font-bold text-[#1F6E54]">
+                              {row.total}곳 중 {row.hits.length}곳만 답 있음
+                            </span>
+                          </span>
+                          <span className="mt-0.5 block truncate text-[13px] text-[#3F424A]">
+                            {row.hits.map((h) => h.name).join(', ')}
+                          </span>
+                          <span className="mt-0.5 block text-[12px] leading-snug text-[#5C5F66]">
+                            “{first.sentence.length > 60 ? `${first.sentence.slice(0, 60)}…` : first.sentence}” {first.model}, {first.name}
+                          </span>
+                        </span>
+                        <ChevronRight className="h-5 w-5 shrink-0 text-[#8E9199]" aria-hidden="true" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
           <ul className="divide-y divide-[#DFEAE4] overflow-hidden rounded-2xl border border-[#D2DFD8] bg-white">
             {activeCandidates.map((cand, i) => {
               const isSelected = selectedIds.includes(cand.id);
@@ -185,52 +261,6 @@ export function CandidateList({
           </ul>
           {activeCandidates.length > SHOWN_FIRST && (
             <MoreButton open={showAll} onToggle={() => setShowAll((v) => !v)} more={`${activeCandidates.length - SHOWN_FIRST}명 더 보기`} />
-          )}
-          {board.length > 0 && (
-            <section aria-labelledby="evidence-board" className="mt-5 rounded-2xl border border-[#D2DFD8] bg-white px-4 pb-2 pt-4">
-              <h2 id="evidence-board" className="flex items-center gap-1.5 text-[15px] font-extrabold text-[#1B1C20]">
-                <FileSearch className="h-4 w-4 text-[#1F6E54]" aria-hidden="true" />
-                {activeCandidates.length}곳 미리 면접 본 결과
-              </h2>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#5C5F66]">
-                AI 답변 원문에 이 질문의 답이 실제로 있는 곳만 골랐어요. 누르면 그곳들과 바로 면접을 봐요.
-              </p>
-              <ul className="mt-2 divide-y divide-[#DFEAE4]">
-                {board.map((row) => {
-                  const first = row.hits[0];
-                  return (
-                    <li key={row.question}>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onStartInterview(
-                            activeCandidates.filter((c) => row.hits.slice(0, 3).some((h) => h.id === c.id)),
-                            row.question
-                          )
-                        }
-                        className="flex w-full items-center gap-2 py-3 text-left"
-                      >
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-extrabold text-[#1B1C20]">
-                            {row.question}{' '}
-                            <span className="font-bold text-[#1F6E54]">
-                              {row.total}곳 중 {row.hits.length}곳만 답 있음
-                            </span>
-                          </span>
-                          <span className="mt-0.5 block truncate text-[13px] text-[#3F424A]">
-                            {row.hits.map((h) => h.name).join(', ')}
-                          </span>
-                          <span className="mt-0.5 block text-[12px] leading-snug text-[#5C5F66]">
-                            “{first.sentence.length > 60 ? `${first.sentence.slice(0, 60)}…` : first.sentence}” {first.model}, {first.name}
-                          </span>
-                        </span>
-                        <ChevronRight className="h-5 w-5 shrink-0 text-[#8E9199]" aria-hidden="true" />
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
           )}
           <div className="mt-3">
             <Fold label={payload.mode === 'demo' ? '지어낸 예시 순서예요' : '맛·품질 순위가 아니에요. 순서 계산법 보기'}>

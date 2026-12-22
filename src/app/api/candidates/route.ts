@@ -37,8 +37,13 @@ export async function GET(request: Request) {
     );
   }
 
+  // 느린 응답: 6초 기다린 뒤 보냅니다. 화면에는 4초부터 "조금 늦어지고 있어요"가 나옵니다.
+  if (simulateError === 'slow') await new Promise((r) => setTimeout(r, 6000));
+
   try {
-    const payload = await loadCandidatePayload(slug);
+    const loaded = await loadCandidatePayload(slug);
+    // 빈 결과: 이번 주 추천이 하나도 없는 자리처럼 보냅니다.
+    const payload = simulateError === 'empty' ? { ...loaded, candidates: [] } : loaded;
     return NextResponse.json(payload, {
       headers: payload.stale ? {} : { ...SHARED_CACHE },
     });

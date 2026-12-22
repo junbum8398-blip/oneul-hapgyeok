@@ -198,10 +198,10 @@ export function HiringApp({ home, featured, payload, initialCandidate }: HiringA
     });
   }, [loadCandidatesForSlug]);
 
-  // simulateError 쿼리 파라미터 테스트 지원 (예: /?simulateError=429)
+  // 막혔을 때 화면 확인용: /?simulateError=429 | 503 | empty | slow
   useEffect(() => {
     const sim = new URLSearchParams(window.location.search).get('simulateError');
-    if (sim === '429' || sim === '503') {
+    if (sim === '429' || sim === '503' || sim === 'empty' || sim === 'slow') {
       loadCandidatesForSlug('dinner-for-two--seongsu', sim);
     }
   }, [loadCandidatesForSlug]);

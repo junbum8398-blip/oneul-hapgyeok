@@ -1,9 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, ExternalLink, Home, Share2 } from 'lucide-react';
+import { CalendarPlus, Check, ExternalLink, Home, Share2 } from 'lucide-react';
 import { BrandSourceLink, SourceNote } from '@/components/SourceNote';
+import { buildIcs, downloadIcs, nextMondayNoonKst } from '@/lib/calendar';
 import { buildExternalActionLinks } from '@/lib/links';
+import { positionPath, regionOf, SITE_URL } from '@/lib/paths';
 import { genRankUrl } from '@/lib/source-text';
 import type { HireRecord } from '@/types/hr';
 
@@ -20,6 +22,45 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
     record.groupLabel,
     record
   );
+
+  // 식당과 지역 가게(미용실, 병원 등)만 약속 시간을 넣습니다.
+  const isPlace = record.kind === 'restaurant' || regionOf(record.positionSlug) !== null;
+  const [when, setWhen] = useState(() => {
+    const d = new Date();
+    d.setHours(19, 0, 0, 0);
+    if (d.getTime() < Date.now()) d.setDate(d.getDate() + 1);
+    const p = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T19:00`;
+  });
+  const [saved, setSaved] = useState<string | null>(null);
+  const pageUrl = `${SITE_URL}${positionPath(record.positionSlug)}`;
+
+  function saveAppointment() {
+    const start = new Date(when);
+    if (Number.isNaN(start.getTime())) return;
+    const ics = buildIcs({
+      title: `${record.candidateName} (${record.situationLabel})`,
+      start,
+      minutes: 90,
+      location: `${record.groupLabel} ${record.candidateName}`,
+      description: `오늘의 합격에서 뽑은 곳\n이유: ${record.reason}\n데이터: GenRank.com ${record.weekStart} 주`,
+      url: pageUrl,
+    });
+    downloadIcs('oneul-hapgyeok-appointment.ics', ics);
+    setSaved('약속을 캘린더 파일로 저장했어요. 파일을 열면 캘린더에 들어가요.');
+  }
+
+  function saveRecheck() {
+    const ics = buildIcs({
+      title: `${record.groupLabel} ${record.situationLabel} 이번 주 AI 순위 확인`,
+      start: nextMondayNoonKst(),
+      minutes: 15,
+      description: `지난번에 뽑은 곳: ${record.candidateName} (${record.rankAtHire}위)\n새 순위가 나왔어요. 열면 순위가 어떻게 바뀌었는지 보여 드려요.`,
+      url: pageUrl,
+    });
+    downloadIcs('oneul-hapgyeok-recheck.ics', ics);
+    setSaved('다음 주 월요일 낮 12시 알림을 캘린더 파일로 저장했어요.');
+  }
 
   async function handleShare() {
     const text = `[오늘의 합격]\n자리: ${record.groupLabel} ${record.situationLabel}\n최종 선정: ${record.candidateName} (${record.rankAtHire}위)\n이유: ${record.reason}\n${
@@ -94,6 +135,42 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
                 <ExternalLink className="h-5 w-5 shrink-0 text-[#D9432F]" aria-hidden="true" />
               </a>
             ))}
+          </div>
+        </div>
+
+        {/* 기기 캘린더에 넣기 */}
+        <div className="mt-5">
+          <div className="mb-2.5 text-xs font-extrabold text-[#5C5F66]">캘린더에 넣기</div>
+          <div className="flex flex-col gap-2">
+            {isPlace && (
+              <div className="flex gap-2">
+                <label className="sr-only" htmlFor="appointment-time">약속 날짜와 시간</label>
+                <input
+                  id="appointment-time"
+                  type="datetime-local"
+                  value={when}
+                  onChange={(e) => setWhen(e.target.value)}
+                  className="min-h-[48px] min-w-0 flex-1 rounded-xl border border-[#C4D5CC] bg-white px-3 text-sm text-[#1B1C20]"
+                />
+                <button
+                  type="button"
+                  onClick={saveAppointment}
+                  className="flex min-h-[48px] shrink-0 items-center gap-1.5 rounded-xl bg-[#1F6E54] px-3.5 text-sm font-extrabold text-white hover:bg-[#185C46]"
+                >
+                  <CalendarPlus className="h-4 w-4" aria-hidden="true" />
+                  약속 넣기
+                </button>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={saveRecheck}
+              className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border border-[#C0D2C8] bg-white px-4 text-sm font-extrabold text-[#1B1C20] hover:bg-[#EEF3F0]"
+            >
+              <CalendarPlus className="h-4 w-4" aria-hidden="true" />
+              다음 주 순위 바뀌면 다시 보기 알림
+            </button>
+            {saved && <p role="status" className="text-[12px] font-bold text-[#1F6E54]">{saved}</p>}
           </div>
         </div>
 
