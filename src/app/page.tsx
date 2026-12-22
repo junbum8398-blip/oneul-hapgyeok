@@ -3,6 +3,7 @@ import { connection } from 'next/server';
 import { HiringApp } from '@/components/HiringApp';
 import { loadCandidatePayload, loadPositions } from '@/lib/page-data';
 import { pageMeta, SCREENS_OG } from '@/lib/page-meta';
+import { summarizeWeek } from '@/lib/weekly-findings';
 
 export const metadata: Metadata = pageMeta(
   '오늘의 합격 | AI가 추천한 식당·물건, 면접 보고 한 곳만 뽑기',
@@ -14,11 +15,33 @@ export const metadata: Metadata = pageMeta(
 /** 첫 화면에서 보여 줄 이번 주 지원자. 목록에 있는 자리일 때만 불러옵니다. */
 const FEATURED = 'places-dining--seoul-seongdong';
 
+/**
+ * 이번 주 같은 탈락 면접을 돌려 볼 자리. 명단 화면과 같은 저장 자료를 쓰므로 GenRank를 새로 부르는 일은 거의 없습니다.
+ * (키 한도가 분당 10번이라 자리 수를 늘리지 않습니다.)
+ */
+const FINDING_SLUGS = [
+  FEATURED,
+  'services-health-dental--seoul-gangnam',
+  'places-dining-chinese--busan',
+  'ai-assistants-best-general',
+  'film-korean-best-general',
+];
+
 export default async function HomePage() {
   await connection();
   const home = await loadPositions();
   const featured = home.positions.some((p) => p.slug === FEATURED)
     ? await loadCandidatePayload(FEATURED).catch(() => null)
     : null;
-  return <HiringApp home={home} featured={featured} />;
+  const findings =
+    home.mode === 'live'
+      ? summarizeWeek(
+          await Promise.all(
+            FINDING_SLUGS.map((s) =>
+              s === FEATURED ? Promise.resolve(featured) : loadCandidatePayload(s).catch(() => null)
+            )
+          )
+        )
+      : null;
+  return <HiringApp home={home} featured={featured} findings={findings} />;
 }

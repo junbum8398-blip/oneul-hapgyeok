@@ -1,15 +1,21 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  Check,
+  Eye,
+  EyeOff,
   Loader2,
+  MailOpen,
   Send,
+  Share2,
 } from 'lucide-react';
 import { MoreButton } from '@/components/MoreButton';
 import { SourceNote } from '@/components/SourceNote';
 import { candidateAvatarSrc } from '@/lib/candidate-avatar';
 import {
+  maskBlindAnswer,
   MAX_CUSTOM_QUESTION_LENGTH,
   MAX_CUSTOM_QUESTIONS_PER_SESSION,
   recommendQuestions,
@@ -38,6 +44,8 @@ function basisText({ sourceKind, evidenceModels }: InterviewAnswer): string {
   return `${evidenceModels.slice(0, 2).join(', ')}의 답변`;
 }
 
+const BLIND_LABELS = ['지원자 A', '지원자 B', '지원자 C'] as const;
+
 export function InterviewRoom({
   payload,
   candidates,
@@ -52,6 +60,40 @@ export function InterviewRoom({
   const [customUsed, setCustomUsed] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [blindMode, setBlindMode] = useState(false);
+  const [revealedId, setRevealedId] = useState<string | null>(null);
+  const [blindShared, setBlindShared] = useState(false);
+
+  // 블라인드 모드에서는 순위 순서를 섞어 1위가 첫 번째라는 편견을 없앱니다.
+  const blindOrder = useMemo(() => {
+    if (candidates.length <= 1) return candidates;
+    return [...candidates].sort((a, b) => a.id.localeCompare(b.id));
+  }, [candidates]);
+
+  const activeSeats = blindMode && !revealedId ? blindOrder : candidates;
+  const aliasOf = (id: string) => {
+    const idx = blindOrder.findIndex((c) => c.id === id);
+    return BLIND_LABELS[idx] ?? `지원자 ${idx + 1}`;
+  };
+  const revealedCand = revealedId ? candidates.find((c) => c.id === revealedId) ?? null : null;
+  const topSeated = candidates.length > 0 ? candidates.reduce((a, b) => (b.rank < a.rank ? b : a)) : null;
+
+  async function shareBlindReveal(cand: CandidateProfile) {
+    const alias = aliasOf(cand.id);
+    const upset =
+      topSeated && topSeated.id !== cand.id
+        ? `유명세(1위 ${topSeated.name}) 대신 원문 답변만으로 종합 ${cand.rank}위를 뽑았어요!`
+        : `블라인드로 뽑아도 종합 ${cand.rank}위가 그대로 남았어요!`;
+    const text = `[오늘의 합격 · 블라인드 채용 봉투 개봉]\n${payload.position.groupLabel} 블라인드 면접에서 고른 ${alias}의 정체는… "${cand.name}" (종합 ${cand.rank}위)!\n${upset}\n출처: GenRank.com (${payload.weekStart} 주)`;
+    const url = window.location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: `${cand.name} — 블라인드 채용 결과`, text, url });
+      else await navigator.clipboard.writeText(`${text}\n${url}`);
+      setBlindShared(true);
+    } catch {
+      // 공유 닫음
+    }
+  }
 
   // 지금 앉은 지원자가 답할 수 있는 질문만 추천합니다.
   const recommended = [
@@ -149,16 +191,74 @@ export function InterviewRoom({
               aria-hidden="true"
             />
             <h1 className="font-editorial text-xl font-black leading-snug tracking-tight text-[#EEF3F0]">
-              무엇부터 물어볼까요?
+              {blindMode && !revealedCand ? '블라인드 채용 면접' : '무엇부터 물어볼까요?'}
             </h1>
           </div>
-          <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-bold text-[#D8D2C5]">
-            {candidates.length}명 착석
-          </span>
+          {candidates.length > 1 ? (
+            <button
+              type="button"
+              onClick={() => {
+                setBlindMode((v) => !v);
+                setRevealedId(null);
+                setBlindShared(false);
+              }}
+              aria-pressed={blindMode}
+              className={`inline-flex min-h-[34px] items-center gap-1 rounded-full px-3 py-1 text-[11px] font-extrabold transition-colors ${
+                blindMode
+                  ? 'bg-[#D2402C] text-white'
+                  : 'bg-white/10 text-[#E5DFD3] hover:bg-white/20'
+              }`}
+            >
+              {blindMode ? <Eye className="h-3.5 w-3.5" aria-hidden="true" /> : <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />}
+              {blindMode ? '이름 공개' : '블라인드 채용'}
+            </button>
+          ) : (
+            <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-bold text-[#D8D2C5]">
+              {candidates.length}명 착석
+            </span>
+          )}
         </div>
         <p className="mt-1 text-xs text-[#B7CFC4]">
-          질문 하나에 지원자 {candidates.length}명이 동시에 답해요. 자료로 미루어 본 답은 따로 표시해요.
+          {blindMode && !revealedCand
+            ? '가게 이름과 순위를 가렸어요. AI 원문 답변만 보고 고른 뒤 봉투를 개봉해 정체를 확인하세요.'
+            : `질문 하나에 지원자 ${candidates.length}명이 동시에 답해요. 자료로 미루어 본 답은 따로 표시해요.`}
         </p>
+
+        {/* 블라인드 채용 합격 봉투 개봉 결과 카드 */}
+        {blindMode && revealedCand && (
+          <div className="mt-3 rounded-2xl border border-[#FF6B57]/60 bg-black/25 p-3.5 animate-fade-up">
+            <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#FF9B8C]">
+              <MailOpen className="h-3.5 w-3.5" aria-hidden="true" />
+              합격 봉투 개봉 · {aliasOf(revealedCand.id)}의 정체
+            </div>
+            <p className="mt-1 font-editorial text-lg font-black text-white">
+              {revealedCand.name}{' '}
+              <span className="text-sm font-bold text-[#B7CFC4]">(종합 {revealedCand.rank}위)</span>
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-[#DCE8E1]">
+              {topSeated && topSeated.id !== revealedCand.id
+                ? `유명세(종합 ${topSeated.rank}위 ${topSeated.name}) 대신, 이름과 순위를 가린 원문 답변만으로 ${revealedCand.rank}위를 뽑으셨어요.`
+                : `이름과 순위를 가리고 원문 답변만으로 뽑아도 종합 ${revealedCand.rank}위가 그대로 선택됐어요.`}
+            </p>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => onOpenResume(revealedCand)}
+                className="min-h-[40px] rounded-xl bg-[#D2402C] px-3.5 text-xs font-extrabold text-white hover:bg-[#BE3523]"
+              >
+                이력서 보고 합격하기
+              </button>
+              <button
+                type="button"
+                onClick={() => shareBlindReveal(revealedCand)}
+                className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-white/25 bg-white/10 px-3 text-xs font-extrabold text-white hover:bg-white/20"
+              >
+                {blindShared ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Share2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                {blindShared ? '결과 복사됨' : '블라인드 결과 공유'}
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* 가로 1~3인 명찰 좌석 고정 */}
         <div
@@ -170,42 +270,47 @@ export function InterviewRoom({
                 : 'grid-cols-3'
           }`}
         >
-          {candidates.map((cand) => (
-            <button
-              key={cand.id}
-              type="button"
-              onClick={() => onOpenResume(cand)}
-              className={`flex min-h-[116px] flex-col items-center justify-center rounded-2xl border px-2 py-2.5 text-center transition-colors ${
-                cand.rank === 1
-                  ? 'border-[#FF6B57]/70 bg-[#D9432F]/20 hover:bg-[#D9432F]/30'
-                  : 'border-white/15 bg-white/[0.07] hover:bg-white/15'
-              }`}
-            >
-              <div className="relative">
-                <img
-                  src={candidateAvatarSrc(cand, payload.candidates)}
-                  alt=""
-                  width={48}
-                  height={48}
-                  className="h-12 w-12 object-contain"
-                  aria-hidden="true"
-                />
-                <span
-                  className={`absolute -right-2 -top-1 rounded-full px-1.5 py-0.5 text-[10px] font-black leading-none ${
-                    cand.rank === 1 ? 'bg-[#D2402C] text-white' : 'bg-[#123429] text-[#E5DFD3] border border-white/25'
-                  }`}
-                >
-                  {cand.rank}위
+          {activeSeats.map((cand) => {
+            const isMasked = blindMode && !revealedCand;
+            return (
+              <button
+                key={cand.id}
+                type="button"
+                onClick={() => (isMasked ? setRevealedId(cand.id) : onOpenResume(cand))}
+                className={`flex min-h-[116px] flex-col items-center justify-center rounded-2xl border px-2 py-2.5 text-center transition-colors ${
+                  !isMasked && cand.rank === 1
+                    ? 'border-[#FF6B57]/70 bg-[#D9432F]/20 hover:bg-[#D9432F]/30'
+                    : 'border-white/15 bg-white/[0.07] hover:bg-white/15'
+                }`}
+              >
+                <div className="relative">
+                  <img
+                    src={candidateAvatarSrc(cand, payload.candidates)}
+                    alt=""
+                    width={48}
+                    height={48}
+                    className={`h-12 w-12 object-contain ${isMasked ? 'brightness-0 invert opacity-75' : ''}`}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className={`absolute -right-2 -top-1 rounded-full px-1.5 py-0.5 text-[10px] font-black leading-none ${
+                      !isMasked && cand.rank === 1
+                        ? 'bg-[#D2402C] text-white'
+                        : 'bg-[#123429] text-[#E5DFD3] border border-white/25'
+                    }`}
+                  >
+                    {isMasked ? '?' : `${cand.rank}위`}
+                  </span>
+                </div>
+                <span className="mt-1.5 w-full truncate text-xs font-extrabold text-[#EEF3F0]">
+                  {isMasked ? aliasOf(cand.id) : cand.name}
                 </span>
-              </div>
-              <span className="mt-1.5 w-full truncate text-xs font-extrabold text-[#EEF3F0]">
-                {cand.name}
-              </span>
-              <span className="mt-0.5 text-[10px] font-semibold text-[#9DBBAE]">
-                이력서 보기
-              </span>
-            </button>
-          ))}
+                <span className="mt-0.5 text-[10px] font-semibold text-[#9DBBAE]">
+                  {isMasked ? '봉투 개봉·뽑기' : '이력서 보기'}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -288,22 +393,33 @@ export function InterviewRoom({
                 {turn.question}
               </h2>
               <div className="divide-y divide-[#DFEAE4]">
-                {turn.answers.map((ans) => {
+                {(blindMode && !revealedCand
+                  ? [...turn.answers].sort((a, b) => a.candidateId.localeCompare(b.candidateId))
+                  : turn.answers
+                ).map((ans) => {
                   const candObj = candidates.find((c) => c.id === ans.candidateId);
+                  const isMasked = blindMode && !revealedCand;
+                  const alias = aliasOf(ans.candidateId);
+                  const shownName = isMasked ? alias : ans.candidateName;
+                  const shownAnswer = isMasked ? maskBlindAnswer(ans.answer, ans.candidateName, alias) : ans.answer;
                   return (
                     <div
                       key={ans.candidateId}
                       className="py-3 last:pb-0"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-extrabold text-[#1B1C20]">{ans.candidateName}</span>
+                        <span className="text-sm font-extrabold text-[#1B1C20]">{shownName}</span>
                         {candObj && (
-                          <button type="button" onClick={() => onOpenResume(candObj)} className="-my-2 min-h-[44px] shrink-0 px-1 text-sm font-bold text-[#1F6E54]">
-                            이력서
+                          <button
+                            type="button"
+                            onClick={() => (isMasked ? setRevealedId(candObj.id) : onOpenResume(candObj))}
+                            className="-my-2 min-h-[44px] shrink-0 px-1 text-sm font-bold text-[#1F6E54]"
+                          >
+                            {isMasked ? '봉투 개봉' : '이력서'}
                           </button>
                         )}
                       </div>
-                      <p className="text-sm leading-relaxed text-[#1B1C20]">{ans.answer}</p>
+                      <p className="text-sm leading-relaxed text-[#1B1C20]">{shownAnswer}</p>
 
                       <p className="mt-0.5 text-[12px] text-[#5C5F66]">{basisText(ans)}</p>
                     </div>

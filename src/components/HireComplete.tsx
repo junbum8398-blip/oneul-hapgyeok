@@ -1,9 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { CalendarPlus, Check, ExternalLink, Home, Share2 } from 'lucide-react';
+import { CalendarPlus, Check, ExternalLink, Home, ImageDown, Share2 } from 'lucide-react';
 import { BrandSourceLink, SourceNote } from '@/components/SourceNote';
 import { buildIcs, downloadIcs, nextMondayNoonKst } from '@/lib/calendar';
+import { saveHireCard } from '@/lib/hire-card';
+import { dDay, nextWeekCountdown } from '@/lib/next-week';
 import { buildExternalActionLinks } from '@/lib/links';
 import { positionPath, regionOf, SITE_URL } from '@/lib/paths';
 import { genRankUrl } from '@/lib/source-text';
@@ -16,6 +18,17 @@ interface HireCompleteProps {
 
 export function HireComplete({ record, onGoHome }: HireCompleteProps) {
   const [shared, setShared] = useState(false);
+  const countdown = record.mode === 'live' ? nextWeekCountdown(record.weekStart) : null;
+  const [card, setCard] = useState<'idle' | 'busy' | 'shared' | 'saved' | 'error'>('idle');
+
+  async function handleCard() {
+    setCard('busy');
+    try {
+      setCard(await saveHireCard(record));
+    } catch {
+      setCard('error');
+    }
+  }
   const links = buildExternalActionLinks(
     record.kind,
     record.candidateName,
@@ -174,7 +187,7 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
               className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border border-[#C0D2C8] bg-white px-4 text-sm font-extrabold text-[#1B1C20] hover:bg-[#EEF3F0]"
             >
               <CalendarPlus className="h-4 w-4" aria-hidden="true" />
-              다음 주 순위 바뀌면 다시 보기 알림
+              다음 주 순위 확인 알림{countdown ? ` (${dDay(countdown.days)})` : ''}
             </button>
             {saved && <p role="status" className="text-[12px] font-bold text-[#1F6E54]">{saved}</p>}
           </div>
@@ -185,7 +198,26 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
         </p>
       </article>
 
-      <div className="mt-5 grid grid-cols-2 gap-3">
+      <button
+        type="button"
+        onClick={handleCard}
+        disabled={card === 'busy'}
+        className="mt-5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#D2402C] px-4 text-[15px] font-extrabold text-white hover:bg-[#BE3523] disabled:opacity-60"
+      >
+        {card === 'shared' || card === 'saved' ? <Check className="h-4 w-4" aria-hidden="true" /> : <ImageDown className="h-4 w-4" aria-hidden="true" />}
+        {card === 'busy'
+          ? '통지서 그리는 중…'
+          : card === 'shared'
+            ? '합격 통지서를 보냈어요'
+            : card === 'saved'
+              ? '합격 통지서 그림을 저장했어요'
+              : card === 'error'
+                ? '그리지 못했어요. 다시 눌러 주세요'
+                : '합격 통지서 그림으로 저장·공유'}
+      </button>
+      <p className="mt-1.5 text-center text-[12px] text-[#5C5F66]">1080×1350 그림이라 단톡방·인스타에 그대로 올릴 수 있어요.</p>
+
+      <div className="mt-3 grid grid-cols-2 gap-3">
         <button
           type="button"
           onClick={handleShare}

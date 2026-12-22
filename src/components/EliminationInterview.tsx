@@ -9,6 +9,7 @@ import {
   eliminationChoices,
   leaderDrop,
   runElimination,
+  summarizeEvidenceGaps,
   withoutQuestion,
   type EliminationRound,
 } from '@/lib/interview';
@@ -105,6 +106,10 @@ export function EliminationInterview({
   const winner = left === 1 ? remaining[0] : null;
   const leader = leaderDrop(roster, rounds);
   const leaderName = roster.length ? roster.reduce((a, b) => (b.rank < a.rank ? b : a)).name : '';
+  const evidenceGap = useMemo(
+    () => summarizeEvidenceGaps(roster, kind, recommendedQuestions),
+    [roster, kind, recommendedQuestions]
+  );
 
   function change(next: string[] | null) {
     touched.current = true;
@@ -131,6 +136,7 @@ export function EliminationInterview({
       // 공유를 닫은 경우
     }
   }
+
 
   return (
     <section aria-labelledby="elimination" className="mb-4 overflow-hidden rounded-2xl border border-[#D2DFD8] bg-white">
@@ -165,6 +171,12 @@ export function EliminationInterview({
         )}
         {excluded.length > 0 && (
           <p className="mt-1 text-[12px] text-[#9DBBAE]">지난번에 뽑은 {excluded.map((c) => c.name).join(', ')}는 빼고 뽑았어요.</p>
+        )}
+        {evidenceGap && (
+          <p className="mt-2 rounded-xl bg-black/20 px-3 py-2 text-[12px] leading-relaxed text-[#DCE8E1]">
+            <span className="font-extrabold text-[#FF9B8C]">조건별 근거 · </span>
+            {evidenceGap.summary}
+          </p>
         )}
       </div>
 

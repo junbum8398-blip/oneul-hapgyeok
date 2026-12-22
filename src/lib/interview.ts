@@ -463,3 +463,95 @@ export function leaderDrop(
   const index = rounds.findIndex((r) => r.dropped.some((d) => d.id === leader.id));
   return index < 0 ? null : { name: leader.name, question: rounds[index].question, index };
 }
+
+export interface EvidenceGapStat {
+  label: string;
+  hits: number;
+  total: number;
+  silentPct: number;
+}
+
+export interface EvidenceGapDiscovery {
+  stats: EvidenceGapStat[];
+  leaderName: string;
+  leaderAiCount: number;
+  totalAiCount: number;
+  /** GenRank 순위표만으로는 알 수 없는, AI 답변 원문 전체를 교차 분석해 찾은 근거 빈칸 요약 문장 */
+  summary: string;
+}
+
+function shortTopicLabel(question: string): string {
+  if (/가격|비싼/.test(question)) return '가격';
+  if (/예약|웨이팅|대기/.test(question)) return '웨이팅·예약';
+  if (/분위기|조용|시끄/.test(question)) return '분위기';
+  if (/주차/.test(question)) return '주차';
+  if (/혼밥|혼자/.test(question)) return '혼밥';
+  if (/단점|아쉬/.test(question)) return '단점';
+  if (/무게|무겁|배터리/.test(question)) return '무게·배터리';
+  if (/무료|요금/.test(question)) return '요금·무료';
+  return question.replace(/[?？].*$/, '').replace(/(은|는|이|가)\s*어떤가요.*$/, '').trim();
+}
+
+/**
+ * AI 추천의 근거 빈칸(침묵률) 분석:
+ * AI들이 추천한 전체 후보 가운데 실제 결정 조건(가격·웨이팅·분위기 등)에 대한 원문 근거가
+ * 얼마나 비어 있는지, 그리고 종합 1위가 몇 개 AI의 합의를 받았는지 데이터에서 직접 계산합니다.
+ */
+export function summarizeEvidenceGaps(
+  candidates: CandidateProfile[],
+  kind: DomainKind,
+  preferred: string[] = []
+): EvidenceGapDiscovery | null {
+  const total = candidates.length;
+  if (total < 3) return null;
+  const rows = buildEvidenceBoard(candidates, kind, preferred, 3);
+  if (rows.length === 0) return null;
+
+  const stats: EvidenceGapStat[] = rows.map((r) => ({
+    label: shortTopicLabel(r.question),
+    hits: r.hits.length,
+    total,
+    silentPct: Math.round(((total - r.hits.length) / total) * 100),
+  }));
+
+  const leader = candidates.reduce((a, b) => (b.rank < a.rank ? b : a));
+  const totalAiCount = Math.max(leader.totalAiCount, 1);
+  const gapParts = stats
+    .slice(0, 3)
+    .map((s) => `${s.label} ${s.hits}곳`)
+    .join(' · ');
+
+  return {
+    stats,
+    leaderName: leader.name,
+    leaderAiCount: leader.aiCount,
+    totalAiCount,
+    // AI 서비스끼리 견주지 않고, 우리가 원문에서 찾은 근거만 셉니다.
+    summary: `추천된 ${total}곳 중 AI 답변 원문에서 근거를 찾은 곳: ${gapParts}. 나머지는 이 조건을 물어도 답할 근거가 없어요.`,
+  };
+}
+
+/**
+ * 블라인드 채용 모드용 답변 마스킹:
+ * 가게/제품 이름과 순위 숫자를 가려 유명세 편견 없이 AI 원문 근거만으로 비교하게 합니다.
+ */
+export function maskBlindAnswer(text: string, candidateName: string, alias: string): string {
+  const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const name = candidateName.trim();
+  let out = name ? text.replace(new RegExp(esc(name), 'gi'), alias) : text;
+  // 이름을 이루는 한글 3자 이상 조각도 가립니다. '능동미나리'가 답에 '미나리곰탕'으로,
+  // '소문난성수감자탕'이 '감자탕'으로 나오면 이름을 짐작할 수 있기 때문입니다. 긴 조각부터 바꿉니다.
+  const pieces = new Set<string>();
+  for (const tok of name.split(/\s+/)) {
+    const chars = [...tok];
+    if (chars.length < 3) continue;
+    if (/^[가-힣]+$/.test(tok)) {
+      for (let len = chars.length; len >= 3; len--)
+        for (let i = 0; i + len <= chars.length; i++) pieces.add(chars.slice(i, i + len).join(''));
+    } else pieces.add(tok);
+  }
+  for (const p of [...pieces].sort((a, b) => b.length - a.length)) {
+    out = out.replace(new RegExp(esc(p), 'gi'), '○○○');
+  }
+  return out.replace(/\d+위/g, '비공개 순위');
+}

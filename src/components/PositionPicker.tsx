@@ -10,11 +10,15 @@ import { isPlainClick } from '@/lib/plain-click';
 import { searchPositions } from '@/lib/position-search';
 import { leaderDrop, runElimination } from '@/lib/interview';
 import { genRankBrandUrl, genRankRegionUrl, genRankUrl } from '@/lib/source-text';
+import type { WeeklyFindings } from '@/lib/weekly-findings';
+import { WeeklyFindingsCard } from '@/components/WeeklyFindingsCard';
+import { dDay, nextWeekCountdown } from '@/lib/next-week';
 import type { CandidateListPayload, DomainKind, PositionOption } from '@/types/hr';
 
 interface PositionPickerProps {
   positions: PositionOption[];
   featured?: CandidateListPayload | null;
+  findings?: WeeklyFindings | null;
   /** 지어낸 예시 자료일 때는 GenRank.com으로 잇지 않습니다. */
   live?: boolean;
   onSelectPosition: (pos: PositionOption) => void;
@@ -66,10 +70,11 @@ function PositionRow({ position, label, hidden = false, onSelect }: PositionRowP
   );
 }
 
-export function PositionPicker({ positions, featured, live = false, onSelectPosition, onOpenFeatured }: PositionPickerProps) {
+export function PositionPicker({ positions, featured, findings, live = false, onSelectPosition, onOpenFeatured }: PositionPickerProps) {
   // 첫 화면에서도 탈락 면접 결과를 한 줄로 보여 줍니다.
   const elim = featured ? runElimination(featured.candidates, featured.position.kind, featured.position.recommendedQuestions) : [];
   const lastKept = elim.at(-1)?.kept ?? [];
+  const countdown = featured?.weekStart ? nextWeekCountdown(featured.weekStart) : null;
   const leader = featured ? leaderDrop(featured.candidates, elim) : null;
   const short = (t: string, n: number) => (t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t);
   const winnerProfile = lastKept.length === 1 ? featured?.candidates.find((c) => c.id === lastKept[0].id) : undefined;
@@ -158,7 +163,13 @@ export function PositionPicker({ positions, featured, live = false, onSelectPosi
               단톡방에서 오늘 저녁 장소를 정해야 하는데 "아무거나"만 올라올 때, 같이 갈 사람들의 조건으로 후보를 떨어뜨려 한 곳만 남기세요.
             </p>
             <p className="mt-1.5 text-[12px] leading-relaxed text-[#9DBBAE]">
-              순위는 매주 새로 나와요. 뽑은 곳은 이 기기에 저장해 두고, 다시 오면 순위가 어떻게 바뀌었는지 알려 드려요.
+              순위는 매주 새로 나와요.{' '}
+              {countdown && (
+                <span className="font-extrabold text-white">
+                  다음 순위 {countdown.next.slice(5).replace('-', '/')}(일) · {dDay(countdown.days)}.{' '}
+                </span>
+              )}
+              뽑은 곳은 이 기기에 저장해 두고, 다시 오면 순위가 어떻게 바뀌었는지 알려 드려요.
             </p>
           </div>
           <img
@@ -514,6 +525,7 @@ export function PositionPicker({ positions, featured, live = false, onSelectPosi
       </div>
         </>
       )}
+      {findings && <WeeklyFindingsCard findings={findings} />}
     </section>
   );
 }

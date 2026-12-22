@@ -57,7 +57,7 @@ describe('탈락 면접', () => {
   });
 });
 
-import { applyQuestions, leaderDrop, withoutQuestion } from '@/lib/interview';
+import { applyQuestions, leaderDrop, maskBlindAnswer, summarizeEvidenceGaps, withoutQuestion } from '@/lib/interview';
 
 describe('조건을 주소로 받아 다시 계산', () => {
   const [a, b, c, d] = demo;
@@ -93,5 +93,24 @@ describe('조건을 주소로 받아 다시 계산', () => {
     const drop = leaderDrop([roster[0], roster[1], roster[2]], r.rounds);
     if (lead.id === a.id) expect(drop).toBeNull();
     else expect(drop?.question).toBe(price);
+  });
+
+  it('추천된 곳 전체에서 조건마다 원문 근거가 있는 곳 수를 센다', () => {
+    const gap = summarizeEvidenceGaps(roster, 'restaurant');
+    expect(gap).not.toBeNull();
+    expect(gap!.stats.length).toBeGreaterThan(0);
+    expect(gap!.summary).toContain('근거를 찾은 곳');
+    expect(gap!.summary).not.toMatch(/AI \d+곳 중/);
+  });
+
+  it('블라인드 채용 모드에서 지원자 이름과 순위 숫자를 가린다', () => {
+    const masked = maskBlindAnswer('소문난성수감자탕은 이번 주 3위입니다.', '소문난성수감자탕', '지원자 B');
+    expect(masked).not.toContain('소문난성수감자탕');
+    expect(masked).not.toContain('3위');
+    expect(masked).toContain('지원자 B');
+    expect(masked).toContain('비공개 순위');
+    // 이름 조각(메뉴·지역명과 겹치는 부분)으로도 정체가 드러나지 않음
+    expect(maskBlindAnswer('대표 메뉴는 미나리곰탕이에요.', '능동미나리 성수점', '지원자 A')).not.toContain('미나리');
+    expect(maskBlindAnswer('뼈해장국과 감자탕이 유명해요.', '소문난성수감자탕', '지원자 B')).not.toContain('감자탕');
   });
 });

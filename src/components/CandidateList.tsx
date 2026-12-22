@@ -125,7 +125,9 @@ export function CandidateList({
           </button>
         </div>
       ) : (
-        <>
+        <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+          {/* PC(1024px 이상): 왼쪽 탈락 면접, 오른쪽 지원자 명단 */}
+          <div>
           <EliminationInterview
             payload={payload}
             candidates={activeCandidates}
@@ -137,6 +139,8 @@ export function CandidateList({
             onInterview={onStartInterview}
             onOpenResume={onOpenResume}
           />
+          </div>
+          <div>
           <ul className="divide-y divide-[#DFEAE4] overflow-hidden rounded-2xl border border-[#D2DFD8] bg-white">
             {activeCandidates.map((cand, i) => {
               const isSelected = selectedIds.includes(cand.id);
@@ -226,7 +230,8 @@ export function CandidateList({
               </div>
             </Fold>
           </div>
-        </>
+          </div>
+        </div>
       )}
     </section>
 

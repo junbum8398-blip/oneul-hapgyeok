@@ -16,6 +16,7 @@ import { decodeApprovalDecision } from '@/lib/approval';
 import type { PositionsData } from '@/lib/page-data';
 import { candidatePath, positionPath } from '@/lib/paths';
 import { loadHireRecords, saveHireRecord } from '@/lib/storage';
+import type { WeeklyFindings } from '@/lib/weekly-findings';
 import type {
   CandidateListPayload,
   CandidateProfile,
@@ -34,6 +35,8 @@ interface HiringAppProps {
   /** 첫 화면으로 열 때 */
   home?: PositionsData;
   featured?: CandidateListPayload | null;
+  /** 이번 주 여러 자리의 탈락 면접 결과 */
+  findings?: WeeklyFindings | null;
   /** 자리 주소로 열 때. initialCandidate가 있으면 이력서부터 보여 줍니다. */
   payload?: CandidateListPayload;
   initialCandidate?: CandidateProfile;
@@ -42,7 +45,7 @@ interface HiringAppProps {
 }
 
 /** 채용 과정 전체. 첫 화면, 자리, 이력서 주소가 같은 화면을 서로 다른 단계에서 시작합니다. */
-export function HiringApp({ home, featured, payload, initialCandidate, conditions }: HiringAppProps) {
+export function HiringApp({ home, featured, findings, payload, initialCandidate, conditions }: HiringAppProps) {
   const router = useRouter();
   const [opening, startOpening] = useTransition();
   const firstStep: Step = initialCandidate ? 'resume' : payload ? 'candidates' : 'position';
@@ -254,7 +257,10 @@ export function HiringApp({ home, featured, payload, initialCandidate, condition
   const shown = step === 'position' || !candidatePayload ? home : candidatePayload;
 
   return (
-    <div className="paper-sheet mx-auto min-h-screen max-w-[520px] shadow-xl flex flex-col">
+    // 지원자 명단은 PC(1024px 이상)에서 탈락 면접과 명단을 2단으로 놓으려고 폭을 넓힙니다. 나머지 단계는 휴대폰 한 장 폭.
+    <div
+      className={`paper-sheet mx-auto flex min-h-screen max-w-[520px] flex-col shadow-xl ${step === 'candidates' ? 'lg:max-w-[1040px]' : ''}`}
+    >
       <HeaderStamp
         mode={shown?.mode}
         weekStart={shown?.weekStart}
@@ -296,6 +302,7 @@ export function HiringApp({ home, featured, payload, initialCandidate, condition
             <PositionPicker
               positions={home.positions}
               featured={featured}
+              findings={findings}
               live={home.mode === 'live'}
               onSelectPosition={(pos) => openPosition(pos.slug)}
               onOpenFeatured={featured ? () => openPosition(featured.position.slug) : undefined}
