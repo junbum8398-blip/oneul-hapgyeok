@@ -6,11 +6,10 @@ import { Fold } from '@/components/Fold';
 import { MoreButton } from '@/components/MoreButton';
 import { SourceNote } from '@/components/SourceNote';
 import { candidateAvatarSrc } from '@/lib/candidate-avatar';
-import { buildFindings } from '@/lib/findings';
 import { buildEvidenceBoard } from '@/lib/interview';
 import { candidatePath } from '@/lib/paths';
 import { isPlainClick } from '@/lib/plain-click';
-import { genRankBrandUrl, PROVISIONAL_NOTICE } from '@/lib/source-text';
+import { genRankBrandUrl, genRankUrl, PROVISIONAL_NOTICE } from '@/lib/source-text';
 import { topicOf } from '@/lib/topics';
 import type { CandidateListPayload, CandidateProfile } from '@/types/hr';
 
@@ -26,6 +25,11 @@ interface CandidateListProps {
 
 /** 처음에는 다섯 명만 보여 줍니다. */
 const SHOWN_FIRST = 5;
+
+/** 결과표 맨 위 한 줄: 가장 적은 곳만 답한 질문을 사실로 말합니다. */
+function headlineOf(row: { question: string; hits: unknown[] }, total: number): string {
+  return `${total}곳 중 "${row.question}"에 답할 수 있는 곳은 ${row.hits.length}곳뿐이에요`;
+}
 
 function changeText({ isNewEntry, rankChange }: CandidateProfile): string {
   if (isNewEntry) return ' · 새로 등장';
@@ -47,7 +51,6 @@ export function CandidateList({
   const caution = topicOf(payload.position.categoryKey)?.caution;
   const activeCandidates = payload.candidates.filter((c) => !rejectedIds.includes(c.id));
   // 명단 전체를 원문으로 미리 면접 본 결과. 화면을 처음 그릴 때 서버에서도 같은 결과가 나옵니다.
-  const findings = buildFindings(activeCandidates);
   const board = buildEvidenceBoard(activeCandidates, payload.position.kind, payload.position.recommendedQuestions);
 
   function toggleCandidate(id: string) {
@@ -125,33 +128,21 @@ export function CandidateList({
         </div>
       ) : (
         <>
-          {findings && (
-            <section aria-labelledby="findings" className="mb-4 rounded-2xl bg-[#123429] px-4 py-4 text-white">
-              <p className="text-[12px] font-bold text-[#9DBBAE]">이번 주 발견</p>
-              <h2 id="findings" className="mt-1 font-editorial text-[20px] font-black leading-snug">{findings.headline}</h2>
-              <ul className="mt-3 flex flex-col gap-1 text-[13px] leading-snug">
-                {findings.firstPicks.map((p) => (
-                  <li key={p.model} className="flex gap-2">
-                    <span className="w-[9.5rem] shrink-0 truncate text-[#9DBBAE]">{p.model} 1위</span>
-                    <span className="min-w-0 truncate font-bold">{p.name}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-3 text-[12px] leading-relaxed text-[#C9DCD2]">
-                AI {findings.totalAi}곳 모두 꼽은 곳 {findings.consensus}곳, 한 AI만 꼽은 곳 {findings.solo}곳. 한 AI만 꼽은 곳은 이력서에서 이유를 먼저 확인해 보세요.
-              </p>
-            </section>
-          )}
           {board.length > 0 && (
-            <section aria-labelledby="evidence-board" className="mb-4 rounded-2xl border border-[#D2DFD8] bg-white px-4 pb-2 pt-4">
-              <h2 id="evidence-board" className="flex items-center gap-1.5 text-[15px] font-extrabold text-[#1B1C20]">
-                <FileSearch className="h-4 w-4 text-[#1F6E54]" aria-hidden="true" />
-                {activeCandidates.length}곳 미리 면접 본 결과
-              </h2>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#5C5F66]">
-                AI 답변 원문에 이 질문의 답이 실제로 있는 곳만 골랐어요. 누르면 그곳들과 바로 면접을 봐요.
-              </p>
-              <ul className="mt-2 divide-y divide-[#DFEAE4]">
+            <section aria-labelledby="evidence-board" className="mb-4 overflow-hidden rounded-2xl border border-[#D2DFD8] bg-white">
+              <div className="bg-[#123429] px-4 pb-4 pt-3.5 text-white">
+                <p className="flex items-center gap-1.5 text-[12px] font-bold text-[#9DBBAE]">
+                  <FileSearch className="h-3.5 w-3.5" aria-hidden="true" />
+                  {activeCandidates.length}곳 미리 면접 본 결과
+                </p>
+                <h2 id="evidence-board" className="mt-1 font-editorial text-[20px] font-black leading-snug">
+                  {headlineOf(board[0], activeCandidates.length)}
+                </h2>
+                <p className="mt-1.5 text-[12px] leading-relaxed text-[#C9DCD2]">
+                  AI 답변 원문에 이 질문의 답이 실제로 있는 곳만 셌어요. 줄을 누르면 그곳들과 바로 면접을 봐요.
+                </p>
+              </div>
+              <ul className="divide-y divide-[#DFEAE4] px-4">
                 {board.map((row) => {
                   const first = row.hits[0];
                   return (
@@ -186,6 +177,17 @@ export function CandidateList({
                   );
                 })}
               </ul>
+              {payload.mode === 'live' && (
+                <a
+                  href={genRankUrl({ questionSlug: payload.position.slug, categoryKey: payload.position.categoryKey })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-[44px] items-center gap-1 border-t border-[#DFEAE4] px-4 text-[12px] font-bold text-[#1F6E54]"
+                >
+                  인용한 AI 답변 원문, GenRank.com에서 보기 ({payload.weekStart} 주)
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              )}
             </section>
           )}
           <ul className="divide-y divide-[#DFEAE4] overflow-hidden rounded-2xl border border-[#D2DFD8] bg-white">

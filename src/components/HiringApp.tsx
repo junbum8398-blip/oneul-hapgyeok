@@ -202,9 +202,10 @@ export function HiringApp({ home, featured, payload, initialCandidate }: HiringA
   useEffect(() => {
     const sim = new URLSearchParams(window.location.search).get('simulateError');
     if (sim === '429' || sim === '503' || sim === 'empty' || sim === 'slow') {
-      loadCandidatesForSlug('dinner-for-two--seongsu', sim);
+      // 실제 데이터가 있으면 실제 자리로, 키가 없으면 예시 자리로 확인합니다.
+      loadCandidatesForSlug(home?.mode === 'live' ? 'places-dining--seoul-seongdong' : 'dinner-for-two--seongsu', sim);
     }
-  }, [loadCandidatesForSlug]);
+  }, [loadCandidatesForSlug, home?.mode]);
 
   function openPosition(slug: string) {
     setErrorState(null);

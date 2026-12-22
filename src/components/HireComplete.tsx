@@ -150,12 +150,12 @@ export function HireComplete({ record, onGoHome }: HireCompleteProps) {
                   type="datetime-local"
                   value={when}
                   onChange={(e) => setWhen(e.target.value)}
-                  className="min-h-[48px] min-w-0 flex-1 rounded-xl border border-[#C4D5CC] bg-white px-3 text-sm text-[#1B1C20]"
+                  className="min-h-[48px] min-w-0 flex-1 rounded-xl border border-[#C4D5CC] bg-white px-2 text-[13px] text-[#1B1C20]"
                 />
                 <button
                   type="button"
                   onClick={saveAppointment}
-                  className="flex min-h-[48px] shrink-0 items-center gap-1.5 rounded-xl bg-[#1F6E54] px-3.5 text-sm font-extrabold text-white hover:bg-[#185C46]"
+                  className="flex min-h-[48px] shrink-0 items-center gap-1 rounded-xl bg-[#1F6E54] px-3 text-sm font-extrabold text-white hover:bg-[#185C46]"
                 >
                   <CalendarPlus className="h-4 w-4" aria-hidden="true" />
                   약속 넣기
