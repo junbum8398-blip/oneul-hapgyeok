@@ -196,72 +196,6 @@ export function PositionPicker({ positions, featured, findings, live = false, on
                 바로 면접 →
               </a>
             </div>
-            {/* 미리 보기 내용은 접어 둡니다. 닫혀 있어도 첫 HTML에는 들어 있습니다. */}
-            <details className="group">
-              <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between text-[12px] font-extrabold text-[#C9DCD2] [&::-webkit-details-marker]:hidden">
-                어떻게 1곳이 남았는지 미리 보기
-                <span aria-hidden="true" className="text-base font-medium group-open:rotate-45">+</span>
-              </summary>
-              {featuredElim ? (
-                <>
-                  <ol className="flex flex-col gap-0.5 text-[12px] leading-snug text-[#C9DCD2]">
-                    {elim.map((r, i) => (
-                      <li key={r.question}>
-                        Q{i + 1}. {r.question} <span className="font-extrabold text-white">{r.before}→{r.kept.length}</span>
-                      </li>
-                    ))}
-                  </ol>
-                  {featuredElim.winner && (
-                    <div className="mt-1.5 text-[13px] font-extrabold text-white">
-                      남은 곳: {featuredElim.winner}{' '}
-                      <span className="font-bold text-[#9DBBAE]">(종합 {featuredElim.winnerRank}위)</span>
-                    </div>
-                  )}
-                  {featuredElim.winner && (
-                    <ul className="mt-1 flex flex-col gap-0.5 text-[12px] leading-snug text-[#DCE8E1]">
-                      {elim.map((r, i) => {
-                        const ev = r.kept.find((k) => k.id === lastKept[0]?.id);
-                        return ev ? (
-                          <li key={r.question}>
-                            Q{i + 1} 근거 “{short(ev.sentence, 44)}” <span className="text-[#9DBBAE]">{ev.model}</span>
-                          </li>
-                        ) : null;
-                      })}
-                    </ul>
-                  )}
-                  {leader && (
-                    <div className="mt-1 text-[12px] font-bold text-[#F4E9C8]">
-                      종합 1위 {leader.name}: Q{leader.index + 1}에서 AI 원문에 근거가 없어 탈락
-                    </div>
-                  )}
-                </>
-              ) : null}
-              <div className="mt-1.5 truncate text-[11px] text-[#B7CFC4]">
-                지원자 {featured.candidates.slice(0, 2).map((c, i) => (
-                  <span key={c.id}>
-                    {i > 0 && ' · '}
-                    {live && c.slug ? (
-                      <a href={genRankBrandUrl(c.slug)} target="_blank" rel="noopener" className="underline underline-offset-2">
-                        {c.name}
-                      </a>
-                    ) : (
-                      c.name
-                    )}
-                  </span>
-                ))}
-                {featured.candidates.length > 2 && ` 외 ${featured.candidates.length - 2}곳`}
-              </div>
-              {live && (
-                <a
-                  href={genRankUrl({ questionSlug: featured.position.slug, categoryKey: featured.position.categoryKey })}
-                  target="_blank"
-                  rel="noopener"
-                  className="inline-flex min-h-[44px] items-center text-[11px] text-[#B7CFC4] underline underline-offset-2"
-                >
-                  GenRank.com 질문 원문 보기
-                </a>
-              )}
-            </details>
           </div>
         )}
         {countdown && (
@@ -536,6 +470,76 @@ export function PositionPicker({ positions, featured, findings, live = false, on
         )}
       </div>
         </>
+      )}
+      {featured && featured.candidates.length > 0 && onOpenFeatured && (
+        <div className="mt-6 rounded-2xl border border-[#C8CEBC] bg-white px-3.5 py-1">
+        {/* 미리 보기 내용은 접어 둡니다. 닫혀 있어도 첫 HTML에는 들어 있습니다. 고르기가 먼저 보이도록 지역·자리 아래에 둡니다. */}
+        <details className="group">
+          <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between text-[13px] font-extrabold text-[#1B1C20] [&::-webkit-details-marker]:hidden">
+            {featured.position.groupLabel} {featured.position.situationLabel.replace(/\s*\(.*\)$/, '')}: 어떻게 1곳이 남았는지 미리 보기
+            <span aria-hidden="true" className="text-base font-medium group-open:rotate-45">+</span>
+          </summary>
+          {featuredElim ? (
+            <>
+              <ol className="flex flex-col gap-0.5 text-[12px] leading-snug text-[#3F424A]">
+                {elim.map((r, i) => (
+                  <li key={r.question}>
+                    Q{i + 1}. {r.question} <span className="font-extrabold text-[#1B1C20]">{r.before}→{r.kept.length}</span>
+                  </li>
+                ))}
+              </ol>
+              {featuredElim.winner && (
+                <div className="mt-1.5 text-[13px] font-extrabold text-[#1B1C20]">
+                  남은 곳: {featuredElim.winner}{' '}
+                  <span className="font-bold text-[#5C5F66]">(종합 {featuredElim.winnerRank}위)</span>
+                </div>
+              )}
+              {featuredElim.winner && (
+                <ul className="mt-1 flex flex-col gap-0.5 text-[12px] leading-snug text-[#3F424A]">
+                  {elim.map((r, i) => {
+                    const ev = r.kept.find((k) => k.id === lastKept[0]?.id);
+                    return ev ? (
+                      <li key={r.question}>
+                        Q{i + 1} 근거 “{short(ev.sentence, 44)}” <span className="text-[#5C5F66]">{ev.model}</span>
+                      </li>
+                    ) : null;
+                  })}
+                </ul>
+              )}
+              {leader && (
+                <div className="mt-1 text-[12px] font-bold text-[#B02E1F]">
+                  종합 1위 {leader.name}: Q{leader.index + 1}에서 AI 원문에 근거가 없어 탈락
+                </div>
+              )}
+            </>
+          ) : null}
+          <div className="mt-1.5 truncate text-[11px] text-[#5C5F66]">
+            지원자 {featured.candidates.slice(0, 2).map((c, i) => (
+              <span key={c.id}>
+                {i > 0 && ' · '}
+                {live && c.slug ? (
+                  <a href={genRankBrandUrl(c.slug)} target="_blank" rel="noopener" className="underline underline-offset-2">
+                    {c.name}
+                  </a>
+                ) : (
+                  c.name
+                )}
+              </span>
+            ))}
+            {featured.candidates.length > 2 && ` 외 ${featured.candidates.length - 2}곳`}
+          </div>
+          {live && (
+            <a
+              href={genRankUrl({ questionSlug: featured.position.slug, categoryKey: featured.position.categoryKey })}
+              target="_blank"
+              rel="noopener"
+              className="inline-flex min-h-[44px] items-center text-[11px] text-[#5C5F66] underline underline-offset-2"
+            >
+              GenRank.com 질문 원문 보기
+            </a>
+          )}
+        </details>
+        </div>
       )}
       {findings && <WeeklyFindingsCard findings={findings} />}
     </section>
