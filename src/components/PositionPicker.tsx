@@ -10,7 +10,8 @@ import { isPlainClick } from '@/lib/plain-click';
 import { searchPositions } from '@/lib/position-search';
 import { leaderDrop, runElimination } from '@/lib/interview';
 import { genRankBrandUrl, genRankRegionUrl, genRankUrl } from '@/lib/source-text';
-import type { WeeklyFindings } from '@/lib/weekly-findings';
+import { silenceLine, type GapFindings, type WeeklyFindings } from '@/lib/weekly-findings';
+import seoulGaps from '@/data/seoul-gaps.json';
 import { WeeklyFindingsCard } from '@/components/WeeklyFindingsCard';
 import { dDay, nextWeekCountdown } from '@/lib/next-week';
 import type { CandidateListPayload, DomainKind, PositionOption } from '@/types/hr';
@@ -75,6 +76,9 @@ export function PositionPicker({ positions, featured, findings, live = false, on
   const elim = featured ? runElimination(featured.candidates, featured.position.kind, featured.position.recommendedQuestions) : [];
   const lastKept = elim.at(-1)?.kept ?? [];
   const countdown = featured?.weekStart ? nextWeekCountdown(featured.weekStart) : null;
+  // 왜 면접이 필요한지: AI 추천이 말하지 않는 조건의 비율 (scripts/seoul-gaps.run.ts 집계)
+  const gaps = seoulGaps as GapFindings;
+  const silence = silenceLine(gaps);
   const leader = featured ? leaderDrop(featured.candidates, elim) : null;
   const short = (t: string, n: number) => (t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t);
   const winnerProfile = lastKept.length === 1 ? featured?.candidates.find((c) => c.id === lastKept[0].id) : undefined;
@@ -162,6 +166,12 @@ export function PositionPicker({ positions, featured, findings, live = false, on
               <br />
               <span className="text-[#FF6B57]">면접 보고</span> 한 곳만 뽑으세요
             </h1>
+            {silence && (
+              <p className="mt-2 text-[13px] leading-relaxed text-[#C9DCD2]">
+                <span className="font-extrabold text-white">{silence}</span> 같이 갈 사람들의 조건을 캐물어 근거 없는 곳을 떨어뜨리세요.{' '}
+                <span className="whitespace-nowrap text-[11px] text-[#9DBBAE]">{gaps.weekStart} 주 집계</span>
+              </p>
+            )}
           </div>
           <img
             src="/icons/hero-clipboard.webp"
@@ -200,7 +210,8 @@ export function PositionPicker({ positions, featured, findings, live = false, on
         )}
         {countdown && (
           <p className="relative z-10 mt-3 text-[12px] leading-relaxed text-[#9DBBAE]">
-            순위는 매주 새로 나와요 ·{' '}
+            {/* 다시 올 이유: 뽑은 곳과 조건은 이 기기에 남고(ReturningBanner), 새 주가 나오면 순위 변화와 같은 조건 재면접을 보여 줍니다. */}
+            뽑은 곳과 조건은 이 기기에 남아요. 일요일마다 새 AI 답이 나오면 그곳 순위가 어떻게 바뀌었는지 보여 주고, 같은 조건으로 다시 면접해요 ·{' '}
             <span className="font-extrabold text-white">
               다음 순위 {countdown.next.slice(5).replace('-', '/')}(일) {dDay(countdown.days)}
             </span>
