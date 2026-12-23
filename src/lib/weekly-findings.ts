@@ -127,14 +127,3 @@ export function gapLine(g: GapFindings, currentWeek: string | null) {
     detail: `${top.label}는 ${top.pct}%가 말했지만 ${middle.map((t) => `${t.label} ${t.pct}%`).join(', ')}`,
   };
 }
-
-/**
- * 첫 화면 제목 아래 한 줄: 왜 면접이 필요한지를 빈칸 집계 숫자로 말합니다.
- * 숫자는 src/data/seoul-gaps.json에서 읽고, 메뉴·단점 조건이 없으면 null을 돌려 문장을 쓰지 않습니다.
- */
-export function silenceLine(g: GapFindings): string | null {
-  const menu = g.topics.find((t) => t.key === 'menu');
-  const drawback = g.topics.find((t) => t.key === 'drawback');
-  if (!menu || !drawback || g.candidates < 2) return null;
-  return `AI가 추천한 ${g.scope.replace(/ 자리$/, '')} ${g.candidates}곳, 메뉴 자랑은 ${menu.pct}%인데 단점은 ${drawback.pct}%만 말했어요.`;
-}
