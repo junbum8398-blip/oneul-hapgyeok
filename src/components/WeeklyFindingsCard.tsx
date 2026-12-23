@@ -1,10 +1,13 @@
 import { positionPath } from '@/lib/paths';
 import { genRankUrl } from '@/lib/source-text';
 import seoulFindings from '@/data/seoul-findings.json';
-import { citywideLine, type CitywideFindings, type WeeklyFindings } from '@/lib/weekly-findings';
+import seoulGaps from '@/data/seoul-gaps.json';
+import { citywideLine, gapLine, type CitywideFindings, type GapFindings, type WeeklyFindings } from '@/lib/weekly-findings';
 
 const CITYWIDE = seoulFindings as CitywideFindings;
 const DOC_URL = 'https://github.com/junbum8398-blip/oneul-hapgyeok/blob/main/docs/seoul-findings.md';
+const GAPS = seoulGaps as GapFindings;
+const GAP_DOC_URL = 'https://github.com/junbum8398-blip/oneul-hapgyeok/blob/main/docs/seoul-gaps.md';
 
 /** 이번 주 여러 자리에 같은 탈락 면접을 돌린 결과. 순위표만으로는 알 수 없는 "1위가 근거로 남는가"를 보여 줍니다. */
 export function WeeklyFindingsCard({ findings }: { findings: WeeklyFindings }) {
@@ -59,6 +62,7 @@ export function WeeklyFindingsCard({ findings }: { findings: WeeklyFindings }) {
       </ul>
       </details>
       <CitywideBlock currentWeek={weekStart} />
+      <GapBlock currentWeek={weekStart} />
       <p className="mt-1 text-[11px] leading-relaxed text-[#5C5F66]">
         {weekStart} 주 측정 · 출처: GenRank.com · 자리마다 추천 질문을 같은 규칙으로 골라 물었어요
       </p>
@@ -93,6 +97,26 @@ function CitywideBlock({ currentWeek }: { currentWeek: string }) {
         순위는 여러 AI의 답을 모은 AI 추천 종합 순위예요. 맛이나 품질 순위가 아니에요.{' '}
         <a href={DOC_URL} target="_blank" rel="noopener" className="font-bold text-[#1F6E54] underline underline-offset-2">
           자리별 표와 계산 방법
+        </a>
+      </p>
+    </div>
+  );
+}
+
+/** AI 추천의 빈칸: AI가 가게를 추천하면서 가기 전에 묻는 조건을 얼마나 말하지 않는지 (scripts/seoul-gaps.run.ts) */
+function GapBlock({ currentWeek }: { currentWeek: string }) {
+  const g = GAPS;
+  if (!g || g.candidates < 2) return null;
+  const line = gapLine(g, currentWeek);
+  return (
+    <div className="mt-2 rounded-xl bg-[#EEF1E8] px-3 py-3">
+      <p className="text-[12px] font-bold text-[#5C5F66]">{line.weekLabel} · AI 답 {g.mentions.toLocaleString('ko-KR')}개 전수</p>
+      <p className="mt-0.5 text-[15px] font-extrabold leading-snug text-[#1B1C20]">{line.headline}</p>
+      <p className="mt-1 text-[13px] leading-snug text-[#3F424A]">{line.detail}. 자리별 1위 {g.leaders.total}곳 중 {g.leaders.noPractical}곳은 예약·가격·주차·영업시간을 하나도 말하지 않았어요.</p>
+      <p className="mt-1 text-[12px] leading-relaxed text-[#5C5F66]">
+        그래서 면접에서 조건을 물으면 근거 없는 곳이 떨어져요. 면접장과 같은 규칙으로 셌어요.{' '}
+        <a href={GAP_DOC_URL} target="_blank" rel="noopener" className="inline-flex min-h-[44px] items-center font-bold text-[#1F6E54] underline underline-offset-2">
+          조건별·자리별 표
         </a>
       </p>
     </div>

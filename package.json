@@ -10,7 +10,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "check:mobile": "node scripts/check-mobile.mjs",
-    "findings:seoul": "node scripts/seoul-findings.mjs"
+    "findings:seoul": "node scripts/seoul-findings.mjs",
+    "findings:gaps": "vitest run --config scripts/findings.vitest.config.ts"
   },
   "dependencies": {
     "lucide-react": "^0.511.0",

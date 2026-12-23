@@ -1,0 +1,70 @@
+{
+  "weekStart": "2026-12-20",
+  "scope": "서울 식당 자리",
+  "rule": "면접장과 같은 규칙(src/lib/interview.ts)으로, 각 AI 답에서 그 가게를 말한 부분에 이 질문의 답이 있는지 셈",
+  "source": "GenRank.com API v2 /questions/{slug}/results",
+  "positions": 56,
+  "candidates": 560,
+  "mentions": 1051,
+  "topics": [
+    {
+      "key": "menu",
+      "label": "대표 메뉴",
+      "hit": 462,
+      "pct": 83
+    },
+    {
+      "key": "price",
+      "label": "가격",
+      "hit": 249,
+      "pct": 44
+    },
+    {
+      "key": "location",
+      "label": "위치",
+      "hit": 191,
+      "pct": 34
+    },
+    {
+      "key": "mood",
+      "label": "분위기",
+      "hit": 164,
+      "pct": 29
+    },
+    {
+      "key": "hours",
+      "label": "영업시간",
+      "hit": 118,
+      "pct": 21
+    },
+    {
+      "key": "wait",
+      "label": "예약·웨이팅",
+      "hit": 77,
+      "pct": 14
+    },
+    {
+      "key": "solo",
+      "label": "혼밥",
+      "hit": 57,
+      "pct": 10
+    },
+    {
+      "key": "parking",
+      "label": "주차",
+      "hit": 30,
+      "pct": 5
+    },
+    {
+      "key": "drawback",
+      "label": "단점",
+      "hit": 16,
+      "pct": 3
+    }
+  ],
+  "leaders": {
+    "total": 56,
+    "noPractical": 17,
+    "drawback": 2
+  }
+}

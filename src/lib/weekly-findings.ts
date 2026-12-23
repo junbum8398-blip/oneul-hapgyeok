@@ -97,3 +97,33 @@ export function citywideLine(c: CitywideFindings, currentWeek: string | null) {
     headline: `${c.scope} ${c.total}곳 전부 돌리면 종합 1위가 떨어진 곳 ${c.leaderDropped}곳(${pct}%)`,
   };
 }
+
+/** AI 추천의 빈칸 집계 (scripts/seoul-gaps.run.ts → src/data/seoul-gaps.json) */
+export interface GapFindings {
+  weekStart: string;
+  scope: string;
+  positions: number;
+  candidates: number;
+  mentions: number;
+  topics: Array<{ key: string; label: string; hit: number; pct: number }>;
+  leaders: { total: number; noPractical: number; drawback: number };
+}
+
+/**
+ * 빈칸 집계를 첫 화면 문장으로 만듭니다. AI가 가장 많이 말한 조건과 가장 적게 말한 조건을 견주고,
+ * 측정 주가 지금 화면과 다르면 '지난 ○○ 주 집계'로 적습니다.
+ */
+export function gapLine(g: GapFindings, currentWeek: string | null) {
+  const by = (k: string) => g.topics.find((t) => t.key === k);
+  const sorted = [...g.topics].sort((a, b) => b.pct - a.pct);
+  const top = sorted[0];
+  const drawback = by('drawback') ?? sorted[sorted.length - 1];
+  const middle = ['wait', 'parking'].map(by).filter((t): t is NonNullable<typeof t> => !!t && t.key !== drawback.key);
+  const stale = currentWeek !== null && currentWeek !== g.weekStart;
+  return {
+    stale,
+    weekLabel: stale ? `지난 ${g.weekStart} 주 집계` : `${g.weekStart} 주 집계`,
+    headline: `AI가 추천한 ${g.scope.replace(/ 자리$/, '')} ${g.candidates}곳 중 단점을 말한 곳은 ${drawback.hit}곳(${drawback.pct}%)뿐이에요`,
+    detail: `${top.label}는 ${top.pct}%가 말했지만 ${middle.map((t) => `${t.label} ${t.pct}%`).join(', ')}`,
+  };
+}
