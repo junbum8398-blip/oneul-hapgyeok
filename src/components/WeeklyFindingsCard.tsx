@@ -1,5 +1,5 @@
 import { positionPath } from '@/lib/paths';
-import { genRankUrl } from '@/lib/source-text';
+import { genRankCategoryUrl, genRankUrl } from '@/lib/source-text';
 import seoulFindings from '@/data/seoul-findings.json';
 import seoulGaps from '@/data/seoul-gaps.json';
 import { citywideLine, gapLine, type CitywideFindings, type GapFindings, type WeeklyFindings } from '@/lib/weekly-findings';
@@ -7,6 +7,9 @@ import { citywideLine, gapLine, type CitywideFindings, type GapFindings, type We
 const CITYWIDE = seoulFindings as CitywideFindings;
 const DOC_URL = 'https://github.com/junbum8398-blip/oneul-hapgyeok/blob/main/docs/seoul-findings.md';
 const GAPS = seoulGaps as GapFindings;
+/** 서울 전수 집계는 식당 자리 질문들을 모은 것이라, 숫자 옆에는 GenRank.com 식당 분류 페이지를 답니다. 자리별 질문 원문은 각 줄과 표에 있습니다. */
+const DINING_URL = genRankCategoryUrl('places-dining');
+const LINK = 'inline-flex min-h-[44px] items-center font-bold text-[#1F6E54] underline underline-offset-2';
 const GAP_DOC_URL = 'https://github.com/junbum8398-blip/oneul-hapgyeok/blob/main/docs/seoul-gaps.md';
 
 /** 이번 주 여러 자리에 같은 탈락 면접을 돌린 결과. 순위표만으로는 알 수 없는 "1위가 근거로 남는가"를 보여 줍니다. */
@@ -86,15 +89,22 @@ function CitywideBlock({ currentWeek }: { currentWeek: string }) {
       )}
       <ul className="mt-1 flex flex-col">
         {c.highlights.map((h) => (
-          <li key={h.slug}>
+          <li key={h.slug} className="flex flex-wrap items-center gap-x-2">
             <a href={positionPath(h.slug)} className="inline-flex min-h-[44px] items-center text-[13px] leading-snug text-[#1B1C20] underline-offset-2 hover:underline">
               {h.label}: 1위 {h.leader} 탈락 → {h.winnerRank}위 {h.winner}
+            </a>
+            <a href={genRankUrl({ questionSlug: h.slug })} target="_blank" rel="noopener" className={`${LINK} text-[12px]`}>
+              GenRank.com 원문
             </a>
           </li>
         ))}
       </ul>
       <p className="mt-1 text-[12px] leading-relaxed text-[#5C5F66]">
         순위는 여러 AI의 답을 모은 AI 추천 종합 순위예요. 맛이나 품질 순위가 아니에요.{' '}
+        <a href={DINING_URL} target="_blank" rel="noopener" className={LINK}>
+          식당 AI 추천 순위, GenRank.com
+        </a>
+        {' · '}
         <a href={DOC_URL} target="_blank" rel="noopener" className="font-bold text-[#1F6E54] underline underline-offset-2">
           자리별 표와 계산 방법
         </a>
@@ -115,6 +125,10 @@ function GapBlock({ currentWeek }: { currentWeek: string }) {
       <p className="mt-1 text-[13px] leading-snug text-[#3F424A]">{line.detail}. 자리별 1위 {g.leaders.total}곳 중 {g.leaders.noPractical}곳은 예약·가격·주차·영업시간을 하나도 말하지 않았어요.</p>
       <p className="mt-1 text-[12px] leading-relaxed text-[#5C5F66]">
         그래서 면접에서 조건을 물으면 근거 없는 곳이 떨어져요. 면접장과 같은 규칙으로 셌어요.{' '}
+        <a href={DINING_URL} target="_blank" rel="noopener" className={LINK}>
+          AI 답 원문, GenRank.com
+        </a>
+        {' · '}
         <a href={GAP_DOC_URL} target="_blank" rel="noopener" className="inline-flex min-h-[44px] items-center font-bold text-[#1F6E54] underline underline-offset-2">
           조건별·자리별 표
         </a>
