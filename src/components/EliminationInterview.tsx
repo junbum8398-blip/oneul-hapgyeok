@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ExternalLink, MessageSquare, RotateCcw, Send, Undo2 } from 'lucide-react';
+import { Check, ExternalLink, MapPin, MessageSquare, RotateCcw, Send, Undo2 } from 'lucide-react';
 import { candidateAvatarSrc } from '@/lib/candidate-avatar';
 import {
   applyQuestions,
@@ -9,6 +9,7 @@ import {
   eliminationChoices,
   leaderDrop,
   runElimination,
+  silentTopics,
   withoutQuestion,
   type EliminationRound,
 } from '@/lib/interview';
@@ -112,6 +113,22 @@ export function EliminationInterview({
     if (row) {
       eliminate(remaining, row);
       change([...questions, question]);
+    }
+  }
+
+  // 남은 곳을 추천한 AI 답 어디에도 없는 조건: 가기 전에 직접 물어볼 것
+  const silent = winner ? silentTopics(winner, payload.position.kind) : [];
+  const autoSilent = autoWinner ? silentTopics(autoWinner, payload.position.kind) : [];
+  const [askSent, setAskSent] = useState(false);
+  async function sendAsks() {
+    if (!winner || silent.length === 0) return;
+    const text = `[오늘의 합격] ${winner.name} 가기 전에 물어볼 것\n${silent.map((t) => `- ${t.ask}`).join('\n')}\nAI 답 ${winner.recommendedBy.length}개가 이건 말하지 않았어.`;
+    try {
+      if (navigator.share) await navigator.share({ title: '가기 전에 물어볼 것', text });
+      else await navigator.clipboard.writeText(text);
+      setAskSent(true);
+    } catch {
+      // 공유를 닫은 경우
     }
   }
 
@@ -316,6 +333,35 @@ export function EliminationInterview({
               ) : null;
             })}
           </ul>
+          {silent.length > 0 && (
+            <div className="mt-3 rounded-lg bg-[#EEF1E8] px-3 py-2.5">
+              <p className="text-[12px] font-extrabold text-[#1B1C20]">
+                AI 답 {winner.recommendedBy.length}개가 말하지 않은 것: {silent.map((t) => t.label).join(' · ')}
+              </p>
+              <p className="mt-1 text-[12px] font-bold text-[#5C5F66]">가기 전에 물어볼 것</p>
+              <ul className="mt-0.5 flex flex-col gap-0.5">
+                {silent.map((t) => (
+                  <li key={t.label} className="text-[13px] leading-snug text-[#1B1C20]">· {t.ask}</li>
+                ))}
+              </ul>
+              <div className="mt-1 flex flex-wrap gap-x-4">
+                {payload.position.kind === 'restaurant' && (
+                  <a
+                    href={`https://map.naver.com/p/search/${encodeURIComponent(`${payload.position.groupLabel} ${winner.name}`)}`}
+                    target="_blank"
+                    rel="noopener"
+                    className="inline-flex min-h-[44px] items-center gap-1 text-[13px] font-extrabold text-[#1F6E54] underline underline-offset-2"
+                  >
+                    <MapPin className="h-3.5 w-3.5" aria-hidden="true" />지도에서 전화번호 보기
+                  </a>
+                )}
+                <button type="button" onClick={sendAsks} className="inline-flex min-h-[44px] items-center gap-1 text-[13px] font-extrabold text-[#1F6E54]">
+                  <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                  {askSent ? '보냈어요' : '단톡방에 보내기'}
+                </button>
+              </div>
+            </div>
+          )}
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button
               type="button"
@@ -454,6 +500,11 @@ export function EliminationInterview({
                     </p>
                   ) : null;
                 })}
+                {autoSilent.length > 0 && (
+                  <p>
+                    AI 답 {autoWinner.recommendedBy.length}개가 말하지 않은 것: {autoSilent.map((t) => t.label).join(', ')} → 가기 전에 물어볼 것: {autoSilent.map((t) => t.ask).join(' / ')}
+                  </p>
+                )}
                 {autoLeader && autoLeader.name !== autoWinner.name && (
                   <p className="text-[#6B6E76]">종합 1위 {autoLeader.name}: Q{autoLeader.index + 1}에서 AI 원문에 근거가 없어 탈락</p>
                 )}

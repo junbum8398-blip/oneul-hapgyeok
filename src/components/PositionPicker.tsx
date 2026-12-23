@@ -8,7 +8,7 @@ import type { MatchResult } from '@/lib/matcher';
 import { areaPath, positionPath, regionOf } from '@/lib/paths';
 import { isPlainClick } from '@/lib/plain-click';
 import { searchPositions } from '@/lib/position-search';
-import { leaderDrop, runElimination } from '@/lib/interview';
+import { leaderDrop, runElimination, silentTopics } from '@/lib/interview';
 import { genRankBrandUrl, genRankRegionUrl, genRankUrl } from '@/lib/source-text';
 import { silenceLine, type GapFindings, type WeeklyFindings } from '@/lib/weekly-findings';
 import seoulGaps from '@/data/seoul-gaps.json';
@@ -82,6 +82,7 @@ export function PositionPicker({ positions, featured, findings, live = false, on
   const leader = featured ? leaderDrop(featured.candidates, elim) : null;
   const short = (t: string, n: number) => (t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t);
   const winnerProfile = lastKept.length === 1 ? featured?.candidates.find((c) => c.id === lastKept[0].id) : undefined;
+  const winnerSilent = winnerProfile && featured ? silentTopics(winnerProfile, featured.position.kind) : [];
   const featuredElim =
     elim.length > 0
       ? {
@@ -516,6 +517,11 @@ export function PositionPicker({ positions, featured, findings, live = false, on
                     ) : null;
                   })}
                 </ul>
+              )}
+              {winnerProfile && winnerSilent.length > 0 && (
+                <p className="mt-1 text-[12px] leading-snug text-[#3F424A]">
+                  AI 답 {winnerProfile.recommendedBy.length}개가 말하지 않은 것: {winnerSilent.map((t) => t.label).join(', ')} → 가기 전에 물어볼 것: {winnerSilent.map((t) => t.ask).join(' / ')}
+                </p>
               )}
               {leader && (
                 <div className="mt-1 text-[12px] font-bold text-[#B02E1F]">

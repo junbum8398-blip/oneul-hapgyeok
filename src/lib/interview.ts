@@ -555,3 +555,38 @@ export function maskBlindAnswer(text: string, candidateName: string, alias: stri
   }
   return out.replace(/\d+위/g, '비공개 순위');
 }
+
+/** 가기 전에 확인할 조건. question은 면접장 질문이고, ask는 그 근거가 AI 답에 없을 때 사람이 직접 물어볼 말입니다. */
+const ASK_BEFORE_GOING: Record<DomainKind, Array<{ label: string; question: string; ask: string }>> = {
+  restaurant: [
+    { label: '예약·웨이팅', question: '예약이나 웨이팅은 어떤가요?', ask: '예약되나요? 웨이팅은 얼마나 되나요?' },
+    { label: '영업시간', question: '영업시간이 어떻게 되나요?', ask: '오늘 몇 시까지 하나요? 브레이크 타임이나 쉬는 날이 있나요?' },
+    { label: '주차', question: '주차 되나요?', ask: '주차 되나요?' },
+    { label: '가격', question: '가격대는 어떤가요?', ask: '한 사람에 얼마 정도 나오나요?' },
+    { label: '단점', question: '단점이 뭔가요?', ask: '가 본 사람 후기에서 아쉬운 점을 찾아보세요' },
+  ],
+  product: [
+    { label: '단점', question: '단점이 뭔가요?', ask: '산 사람 후기에서 단점을 찾아보세요' },
+    { label: '가격', question: '가격대는 어떤가요?', ask: '지금 최저가를 확인해 보세요' },
+    { label: '관리', question: '관리는 편한가요?', ask: '관리·세척 방법을 확인해 보세요' },
+  ],
+  other: [
+    { label: '단점', question: '단점이 뭔가요?', ask: '써 본 사람 후기에서 아쉬운 점을 찾아보세요' },
+    { label: '가격', question: '가격대는 어떤가요?', ask: '지금 가격을 확인해 보세요' },
+  ],
+};
+
+export interface SilentTopic {
+  label: string;
+  ask: string;
+}
+
+/**
+ * AI가 말하지 않은 것: 남은 곳을 추천한 AI 답변 원문 어디에도 근거가 없는 조건과, 그래서 가기 전에 직접 물어볼 말.
+ * 면접에서 거른 것과 같은 규칙(findGroundedEvidence)이라, 여기 나오는 조건은 그 조건으로 면접했다면 떨어졌을 조건입니다.
+ */
+export function silentTopics(candidate: CandidateProfile, kind: DomainKind): SilentTopic[] {
+  return ASK_BEFORE_GOING[kind]
+    .filter((t) => findGroundedEvidence(candidate, t.question) === null)
+    .map(({ label, ask }) => ({ label, ask }));
+}
