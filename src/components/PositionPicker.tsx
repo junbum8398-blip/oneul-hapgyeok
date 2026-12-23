@@ -162,17 +162,6 @@ export function PositionPicker({ positions, featured, findings, live = false, on
               <br />
               <span className="text-[#FF6B57]">면접 보고</span> 한 곳만 뽑으세요
             </h1>
-            <p className="mt-2 text-[13px] leading-relaxed text-[#B7CFC4]">
-              단톡방에서 오늘 저녁 장소를 정해야 하는데 "아무거나"만 올라올 때, 같이 갈 사람들의 조건으로 후보를 떨어뜨려 한 곳만 남기세요.
-            </p>
-            {countdown && (
-              <p className="mt-1.5 text-[12px] leading-relaxed text-[#9DBBAE]">
-                순위는 매주 새로 나와요 ·{' '}
-                <span className="font-extrabold text-white">
-                  다음 순위 {countdown.next.slice(5).replace('-', '/')}(일) {dDay(countdown.days)}
-                </span>
-              </p>
-            )}
           </div>
           <img
             src="/icons/hero-clipboard.webp"
@@ -275,9 +264,17 @@ export function PositionPicker({ positions, featured, findings, live = false, on
             </details>
           </div>
         )}
+        {countdown && (
+          <p className="relative z-10 mt-3 text-[12px] leading-relaxed text-[#9DBBAE]">
+            순위는 매주 새로 나와요 ·{' '}
+            <span className="font-extrabold text-white">
+              다음 순위 {countdown.next.slice(5).replace('-', '/')}(일) {dDay(countdown.days)}
+            </span>
+          </p>
+        )}
       </div>
 
-      <form onSubmit={handleSearchSubmit} role="search" className="relative mb-5">
+      <form onSubmit={handleSearchSubmit} role="search" className="relative mb-3">
         <label htmlFor="position-search" className="sr-only">
           지역, 음식, 물건, 영화 등 모든 종류 검색
         </label>
@@ -307,6 +304,10 @@ export function PositionPicker({ positions, featured, findings, live = false, on
           </button>
         )}
       </form>
+      {/* 바로 쓰는 버튼과 검색을 먼저 두고, 언제 쓰는지 설명은 그 아래에 둡니다. */}
+      <p className="mb-5 px-1 text-[13px] leading-relaxed text-[#5C5F66]">
+        단톡방에서 오늘 저녁 장소를 정해야 하는데 "아무거나"만 올라올 때, 같이 갈 사람들의 조건으로 후보를 떨어뜨려 한 곳만 남기세요.
+      </p>
 
       {searching ? (
         <div className="mb-7">

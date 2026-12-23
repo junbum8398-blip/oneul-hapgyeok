@@ -38,11 +38,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ko" className={`${notoSansKr.variable} ${notoSerifKr.variable}`} suppressHydrationWarning>
       <head>
-        {/* 같은 탭에서 두 번째부터는 입장 화면을 건너뜁니다. 그리기 전에 실행돼야 해서 head에 둡니다. */}
+        {/* 홈 화면 앱으로 첫 화면을 처음 열 때만 입장 화면을 켭니다. 그리기 전에 실행돼야 해서 head에 둡니다. */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{if(sessionStorage.getItem('oh-splash'))document.documentElement.classList.add('no-splash');else sessionStorage.setItem('oh-splash','1')}catch(e){}",
+              "try{var a=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(a&&location.pathname==='/'&&!sessionStorage.getItem('oh-splash')){sessionStorage.setItem('oh-splash','1');document.documentElement.classList.add('oh-launch')}}catch(e){}",
           }}
         />
       </head>

@@ -242,9 +242,22 @@ main a[class*='rounded']:active {
   animation: splashOut 0.3s ease-in 0.95s forwards;
   cursor: pointer;
 }
-.no-splash .splash,
 .splash.splash-done {
   display: none;
+}
+/* 홈 화면 앱으로 열 때, 입장 화면이 뜨기 전까지 같은 무대 색으로 덮어 둡니다 (Splash.tsx) */
+.oh-launch body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: radial-gradient(ellipse at 50% 0%, var(--stage-glow) 0%, var(--stage-deep) 72%);
+  pointer-events: none;
+  /* 자바스크립트가 늦거나 실패해도 2초 뒤에는 저절로 걷힙니다 */
+  animation: oh-launch-cover 0.2s ease-out 2s forwards;
+}
+@keyframes oh-launch-cover {
+  to { opacity: 0; visibility: hidden; }
 }
 @keyframes splashOut {
   to {
