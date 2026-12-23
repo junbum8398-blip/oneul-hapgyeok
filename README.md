@@ -75,14 +75,14 @@
 
 | 조건 | 어디서 |
 |---|---|
-| 다른 추천 앱과 다른 결과 | 순위 1위를 권하지 않고, 같이 갈 사람들이 붙인 조건에 모두 근거가 있는 곳을 남김. 조건이 바뀌면 남는 곳이 바뀌고, 왜 바뀌었는지 보여 줌 |
+| 다른 추천 앱과 다른 결과 | AI끼리 투표하거나 AI가 대신 한 곳을 골라 주지 않습니다. 순위 1위를 권하지 않고, 같이 갈 사람들이 붙인 조건에 모두 근거가 있는 곳을 남김. 조건이 바뀌면 남는 곳이 바뀌고, 왜 바뀌었는지 보여 줌 |
 | 흔한 형식이 아님 | 목록·차트·AI 간 비교가 아니라, 질문할 때마다 후보가 떨어지는 탈락 면접 → 면접 → 이력서 → 결재 → 채용 흐름 |
 | 다른 데이터·기기 기능과 엮기 | 채용 뒤 지도·예약·가격 비교 링크, 기기 캘린더(.ics)에 약속과 다음 주 확인 알림 (`src/lib/calendar.ts`), 기기 공유하기로 조건 링크와 단톡방 공지(장소·시간·조건·이유) 보내기, 결재 링크로 승인·반려 |
 | 다시 올 이유 | 뽑은 곳과 그때 조건을 기기에 저장하고, 다시 오면 순위 변화와 "지난 조건으로 이번 주 다시 뽑기 · 지난번 곳 빼고"를 보여 줌 (`ReturningBanner`, 주소의 `?x=`), 월요일 순위 확인 알림을 캘린더에 넣음. 첫 화면과 채용 완료 화면에 다음 측정 주까지 남은 날 표시 (`src/lib/next-week.ts`, 예: "다음 순위 12/27(일) · D-5") |
-| 페이지마다 제목·설명·공유 그림 | `/`, `/categories`, `/area/[region]`, `/category/[key]`, `/jobs/[slug]`, `/jobs/[slug]/[candidate]`가 각자 제목·설명·대표 주소를 답니다(`metadata`·`generateMetadata`, 공통 모양은 `src/lib/page-meta.ts`). 공유 그림은 지역·종류·자리·지원자 주소마다 `opengraph-image.tsx`로 따로 그립니다 |
-| 데이터별 GenRank.com 링크 | 명단·면접·탈락 면접의 데이터는 그 질문 페이지 `/ko-kr/q/{질문}`, 지원자마다 `/ko-kr/e/{브랜드}` (명단 줄과 최종 합격 후보 카드의 "GenRank" 링크), 지역 순위 `/ko-kr/c/{분류}/r/{지역}`, 전체 종류 화면의 묶음마다 `/ko-kr/c/{분류}`. 링크 옆에 측정 주를 적음 (`src/lib/source-text.ts`) |
-| 빈 결과·느린 응답·오류 | [막혔을 때 화면](#막혔을-때-화면). 주소 끝에 `/?simulateError=empty`, `slow`, `429`, `503`을 붙여 바로 확인 |
-| 휴대폰 완성도 | [화면 근거](#화면-근거-글로-확인하는-디자인): 색 코드, 글꼴 크기, 화면 폭별 규칙(파일:줄), 5개 폭 가로 넘침 실측. [디자인](#디자인): 글자 대비 표 |
+| 페이지마다 제목·설명·공유 그림 | `/`, `/categories`, `/area/[region]`, `/category/[key]`, `/jobs/[slug]`, `/jobs/[slug]/[candidate]`가 각자 제목·설명·대표 주소를 답니다(`src/app/page.tsx:9`, `src/app/categories/page.tsx:15`, `src/app/area/[region]/page.tsx:11`, `src/app/category/[key]/page.tsx:11`, `src/app/jobs/[slug]/page.tsx:19`, `src/app/jobs/[slug]/[candidate]/page.tsx:17`의 `metadata`·`generateMetadata`, 공통 모양은 `src/lib/page-meta.ts`). 공유 그림은 지역·종류·자리·지원자 주소마다 `opengraph-image.tsx`로 따로 그립니다 |
+| 데이터별 GenRank.com 링크 | 명단·면접·탈락 면접의 데이터는 그 질문 페이지 `/ko-kr/q/{질문}`, 지원자마다 `/ko-kr/e/{브랜드}` (명단 줄과 최종 합격 후보 카드의 "GenRank" 링크), 지역 순위 `/ko-kr/c/{분류}/r/{지역}`, 전체 종류 화면의 묶음마다 `/ko-kr/c/{분류}`. 첫 화면 맨 위 "출처: GenRank.com"도 첫 화면에 나온 자리의 질문 페이지로 갑니다(`src/components/HiringApp.tsx:266` → `src/components/SourceNote.tsx`). 이번 주 발견 칸은 자리마다 질문 페이지, 서울 집계는 `/ko-kr/c/places-dining` (`src/components/WeeklyFindingsCard.tsx`). 링크 옆에 측정 주를 적음 (`src/lib/source-text.ts`) |
+| 빈 결과·느린 응답·오류 | 화면에 알리는 코드: 오류·한도 초과 안내와 다시 시도 `src/components/UnavailableNotice.tsx` (`src/components/HiringApp.tsx:271`), 4초 넘게 늦으면 이유 표시 `src/components/LoadingPanel.tsx:19`, 지원자 0명 `src/components/CandidateList.tsx:99`, 429·503이면 저장해 둔 답으로 계속 `src/lib/genrank-client.ts:186`, 확인용 응답 `src/app/api/candidates/route.ts:19`. [막혔을 때 화면](#막혔을-때-화면). 주소 끝에 `/?simulateError=empty`, `slow`, `429`, `503`을 붙여 바로 확인 |
+| 휴대폰 완성도 | 색 토큰 `src/app/globals.css:9`(종이 #E2E6DA, 무대 #162920, 도장 #C93524), 글꼴 `src/app/layout.tsx:7`(Noto Sans KR·Noto Serif KR). 실제 휴대폰 화면 그림 `public/og-screens.png`. [화면 근거](#화면-근거-글로-확인하는-디자인): 색 코드, 글꼴 크기, 화면 폭별 규칙(파일:줄), 5개 폭 가로 넘침 실측. [디자인](#디자인): 글자 대비 표 |
 
 ## 왜 만들었나요
 

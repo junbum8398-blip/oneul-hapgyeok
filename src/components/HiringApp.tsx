@@ -263,7 +263,7 @@ export function HiringApp({ home, featured, findings, payload, initialCandidate,
         mode={shown?.mode}
         weekStart={shown?.weekStart}
         stale={step !== 'position' && candidatePayload?.stale}
-        questionSlug={step === 'position' ? undefined : candidatePayload?.position.slug}
+        questionSlug={step === 'position' ? featured?.position.slug : candidatePayload?.position.slug}
         onResetHome={handleResetHome}
       />
 
